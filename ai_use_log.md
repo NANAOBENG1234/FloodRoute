@@ -19,6 +19,7 @@ The team brief records:
 |---|---|---|---|---|
 | 26 November 2026 | Claude (Anthropic), as recorded in the team brief | Brainstorming, structuring, and drafting of the original proposal content | The project brief supplied to this documentation pass | Team to verify |
 | 26 November 2026 | OpenCode with DeepSeek V4.1 Flash Free | Restructuring the brief into the 27-section Milestone 2 report; drafting the README, pitch, checklist, and this log; consistency and link checking; placeholder audit | The documentation set in this repository | Team to review and approve |
+| 8 December 2026 | OpenCode with DeepSeek V4.1 Flash Free | Drafting implementation-facing specification, architecture, algorithm, data and testing documents; updating README and checklist; creating the unassigned issue backlog; scaffolding a minimal Python package and environment | Five new documents, repository updates, GitHub issues and a package scaffold | Team to review; no algorithms or results generated |
 
 ## 3. Scope of AI assistance
 
@@ -31,6 +32,9 @@ AI assistance was used for:
 - Checking internal Markdown links and reviewing Mermaid diagram syntax.
 - Identifying placeholders and outstanding evidence.
 - Suggesting defence questions and claim-discipline wording for the pitch.
+- Drafting implementation-facing documents from the team's existing proposal, without adding new research claims.
+- Proposing an unassigned issue backlog and a minimal Python environment configuration.
+- Checking links, anchors, headings, placeholders and claim discipline across the documentation set.
 
 ## 4. What AI assistance was not used for
 
@@ -38,7 +42,8 @@ AI assistance was **not** used for:
 
 - Generating flood data, experimental results, or performance metrics.
 - Inventing citations, statistics, approvals, data-access evidence, or lecturer confirmations.
-- Implementing the search algorithms, flood simulator, outcome simulator, or application.
+- Implementing the search algorithms, flood simulator, outcome simulator, evaluation harness, or application.
+- Selecting the final study area, acquisition date, graph statistics, parameter values, or team roles.
 - Making ethical, academic, or operational decisions on behalf of the team.
 - Contacting any emergency service or sending any alert.
 
@@ -49,7 +54,8 @@ Before submission, the team must verify:
 | Item | Owner | Status |
 |---|---|---|
 | Every citation against its original source | Research and Reporting Lead | Outstanding |
-| Team ID, repository URL, and team roles | All | Outstanding |
+| Team ID and team roles | All | Outstanding |
+| Repository URL | Repository owner | Resolved: <https://github.com/NANAOBENG1234/FloodRoute> |
 | OSM download date, node/edge counts, and data-access screenshot/output | Data and Evaluation Lead | Outstanding |
 | Ethics confirmation date and lecturer reply | Problem and Ethics Lead | Outstanding |
 | AI-use declaration against the course policy | Problem and Ethics Lead | Outstanding |
@@ -70,6 +76,7 @@ The course policy on AI assistance is not reproduced here. The team must confirm
 |---|---|---|
 | 26 November 2026 | Initial Milestone 2 documentation set created from the team brief | OpenCode / DeepSeek, for team review |
 | 26 November 2026 | Placeholder audit and internal link check completed | OpenCode / DeepSeek, for team review |
+| 8 December 2026 | Implementation-facing documents, issue backlog and Python scaffold added; README, proposal, pitch and checklist updated | OpenCode / DeepSeek, for team review |
 
 ## 8. Team sign-off
 

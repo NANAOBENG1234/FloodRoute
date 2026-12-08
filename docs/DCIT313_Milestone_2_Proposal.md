@@ -7,7 +7,7 @@
 **Selected route:** Route A — Search/Planning Agent  
 **Team ID:** G## (insert team number)  
 **Date:** Thursday, 26 November 2026  
-**Preliminary repository:** [Insert link or archive name]
+**Preliminary repository:** <https://github.com/NANAOBENG1234/FloodRoute>
 
 ### Team members and proposed roles
 
@@ -25,12 +25,13 @@ Roles are proposed and remain subject to confirmation by the team. Every member 
 
 This is a **proposal and design document**. It describes proposed work; it does not report implemented functionality, experimental results, or operational use. FloodRoute is a decision-support prototype. All alerts are simulated, and no real emergency service is contacted.
 
+**Post-submission status (8 December 2026).** This proposal remains the design record prepared for Milestone 2. Implementation-facing documentation and a minimal development scaffold have since been added. No search algorithm, flood simulator, evaluation harness or experimental result has been implemented or produced. Outstanding evidence and confirmations are tracked in the [submission checklist](MILESTONE_2_SUBMISSION_CHECKLIST.md).
+
 ### Source fidelity and placeholder notice
 
-This report is based on the team's supplied Milestone 2 brief. The research question and hypotheses are reproduced verbatim from that brief. The following items remain placeholders and must be completed by the team before submission:
+This report is based on the team's supplied Milestone 2 brief. The research question and hypotheses are reproduced verbatim from that brief. The repository URL is now recorded. The following items remain placeholders and must be completed by the team before submission:
 
 - Team ID: `G## (insert team number)`.
-- Preliminary repository: `[Insert link or archive name]`.
 - OSM download date, node count, edge count, and the data-access screenshot or script output.
 - Ethics confirmation date and lecturer reply.
 - Final study area, after the road-completeness check.
@@ -93,7 +94,7 @@ No placeholder has been replaced with invented information. Where this report go
 | Selected route | Route A — Search/Planning Agent |
 | Team ID | G## (insert team number) |
 | Submission date | Thursday, 26 November 2026 |
-| Preliminary repository | [Insert link or archive name] |
+| Preliminary repository | <https://github.com/NANAOBENG1234/FloodRoute> |
 | Study area | A small area within the Open Cities Accra neighbourhoods of Alogboshie, Nima, Akweteman and Alajo; the final area will be selected after a road-completeness check |
 | Primary method | A* search with flood-risk-aware edge costs and dynamic replanning |
 | Baseline | Distance-only uniform-cost search |

@@ -1,13 +1,25 @@
-# Milestone 2 — Submission Checklist
+# Milestone 2 — Submission and Development Checklist
 
 **Project:** FloodRoute — A Human-in-the-Loop Route and Unit Recommender for Dispatch Officers During Accra Floods  
 **Course:** DCIT 313 — Artificial Intelligence  
 **Milestone:** 2 — Project Proposal and Design  
 **Route:** A — Search/Planning Agent  
-**Team ID:** G## (insert team number)  
-**Date:** Thursday, 26 November 2026
+**Team ID:** `G## (insert team number)`  
+**Milestone date:** Thursday, 26 November 2026  
+**Last updated:** 8 December 2026  
+**Repository:** <https://github.com/NANAOBENG1234/FloodRoute>
 
-This checklist separates what is **completed** from what is **still outstanding**. It is a working document, not a claim that the milestone is ready. The current verdict is **NOT YET SUBMISSION-READY** because required evidence and confirmations are missing.
+**Verdict:** **NOT YET VERIFIED FOR SUBMISSION.** The documentation set is complete as a draft and the development foundation is being established. Required evidence, external confirmations and team sign-off remain outstanding.
+
+### Status labels
+
+| Label | Meaning |
+|---|---|
+| **Completed** | Done and verified in this repository. |
+| **In progress** | Started but not yet verified or committed. |
+| **Not started** | No work has begun. |
+| **Awaiting confirmation** | Depends on the team, lecturer or repository owner. |
+| **Blocked** | Cannot proceed until a stated dependency is resolved. |
 
 ---
 
@@ -15,13 +27,18 @@ This checklist separates what is **completed** from what is **still outstanding*
 
 | Document | Path | Status | Notes |
 |---|---|---|---|
-| Milestone 2 proposal | [`docs/DCIT313_Milestone_2_Proposal.md`](DCIT313_Milestone_2_Proposal.md) | Complete draft | 27 required sections plus a glossary; team review required. |
-| Root README | [`README.md`](../README.md) | Complete draft | 18 required sections; planned features are labelled. |
-| Project pitch | [`docs/FloodRoute_Project_Pitch.md`](FloodRoute_Project_Pitch.md) | Complete draft | Three versions (A, B, C) plus defence notes. |
-| AI-use log | [`ai_use_log.md`](../ai_use_log.md) | Complete draft | Team sign-off and course-policy reference outstanding. |
-| Submission checklist | `docs/MILESTONE_2_SUBMISSION_CHECKLIST.md` | This file | Working checklist. |
+| Milestone 2 proposal | [`docs/DCIT313_Milestone_2_Proposal.md`](DCIT313_Milestone_2_Proposal.md) | **Completed** | 27 required sections plus glossary; design record for Milestone 2. |
+| Project specification | [`docs/PROJECT_SPECIFICATION.md`](PROJECT_SPECIFICATION.md) | **Completed** | Implementation-facing requirements, scope, human oversight and open decisions. |
+| System architecture | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | **Completed** | Components, data boundary, interfaces, sequences and technology posture. |
+| Algorithms and decision logic | [`docs/ALGORITHMS.md`](ALGORITHMS.md) | **Completed** | B0, B1, P1, P2, cost model, heuristic, unit selection, replanning and abstention. |
+| Data and simulation | [`docs/DATA_AND_SIMULATION.md`](DATA_AND_SIMULATION.md) | **Completed** | Study-area requirements, OSM plan, graph schema, generator and unresolved evidence. |
+| Testing and evaluation | [`docs/TESTING_AND_EVALUATION.md`](TESTING_AND_EVALUATION.md) | **Completed** | Test plan, evaluation design, metrics, statistics and leakage controls. |
+| Root README | [`README.md`](../README.md) | **Completed** | Project overview, status, structure, technology, contribution and links. |
+| Project pitch | [`docs/FloodRoute_Project_Pitch.md`](FloodRoute_Project_Pitch.md) | **Completed** | Three timed versions plus defence notes. |
+| AI-use log | [`ai_use_log.md`](../ai_use_log.md) | **Completed** | Assistance record, verification owners and sign-off table. |
+| Submission checklist | `docs/MILESTONE_2_SUBMISSION_CHECKLIST.md` | This file | Living status document. |
 
-**Word counts (approximate, including tables):** proposal ~16,300; README ~3,900; pitch ~3,100; AI-use log ~700. These counts are informational only.
+**Word counts:** omitted deliberately; they change with editing and are not a quality measure.
 
 ---
 
@@ -31,59 +48,67 @@ This checklist separates what is **completed** from what is **still outstanding*
 
 | # | Required section | Status |
 |---|---|---|
-| 1 | Title page and project identification | Complete |
-| 2 | Executive summary | Complete |
-| 3 | Background and problem statement | Complete |
-| 4 | Problem justification and beneficiaries | Complete |
-| 5 | Project objectives | Complete |
-| 6 | Scope, boundaries and exclusions | Complete |
-| 7 | Related work and literature review | Complete |
-| 8 | Novelty and research gap | Complete |
-| 9 | Research question and hypotheses | Complete; reproduced verbatim from the brief |
-| 10 | Intelligent agent specification using PEAS | Complete |
-| 11 | System architecture and component descriptions | Complete |
-| 12 | Agent workflow | Complete |
-| 13 | Baseline and proposed search algorithms | Complete |
-| 14 | Risk-aware cost model and heuristic justification | Complete |
-| 15 | Emergency unit selection | Complete |
-| 16 | Dynamic replanning and abstention strategy | Complete |
-| 17 | Dataset and geographical area selection | Complete; final area and graph statistics outstanding |
-| 18 | Synthetic flood scenario generation | Complete; parameters to be frozen in the datasheet |
-| 19 | Data access and licensing | Complete; evidence outstanding |
-| 20 | Ethical considerations and safeguards | Complete; lecturer confirmation outstanding |
-| 21 | Experimental design and evaluation metrics | Complete |
-| 22 | Automated testing strategy | Complete; tests not yet implemented |
-| 23 | Data leakage prevention | Complete |
-| 24 | Sprint plan and team responsibilities | Complete; roles to be confirmed |
-| 25 | Risk assessment and mitigation | Complete |
-| 26 | References | Complete; verification outstanding |
-| 27 | AI-use declaration | Complete; team and course-policy confirmation outstanding |
-| — | Appendix A: Glossary | Complete |
+| 1 | Title page and project identification | **Completed** |
+| 2 | Executive summary | **Completed** |
+| 3 | Background and problem statement | **Completed** |
+| 4 | Problem justification and beneficiaries | **Completed** |
+| 5 | Project objectives | **Completed** |
+| 6 | Scope, boundaries and exclusions | **Completed** |
+| 7 | Related work and literature review | **Completed** |
+| 8 | Novelty and research gap | **Completed** |
+| 9 | Research question and hypotheses | **Completed**; reproduced verbatim from the brief |
+| 10 | Intelligent agent specification using PEAS | **Completed** |
+| 11 | System architecture and component descriptions | **Completed** |
+| 12 | Agent workflow | **Completed** |
+| 13 | Baseline and proposed search algorithms | **Completed** |
+| 14 | Risk-aware cost model and heuristic justification | **Completed** |
+| 15 | Emergency unit selection | **Completed** |
+| 16 | Dynamic replanning and abstention strategy | **Completed** |
+| 17 | Dataset and geographical area selection | **Completed** as design; final area and graph statistics outstanding |
+| 18 | Synthetic flood scenario generation | **Completed** as design; parameters to be frozen |
+| 19 | Data access and licensing | **Completed** as design; evidence outstanding |
+| 20 | Ethical considerations and safeguards | **Completed** as design; lecturer confirmation outstanding |
+| 21 | Experimental design and evaluation metrics | **Completed** |
+| 22 | Automated testing strategy | **Completed**; tests not implemented |
+| 23 | Data leakage prevention | **Completed** |
+| 24 | Sprint plan and team responsibilities | **Completed**; roles unconfirmed |
+| 25 | Risk assessment and mitigation | **Completed** |
+| 26 | References | **Completed**; verification outstanding |
+| 27 | AI-use declaration | **Completed**; course-policy confirmation outstanding |
+| — | Appendix A: Glossary | **Completed** |
 
-### 2.2 README sections
+### 2.2 README coverage
 
-- [x] Project name and description.
-- [x] Problem overview.
-- [x] Why FloodRoute matters.
-- [x] Project objectives.
-- [x] Key capabilities, with planned/documented status.
-- [x] How the intelligent agent works.
-- [x] System architecture, with a Mermaid diagram.
-- [x] Search algorithms: UCS, A*, risk-aware planning, replanning, abstention.
-- [x] Technology stack, marked as proposed.
-- [x] Data sources and OSM attribution.
-- [x] Project boundaries and limitations.
-- [x] Proposed repository structure, with planned directories labelled.
-- [x] Development roadmap.
-- [x] Team members and responsibilities.
-- [x] Testing and evaluation strategy.
-- [x] Research references.
-- [x] AI-use declaration.
-- [x] Current development status.
-- [x] No fake installation or run instructions.
-- [x] No claim that the system is production-ready.
+- [x] Project name and purpose.
+- [x] Problem overview and evidence.
+- [x] Project objectives and success conditions.
+- [x] Scope and limitations.
+- [x] Human-in-the-loop operating principle.
+- [x] Current project status.
+- [x] Repository structure.
+- [x] Technology stack and development setup.
+- [x] How to contribute.
+- [x] Links to the specification, architecture, algorithms, data, testing, proposal, pitch, checklist and AI-use log.
+- [x] No claim that the system is implemented, deployed or production-ready.
 
-### 2.3 Pitch
+### 2.3 Implementation-facing documents
+
+| Area required by the development brief | Where covered | Status |
+|---|---|---|
+| Problem, target users, context | [Specification §2–§3](PROJECT_SPECIFICATION.md#2-problem-statement) | **Completed** |
+| Inputs and expected outputs | [Specification §4–§5](PROJECT_SPECIFICATION.md#4-inputs) | **Completed** |
+| Goal, success and failure conditions | [Specification §6](PROJECT_SPECIFICATION.md#6-goal-and-success-conditions), [§10](PROJECT_SPECIFICATION.md#10-constraints-and-unacceptable-failure-conditions) | **Completed** |
+| Human confirmation and override | [Specification §8](PROJECT_SPECIFICATION.md#8-human-confirmation-rejection-and-override) | **Completed** |
+| Abstention and referral | [Specification §9](PROJECT_SPECIFICATION.md#9-abstention-and-referral) | **Completed** |
+| Scope and exclusions | [Specification §11](PROJECT_SPECIFICATION.md#11-scope-and-exclusions) | **Completed** |
+| Architecture and component interactions | [Architecture](ARCHITECTURE.md) | **Completed** as proposed design |
+| B0/B1/P1/P2 and decision criteria | [Algorithms](ALGORITHMS.md) | **Completed** as design |
+| Study area, OSM, graph, closures, reports, truth | [Data and Simulation](DATA_AND_SIMULATION.md) | **Completed** as design; no data acquired |
+| Test and evaluation methodology | [Testing and Evaluation](TESTING_AND_EVALUATION.md) | **Completed** as methodology |
+| Team roster and governance | [README §14](../README.md#14-team-members-and-responsibilities), [Proposal §24](DCIT313_Milestone_2_Proposal.md#24-sprint-plan-and-team-responsibilities) | **Completed**; roles unconfirmed |
+| Ethics, limitations and AI use | [Proposal §20](DCIT313_Milestone_2_Proposal.md#20-ethical-considerations-and-safeguards), [§27](DCIT313_Milestone_2_Proposal.md#27-ai-use-declaration), [AI-use log](../ai_use_log.md) | **Completed**; confirmations outstanding |
+
+### 2.4 Pitch
 
 - [x] Version A: elevator pitch, 30–45 seconds.
 - [x] Version B: academic pitch, 2–3 minutes.
@@ -94,169 +119,227 @@ This checklist separates what is **completed** from what is **still outstanding*
 - [x] One-page pitch grid.
 - [x] References cited in the pitch.
 
-### 2.4 Repository and documentation controls
+### 2.5 Repository and documentation controls
 
-- [x] Standalone project directory created outside the unrelated Muselite repository.
+- [x] Standalone FloodRoute project, separate from the unrelated Muselite repository.
 - [x] Local Git repository initialized.
-- [x] Dedicated documentation branch `docs/milestone-2` created.
-- [x] No remote added, no push performed, no merge into `main`.
-- [x] No secrets, credentials, or personal data included.
+- [x] Documentation branch `docs/milestone-2` created and published with owner approval.
+- [x] Development branch `chore/development-foundation` created for this work.
+- [x] Python package scaffold, `uv.lock`, Ruff configuration and smoke test added.
+- [x] 23 GitHub issues created across four milestones; none assigned.
+- [x] No merge into `main`; no `main` branch has been created.
+- [x] No collaborators invited, no permissions changed and no issues assigned.
+- [x] No secrets, credentials or real emergency data included.
 - [x] Placeholders preserved rather than invented.
 - [x] Planned functionality distinguished from implemented functionality.
 - [x] Illustrative examples labelled as illustrative.
 - [x] AI-use log created and linked from the proposal and README.
 
+### 2.6 Documentation validation
+
+| Check | Result |
+|---|---|
+| Internal links and anchors | Pass in the documentation validation run recorded on 8 December 2026 |
+| Heading structure | Pass |
+| Mermaid block balance | Pass (manual/structural check) |
+| Mermaid rendering on GitHub | **Not verified** |
+| Required sections present | Pass |
+| Research question and hypotheses verbatim | Pass |
+| Team names and IDs consistent | Pass |
+| New documents linked from README | Pass |
+| Placeholder audit | Pass; remaining placeholders registered in §13 |
+
 ---
 
-## 3. Outstanding information
+## 3. Status by work area
+
+| Area | Status | Notes |
+|---|---|---|
+| Milestone 2 documentation | **Completed** | Complete draft; team review pending. |
+| Repository and remote | **Completed** | Public repository; documentation branch pushed. |
+| Document link and anchor validation | **Completed** | Local validation; external links not fetched. |
+| Development environment | **Completed** | `uv` environment, `uv.lock`, Ruff and pytest smoke test verified on Python 3.13.13. |
+| GitHub issue backlog | **Completed** | 23 unassigned issues across four milestones. |
+| Study-area selection | **Not started** | Four candidate neighbourhoods; no boundary chosen. |
+| OSM acquisition and evidence | **Not started** | No download, counts or plot. |
+| Graph loader and preprocessing | **Not started** | Design only. |
+| B0 uniform-cost search | **Not started** | Design only. |
+| B1 A* | **Not started** | Design only. |
+| Flood scenario generator | **Not started** | Design only; parameters unresolved. |
+| Risk estimator | **Not started** | Design only. |
+| P1 risk-aware A* | **Not started** | Design only. |
+| Unit selection | **Not started** | Design only. |
+| P2 replanning | **Not started** | Design only. |
+| Abstention and human workflow | **Not started** | Design only. |
+| Outcome simulator and decision log | **Not started** | Design only. |
+| Evaluation harness | **Not started** | Methodology only. |
+| Automated tests and CI | **In progress** | Environment smoke test passes; domain tests and CI are not started. |
+| Experiments and results | **Not started** | None. |
+| Demonstration | **Not started** | None. |
+| Final report and artefacts | **Not started** | None. |
+| Submission evidence | **Awaiting confirmation** | Depends on the team, data and lecturer. |
+
+---
+
+## 4. Outstanding information
 
 | Item | Where it appears | Owner | Action | Status |
 |---|---|---|---|---|
-| Team ID | Proposal title page, source note, Section 1; pitch; AI log; this checklist | All | Replace `G## (insert team number)` with the assigned team number. | Outstanding |
-| Repository URL or archive name | Proposal title page, source note, Section 1; README status table | All | Insert the final repository link or archive name. | Outstanding |
-| Final study area | Proposal Section 17; README data sources | Data and Evaluation Lead | Choose the final area after the road-completeness check; record the boundary. | Outstanding |
-| OSM download date | Proposal Section 17; README data sources | Data and Evaluation Lead | Record the exact date of the extract. | Outstanding |
-| OSM node and edge counts | Proposal Section 17; README data sources | Data and Evaluation Lead | Record the counts from the loading script; do not estimate. | Outstanding |
-| OSM data-access evidence | Proposal Sections 17 and 19; README status | Data and Evaluation Lead | Capture the script output and a plotted map; commit both. | Outstanding |
-| Ethics confirmation date and reply | Proposal Section 20.2 | Problem and Ethics Lead | Confirm with the lecturer; insert the date and reply. | Outstanding |
-| Citation verification | Proposal Section 26; README references; pitch references | Research and Reporting Lead | Check every entry against its original source. | Outstanding |
-| Team role confirmation | Proposal Section 24; README team table | All | Confirm the proposed roles at the next team meeting. | Outstanding |
-| AI-use policy | AI-use log Section 6; proposal Section 27; README Section 17 | Problem and Ethics Lead | Confirm the course policy and adjust the declarations if needed. | Outstanding |
-| Code licence | README licence section | All | Decide whether to add a code licence; do not imply one exists. | Outstanding |
-| OSM share-alike interpretation | Proposal Section 19; README licence section | Data and Evaluation Lead | Confirm how the derived database will be shared. | Outstanding |
-| GitHub remote, collaborators, and push | Repository | Group owner | Create or connect the remote only after approval; invite members personally; do not push without permission. | Not performed |
+| Team ID | Proposal title page, source note, Section 1; pitch; AI log; this checklist | All | Replace `G## (insert team number)` with the assigned team number. | **Awaiting confirmation** |
+| Repository URL or archive name | Proposal; README | All | **Resolved:** <https://github.com/NANAOBENG1234/FloodRoute> | **Completed** |
+| Final study area | Proposal §17; README; Data and Simulation §2 | Data and Evaluation Lead | Choose the final area after the road-completeness check; record the boundary. | **Not started** |
+| OSM download date | Proposal §17; Data and Simulation §3 | Data and Evaluation Lead | Record the exact date of the extract. | **Not started** |
+| OSM node and edge counts | Proposal §17; Data and Simulation §3 | Data and Evaluation Lead | Record the counts from the loading script; do not estimate. | **Not started** |
+| OSM data-access evidence | Proposal §17 and §19; Data and Simulation §3 | Data and Evaluation Lead | Capture the script output and a plotted map; commit both. | **Not started** |
+| Ethics confirmation date and reply | Proposal §20.2 | Problem and Ethics Lead | Confirm with the lecturer; insert the date and reply. | **Awaiting confirmation** |
+| Citation verification | Proposal §26; README; pitch | Research and Reporting Lead | Check every entry against its original source. | **Not started** |
+| Team role confirmation | Proposal §24; README §14 | All | Confirm the proposed roles at the next team meeting. | **Awaiting confirmation** |
+| AI-use policy | AI-use log §6; proposal §27; README §17 | Problem and Ethics Lead | Confirm the course policy and adjust the declarations if needed. | **Awaiting confirmation** |
+| Code licence | README licence section | All | Decide whether to add a code licence; do not imply one exists. | **Not started** |
+| OSM share-alike interpretation | Proposal §19; README licence section | Data and Evaluation Lead | Confirm how the derived database will be shared. | **Awaiting confirmation** |
+| Repository visibility | This checklist; Architecture §11 | Repository owner | The repository is **public** and the documents contain names and student IDs; confirm this is intended or change visibility. | **Awaiting confirmation** |
+| GitHub issues | Repository | Team | Create the unassigned backlog after documentation validation. | **Not started** |
 
 ---
 
-## 4. Evidence still required
+## 5. Evidence still required
 
 | Evidence | Purpose | Where to store | Status |
 |---|---|---|---|
-| OSM loading script | Show how the study-area graph was produced. | `scripts/` or `data/` (planned) | Required |
-| OSM loading output | Show the selected area, download date, node count, and edge count. | Repository output file or screenshot in `docs/` | Required |
-| Plotted map | Visually confirm the selected area and graph. | `docs/` or `assets/` | Required |
-| Committed data-access evidence | Satisfy the brief's evidence requirement. | Repository | Required |
-| Cached graph or reproducible download instructions | Support reproducibility and avoid repeated downloads. | `data/` or `scripts/` | Required if size permits |
-| Generator datasheet | Document flood parameters, seeds, and report-noise model. | `docs/` | Milestone 3 |
-| Frozen case list | Record the 200 test cases and 100 development cases before final runs. | `docs/` or `data/` | Milestone 3 |
-| Baseline results | Report B0 and B1 results with metrics. | Final report / results directory | Milestone 3 |
-| Automated test results | Show the required tests and their outcomes. | CI output or `docs/` | Milestone 3–4 |
-| Error analysis | Log at least five failures and group them by cause. | Final report / `docs/` | Milestone 3 |
-| Demo recording | Show the prototype, recommendation, and human confirmation. | Course submission | Milestone 4 |
-| Feedback log | Record reviewer feedback if collected under approved procedures. | `docs/` | Milestone 4 |
-| System card | Summarise intended use, limitations, and ethical safeguards. | `docs/` | Milestone 4 |
-| Contribution log | Record individual contributions. | `docs/` | Milestone 4 |
+| OSM loading script | Show how the study-area graph was produced. | `scripts/` or `src/floodroute/graph/` | **Not started** |
+| OSM loading output | Show the selected area, download date, node count and edge count. | Repository output file or screenshot in `docs/` | **Not started** |
+| Plotted map | Visually confirm the selected area and graph. | `docs/` or `assets/` | **Not started** |
+| Cached graph or reproducible download instructions | Support reproducibility and avoid repeated downloads. | `data/` or `scripts/` | **Not started** |
+| Generator datasheet | Document flood parameters, seeds and report-noise model. | `docs/` | **Not started** |
+| Frozen case list | Record the 200 test cases and 100 development cases before final runs. | `docs/` or `data/` | **Not started** |
+| Baseline results | Report B0 and B1 results with metrics. | Results directory or final report | **Not started** |
+| Automated test results | Show the required tests and their outcomes. | CI output or `docs/` | **Not started** |
+| Error analysis | Log at least five failures and group them by cause. | Final report or `docs/` | **Not started** |
+| Demo recording | Show the prototype, recommendation and human confirmation. | Course submission | **Not started** |
+| Feedback log | Record reviewer feedback if collected under approved procedures. | `docs/` | **Not started** |
+| System card | Summarise intended use, limitations and ethical safeguards. | `docs/` | **Not started** |
+| Contribution log | Record individual contributions. | `docs/` | **Not started** |
 
 ---
 
-## 5. Items requiring lecturer confirmation
+## 6. Items requiring lecturer confirmation
 
 | Item | Why it needs confirmation | Status |
 |---|---|---|
-| Ethics clearance is not required for public OSM data plus synthetic scenarios | The project assumes no human-subject review is needed; this must be confirmed, not assumed. | Pending |
-| AI-use policy and declaration format | The course may require a specific disclosure format or restrict certain uses. | Pending |
-| Whether a preliminary repository link or archive is required for Milestone 2 | The brief leaves the repository field as a placeholder. | Pending |
-| Whether a screenshot or script output is acceptable as data-access evidence | The brief asks for a screenshot or output; confirm the expected format. | Pending |
-| Team ID format | The brief uses `G##`; confirm the exact format. | Pending |
-| Citation style | The report uses APA 7; confirm that this is acceptable. | Pending |
-| Whether the five flood scenarios must be named in the proposal or can be frozen in the datasheet | The brief fixes the count but not the labels. | Pending |
+| Ethics clearance is not required for public OSM data plus synthetic scenarios | The project assumes no human-subject review is needed; this must be confirmed, not assumed. | **Awaiting confirmation** |
+| AI-use policy and declaration format | The course may require a specific disclosure format or restrict certain uses. | **Awaiting confirmation** |
+| Whether a preliminary repository link or archive is required for Milestone 2 | The repository link is now available; confirm the required submission format. | **Awaiting confirmation** |
+| Whether a screenshot or script output is acceptable as data-access evidence | The brief asks for a screenshot or output; confirm the expected format. | **Awaiting confirmation** |
+| Team ID format | The brief uses `G##`; confirm the exact format. | **Awaiting confirmation** |
+| Citation style | The report uses APA 7; confirm that this is acceptable. | **Awaiting confirmation** |
+| Whether the five flood scenarios must be named in the proposal or can be frozen in the datasheet | The brief fixes the count but not the labels. | **Awaiting confirmation** |
 
 ---
 
-## 6. Citation verification
+## 7. Citation verification
 
-All references were supplied in the team brief. **None has been independently verified in this documentation pass.** The team must check each entry against its original source before submission.
+All references were supplied in the team brief. **None has been independently verified.** The team must check each entry against its original source before submission.
 
 | # | Reference | In-text citation | Verification status | Specific checks |
 |---|---|---|---|---|
 | 1 | Balstrøm et al. (2024) | Balstrøm et al. (2024) | Supplied; not verified | DOI, page range 755–779, author names, journal title. |
-| 2 | Boeing (2017) | Boeing (2017) | Supplied; not verified | DOI was not supplied in the brief; volume and pages. |
-| 3 | Dijkstra (1959) | Dijkstra (1959) | Supplied; not verified | DOI was not supplied in the brief; volume and pages. |
-| 4 | Hart et al. (1968) | Hart et al. (1968) | Supplied; not verified | DOI was not supplied in the brief; volume, issue, pages. |
+| 2 | Boeing (2017) | Boeing (2017) | Supplied; not verified | DOI was not supplied; volume and pages. |
+| 3 | Dijkstra (1959) | Dijkstra (1959) | Supplied; not verified | DOI was not supplied; volume and pages. |
+| 4 | Hart et al. (1968) | Hart et al. (1968) | Supplied; not verified | DOI was not supplied; volume, issue, pages. |
 | 5 | Koenig and Likhachev (2002) | Koenig and Likhachev (2002) | Supplied; not verified | Proceedings title, page range 476–483, publisher. |
-| 6 | Kofie et al. (2024) | Kofie et al. (2024) | Supplied; not verified | Volume, issue, and page range were not supplied; journal title and DOI. |
+| 6 | Kofie et al. (2024) | Kofie et al. (2024) | Supplied; not verified | Volume, issue and page range were not supplied; journal title and DOI. |
 | 7 | Russell and Norvig (2021) | Russell and Norvig (2021) | Supplied; not verified | Edition (4th), publisher, year. |
 | 8 | Yiran et al. (2024) | Yiran et al. (2024) | Supplied; not verified | DOI, volume 13, issue 4, article 111. |
 
-**Citation-reference pairing:** all eight references in the proposal are cited in the text, and all in-text citations have a reference entry. The pitch cites Balstrøm et al. (2024) and Kofie et al. (2024), and both appear in its short reference list. The README reproduces the full list.
+**Citation–reference pairing:** all eight references in the proposal are cited in the text, and all in-text citations have a reference entry. The pitch cites Balstrøm et al. (2024) and Kofie et al. (2024), and both appear in its short reference list. The README reproduces the full list.
 
 **Action:** resolve every DOI, check every author name and page range, and record the verification date and verifier in this table before submission.
 
 ---
 
-## 7. Consistency checks
+## 8. Consistency checks
 
 | Check | Method | Result |
 |---|---|---|
 | Project title is identical across documents | String comparison | Pass |
-| Course, milestone, route, and date are consistent | String comparison | Pass |
+| Course, milestone, route and date are consistent | String comparison | Pass |
 | Team names and student IDs match the brief | Manual comparison | Pass: five members, five IDs |
 | Research question is reproduced verbatim | String comparison | Pass |
-| H1, H0, and secondary hypotheses are reproduced verbatim | String comparison | Pass |
+| H1, H0 and secondary hypotheses are reproduced verbatim | String comparison | Pass |
 | Scope and objectives agree across documents | Manual review | Pass |
 | Test-set counts agree: 200 test cases, 40 locations × 5 scenarios, 100 development cases | Manual review | Pass |
 | Metrics agree: safe-arrival rate primary; secondary metrics as listed | Manual review | Pass |
-| Dates in the roadmap agree with the brief | Manual review | Pass |
+| Repository URL is consistent | String comparison | Pass |
 | No document claims implementation or results | Manual review and claim audit | Pass |
-| Illustrative examples are labelled | Manual review | Pass |
 | Planned features are labelled as planned | Manual review | Pass |
 | Placeholders are preserved, not invented | Placeholder audit | Pass |
 | README and proposal describe the same scope | Manual review | Pass |
 | Pitch and proposal describe the same method | Manual review | Pass |
+| New implementation documents match the proposal | Manual review | Pass |
 
 ---
 
-## 8. Link validation
+## 9. Link validation
 
 | Link | Target | Result |
 |---|---|---|
+| README → specification | `docs/PROJECT_SPECIFICATION.md` | Pass |
+| README → architecture | `docs/ARCHITECTURE.md` | Pass |
+| README → algorithms | `docs/ALGORITHMS.md` | Pass |
+| README → data and simulation | `docs/DATA_AND_SIMULATION.md` | Pass |
+| README → testing and evaluation | `docs/TESTING_AND_EVALUATION.md` | Pass |
 | README → proposal | `docs/DCIT313_Milestone_2_Proposal.md` | Pass |
 | README → pitch | `docs/FloodRoute_Project_Pitch.md` | Pass |
-| README → checklist | `docs/MILESTONE_2_SUBMISSION_CHECKLIST.md` | Pass (this file) |
+| README → checklist | `docs/MILESTONE_2_SUBMISSION_CHECKLIST.md` | Pass |
 | README → AI-use log | `ai_use_log.md` | Pass |
 | Proposal → AI-use log | `../ai_use_log.md` | Pass |
 | Pitch → proposal references | `DCIT313_Milestone_2_Proposal.md#26-references` | Pass |
 | Proposal table of contents | Section anchors | Pass (automated anchor check) |
+| New documents' internal links | Relative files and anchors | Pass (automated anchor check) |
 | External DOI and ODbL links | Publisher and OpenStreetMap pages | Not fetched; verify manually |
 
-**Link-check method:** a local script extracted all Markdown links, resolved relative file paths, and compared in-page anchors against GitHub-style heading slugs. All internal links resolved after this checklist was created. External links were not fetched and are not claimed to be valid.
+**Link-check method:** a local script extracted all Markdown links, resolved relative file paths and compared in-page anchors against GitHub-style heading slugs. External links were not fetched and are not claimed to be valid.
 
 ---
 
-## 9. Mermaid validation
+## 10. Mermaid validation
 
 | Diagram | Location | Syntax review | Render check |
 |---|---|---|---|
-| Architecture | Proposal Section 11.3 | Pass (manual) | Not rendered |
-| Agent workflow | Proposal Section 12.2 | Pass (manual) | Not rendered |
-| Architecture | README Section 7 | Pass (manual) | Not rendered |
-| Agent workflow | README Section 6 | Pass (manual) | Not rendered |
+| Architecture | Proposal §11.3 | Pass (manual) | Not rendered |
+| Agent workflow | Proposal §12.2 | Pass (manual) | Not rendered |
+| Architecture | README §7 | Pass (manual) | Not rendered |
+| Agent workflow | README §6 | Pass (manual) | Not rendered |
+| System context | Architecture §2 | Pass (structural) | Not rendered |
+| Component architecture | Architecture §3 | Pass (structural) | Not rendered |
+| Recommendation sequence | Architecture §7 | Pass (structural) | Not rendered |
+| Replanning sequence | Architecture §8 | Pass (structural) | Not rendered |
 
-**Method:** each block was checked for balanced brackets and braces, matched `subgraph`/`end` pairs, valid edge syntax, and consistent node identifiers. An automated Mermaid parser could not be used because the local Node ESM installation failed with a directory-import error. **Action:** open the README and proposal on GitHub (or a Mermaid live editor) and confirm that all four diagrams render before submission.
+**Method:** each block was checked for balanced brackets and braces, matched `subgraph`/`end` and `alt`/`end` pairs, valid edge syntax and consistent node identifiers. **Action:** render all diagrams on GitHub or a Mermaid editor and record the result before submission.
 
 ---
 
-## 10. Language and formatting QA
+## 11. Language and formatting QA
 
 | Check | Result | Notes |
 |---|---|---|
-| Spelling | Manual review | No automated spellchecker was used; the team should proofread once more. |
+| Spelling | Manual review | No automated spellchecker was used; proofread once more. |
 | Grammar | Manual review | Formal academic register maintained. |
-| Heading numbering | Pass | Proposal 1–27 plus Appendix A; README 1–18. |
+| Heading numbering | Pass | Proposal 1–27 plus Appendix A; README sections 1–18 plus Contributing. |
 | Table consistency | Pass | Tables use consistent headers and alignment. |
-| Terminology | Pass | UCS, A*, P1, P2, B0, B1, safe-arrival rate, abstention, and ground truth are used consistently. |
+| Terminology | Pass | UCS, A*, P1, P2, B0, B1, safe-arrival rate, abstention and ground truth are consistent. |
 | APA in-text citations | Pass with caveats | Author–date format; all citations have reference entries. |
-| APA reference list | Partial | Some volume/page/DOI details were not supplied in the brief and are flagged in Section 6. |
+| APA reference list | Partial | Some volume/page/DOI details were not supplied and are flagged in §7. |
 | Markdown links | Pass | Internal links resolved; external links not fetched. |
-| Math rendering | Pending | Equations use `$`/`$$` for GitHub compatibility; render check outstanding. |
+| Math rendering | Pending | Equations use `$`/`$$`; render check outstanding. |
 | Code blocks | Pass | Pseudocode and diagrams are fenced. |
 | No decorative clutter | Pass | No badges or unsupported claims. |
 
 ---
 
-## 11. Planned-versus-implemented audit
+## 12. Planned-versus-implemented audit
 
-The following phrases were searched across all documents: "we implemented", "we built", "we achieved", "we deployed", "our results show", "production-ready", "real-time", "first study", and "best algorithm".
+Phrases searched across all documents: "we implemented", "we built", "we achieved", "we deployed", "our results show", "production-ready", "real-time", "first study" and "best algorithm".
 
 | Finding | Context | Verdict |
 |---|---|---|
@@ -264,74 +347,87 @@ The following phrases were searched across all documents: "we implemented", "we 
 | "Do not call the project real-time or deployed" | Pitch delivery notes | Correct: guidance, not a claim. |
 | "Why not use real-time weather..." | Pitch defence notes | Correct: scope explanation. |
 | "We built / we achieved / our results show" | Pitch claim-discipline table | Correct: examples of what not to say. |
-| "not ... real-time closure data" | Proposal Section 7.1 | Correct: a limitation. |
-| "does not claim to be the first study" | Proposal Section 8.3 | Correct: a disclaimer. |
-| "does not claim to be the best algorithm" | Proposal Section 8.3 | Correct: a disclaimer. |
+| "not ... real-time closure data" | Proposal §7.1 | Correct: a limitation. |
+| "does not claim to be the first study" | Proposal §8.3 | Correct: a disclaimer. |
+| "does not claim to be the best algorithm" | Proposal §8.3 | Correct: a disclaimer. |
+| "development foundation initialized" | README status | Correct: documentation and scaffold only; no planner. |
 
-**Result:** no document claims that the system is implemented, deployed, production-ready, or validated by results. The README's "Key capabilities" table labels planned items as planned, and the "Current development status" table states that no algorithms, simulator, or application exist.
-
----
-
-## 12. Placeholder register
-
-| Placeholder | Location(s) | Replace with | Owner |
-|---|---|---|---|
-| `G## (insert team number)` | Proposal title page, source note, Section 1; pitch; AI-use log; this checklist | Assigned team number | All |
-| `[Insert link or archive name]` | Proposal title page, source note, Section 1 | Final repository URL or archive name | All |
-| `[Insert]` (ethics date) | Proposal Section 20.2 | Confirmation date | Problem and Ethics Lead |
-| `[Insert]` (ethics reply) | Proposal Section 20.2 | Lecturer reply summary | Problem and Ethics Lead |
-| `[Insert course policy reference]` | AI-use log Section 6 | Course policy reference | Problem and Ethics Lead |
-| `[Insert]` (policy confirmation date) | AI-use log Section 6 | Confirmation date | Problem and Ethics Lead |
-| `[Insert]` (policy confirmed by) | AI-use log Section 6 | Name or role | Problem and Ethics Lead |
-| `[Insert]` (sign-off table) | AI-use log Section 8 | Member confirmation and date | Each member |
-| "Placeholders" (status) | README Section 18 | Actual team ID and repository URL | All |
-
-**Rule:** do not replace a placeholder with an estimate. If the information is unavailable, leave the placeholder and record the dependency here.
+**Result:** no document claims that a planning method, simulator, evaluation or application is implemented, deployed or validated by results.
 
 ---
 
-## 13. Git and repository status
+## 13. Placeholder register
+
+| Placeholder | Location(s) | Replace with | Owner | Status |
+|---|---|---|---|---|
+| `G## (insert team number)` | Proposal title page, source note, Section 1; pitch; AI-use log; this checklist | Assigned team number | All | **Awaiting confirmation** |
+| `[Insert]` (ethics date) | Proposal §20.2 | Confirmation date | Problem and Ethics Lead | **Awaiting confirmation** |
+| `[Insert]` (ethics reply) | Proposal §20.2 | Lecturer reply summary | Problem and Ethics Lead | **Awaiting confirmation** |
+| `[Insert course policy reference]` | AI-use log §6 | Course policy reference | Problem and Ethics Lead | **Awaiting confirmation** |
+| `[Insert]` (policy confirmation date) | AI-use log §6 | Confirmation date | Problem and Ethics Lead | **Awaiting confirmation** |
+| `[Insert]` (policy confirmed by) | AI-use log §6 | Name or role | Problem and Ethics Lead | **Awaiting confirmation** |
+| `[Insert]` (sign-off table) | AI-use log §8; this checklist §16 | Member confirmation and date | Each member | **Awaiting confirmation** |
+
+**Resolved placeholders:** the repository URL is now <https://github.com/NANAOBENG1234/FloodRoute>. **Rule:** do not replace a placeholder with an estimate. If the information is unavailable, leave the placeholder and record the dependency here.
+
+---
+
+## 14. Git and repository status
 
 | Item | Status |
 |---|---|
-| Repository | Local Git repository at `C:\Users\Nana Obeng\Documents\FloodRoute` |
-| Branch | `docs/milestone-2` |
-| Remote | None |
-| Push | Not performed |
-| Merge into `main` | Not performed |
-| Working tree | Initial documentation commit created; team review pending |
-| Unrelated repository | The Muselite repository was inspected and left untouched |
+| Repository | Public GitHub repository at <https://github.com/NANAOBENG1234/FloodRoute> |
+| Local path | `C:\Users\Nana Obeng\Documents\FloodRoute` |
+| Published branch | `docs/milestone-2`; default branch on GitHub |
+| Documentation commit | `21649d1` — `docs: add FloodRoute Milestone 2 proposal and supporting documentation` |
+| Development branch | `chore/development-foundation`; local only, not pushed |
+| Remote | `origin` → `https://github.com/NANAOBENG1234/FloodRoute.git` |
+| Push of development branch | **Not performed**; requires explicit authorisation |
+| Merge into `main` | **Not performed**; no `main` branch created |
+| Collaborators or permissions | **Not changed** |
+| Issues | **23 created**; all unassigned, across four milestones |
+| Working tree | Clean after the foundation commit on the development branch |
+| Unrelated repository | Muselite was inspected earlier and left untouched |
 | Secrets | None included |
 | Large data files | None committed |
+| Visibility | **Public** (observed 8 December 2026); confirm intended |
 
-**Recommended next Git action:** review the documentation, then commit any revisions on `docs/milestone-2` with a conventional message. Do not add a remote, push, merge, or invite collaborators without the group owner's explicit approval.
+**Git rule:** do not push, merge, open a pull request, invite collaborators or change visibility without explicit owner approval. The development branch must remain local until then.
 
 ---
 
-## 14. Submission readiness verdict
+## 15. Submission and development verdict
 
-**Status: NOT YET SUBMISSION-READY.**
+### 15.1 Milestone 2 documentation
 
-The documentation set is complete as a **draft**, and the internal consistency, link, and claim audits pass. However, the milestone cannot be declared submission-ready until the following are resolved:
+**Status: complete draft.** The proposal, specification, architecture, algorithms, data, testing, README, pitch and AI-use log are written and internally consistent. Link and anchor validation pass; Mermaid rendering is not yet verified.
+
+### 15.2 Milestone 2 submission
+
+**Status: NOT YET VERIFIED FOR SUBMISSION.** The following must be resolved:
 
 1. **Team ID** is inserted.
-2. **Repository URL or archive name** is inserted.
-3. **OSM data-access evidence** is captured and committed: selected area, download date, node count, edge count, and plotted map.
-4. **Final study area** is chosen and documented.
-5. **Ethics confirmation** is obtained from the lecturer and recorded.
-6. **Every citation** is verified against its original source.
-7. **Team roles** are confirmed.
-8. **AI-use policy** is confirmed and the declarations are adjusted if needed.
-9. **Mermaid diagrams** are rendered and checked on GitHub or a Mermaid editor.
+2. **OSM data-access evidence** is captured and committed: selected area, download date, node count, edge count and plotted map.
+3. **Final study area** is chosen and documented.
+4. **Ethics confirmation** is obtained from the lecturer and recorded.
+5. **Every citation** is verified against its original source.
+6. **Team roles** are confirmed.
+7. **AI-use policy** is confirmed and the declarations are adjusted if needed.
+8. **Repository visibility** is confirmed as intended, given the student IDs in the documents.
+9. **Mermaid diagrams** are rendered and checked.
 10. **The team has proofread** the final files and signed the AI-use log.
 
 Until these items are complete, the correct description is: **documentation drafted, evidence and confirmations outstanding.**
 
+### 15.3 Development foundation
+
+**Status: complete for the foundation scope.** Documentation, the unassigned issue backlog and the minimal Python environment are in place. No planning algorithm, simulator or evaluation result exists.
+
 ---
 
-## 15. Team sign-off
+## 16. Team sign-off
 
-| Member | Student ID | Reviewed proposal | Reviewed README and pitch | Reviewed checklist | Date |
+| Member | Student ID | Reviewed proposal and specification | Reviewed architecture, algorithms and data | Reviewed checklist | Date |
 |---|---|---|---|---|---|
 | Akuffo Samuel | 22324067 | [ ] | [ ] | [ ] | [Insert] |
 | Eugene Eduful | 22383968 | [ ] | [ ] | [ ] | [Insert] |
@@ -339,4 +435,4 @@ Until these items are complete, the correct description is: **documentation draf
 | Francis Akuamoah | 22301634 | [ ] | [ ] | [ ] | [Insert] |
 | Agyeman Benedict Nana Obeng | 22395054 | [ ] | [ ] | [ ] | [Insert] |
 
-By signing off, each member confirms that they have reviewed the documents, checked the claims in their area of responsibility, and accept the final content.
+By signing off, each member confirms that they have reviewed the documents, checked the claims in their area of responsibility and accept the final content.

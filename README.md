@@ -2,7 +2,9 @@
 
 **A human-in-the-loop route and unit recommender for dispatch officers during Accra floods.**
 
-> **Project status:** Milestone 2 — proposal and design. No search algorithm, flood simulator, or application has been implemented yet. All alerts described here are simulated. FloodRoute is not a live emergency service.
+> **Project status:** Milestone 2 documentation complete as a draft; development foundation initialized. No search algorithm, flood simulator, evaluation run or application has been implemented yet. All alerts described here are simulated. FloodRoute is not a live emergency service.
+
+**Repository:** <https://github.com/NANAOBENG1234/FloodRoute>
 
 FloodRoute is a DCIT 313 — Artificial Intelligence group project. It investigates whether A* search with flood-risk-aware costs and dynamic replanning can achieve a higher safe-arrival rate than distance-only uniform-cost search under simulated flood conditions on an OpenStreetMap road network of a small Accra study area.
 
@@ -12,6 +14,11 @@ The project is deliberately a **decision-support prototype**. The agent recommen
 
 | Document | What it contains |
 |---|---|
+| [Project Specification](docs/PROJECT_SPECIFICATION.md) | Implementation-facing requirements: users, inputs, outputs, success conditions, human oversight, abstention and open decisions. |
+| [System Architecture](docs/ARCHITECTURE.md) | Proposed components, data boundary, interfaces, runtime sequences and technology posture. |
+| [Algorithms and Decision Logic](docs/ALGORITHMS.md) | B0, B1, P1 and P2, the cost model, heuristic, unit selection, replanning and abstention. |
+| [Data and Simulation](docs/DATA_AND_SIMULATION.md) | Study-area requirements, OSM acquisition, graph schema, flood generator, noisy reports and hidden ground truth. |
+| [Testing and Evaluation](docs/TESTING_AND_EVALUATION.md) | Test plan, 200-case evaluation design, metrics, statistics, leakage controls and quality gates. |
 | [Milestone 2 Proposal](docs/DCIT313_Milestone_2_Proposal.md) | Full academic proposal and design report: problem, literature, PEAS, architecture, algorithms, data, ethics, evaluation, and risks. |
 | [Project Pitch](docs/FloodRoute_Project_Pitch.md) | Three presentation versions: 30–45 second elevator pitch, 2–3 minute academic pitch, and 3–5 minute technical pitch, with defence notes. |
 | [Submission Checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) | Completed items, outstanding information, evidence still required, and lecturer confirmations. |
@@ -43,10 +50,11 @@ A human confirms every recommendation before any simulated alert is drafted.
 
 During heavy rain, flooding disrupts mobility in Accra and can make parts of the road network impassable. Emergency responders must reach incidents on a network whose passability changes during an event.
 
-Two Accra studies frame the problem:
+Three Accra studies frame the problem:
 
 - A hydrological screening of part of the Greater Accra Metropolitan Area identified **163 flood-induced roadblocks** with depths of at least 0.3 m, impassable to normal vehicles (Balstrøm et al., 2024).
 - A GIS study of four peripheral Accra sites computed fastest routes from responder bases to flood hotspots using OpenStreetMap, but interviews found those routes **unsuitable for emergency services** because of narrow passages and conditions during floods (Kofie et al., 2024).
+- An exposure analysis found that a large share of the urban and peri-urban Accra road network is exposed to flooding, so route choice cannot assume that a shortest path remains available (Yiran et al., 2024).
 
 Static, offline routes are therefore insufficient. Dispatch officers need recommendations that account for roads that close and reopen, and that acknowledge uncertainty about road passability. The problem is not only where water is deepest; it is that the set of passable roads changes while a unit is en route.
 
@@ -80,7 +88,7 @@ Success is defined as delivering a working, reproducible comparison and a clear 
 
 ## 5. Key capabilities
 
-All capabilities below are **planned** unless marked otherwise. Nothing in this table is implemented yet.
+All capabilities below are **planned** unless marked otherwise. No planning capability is implemented yet.
 
 | Capability | Description | Status |
 |---|---|---|
@@ -95,7 +103,8 @@ All capabilities below are **planned** unless marked otherwise. Nothing in this 
 | Decision log | Record case ID, seed, inputs, recommendation, human decision, and outcome in JSONL. | Planned |
 | Synthetic flood generator | Generate closures and noisy reports with hidden ground truth and recorded seeds. | Planned |
 | Evaluation harness | Compute safe-arrival rate, travel time, nodes expanded, replans, abstention, and runtime. | Planned |
-| Documentation set | Proposal, README, pitch, checklist, and AI-use log. | **Documented** |
+| Development scaffold | Python package, dependency lockfile, lint and test configuration. | **Installed** — smoke test and lint pass |
+| Documentation set | Proposal, specification, architecture, algorithms, data, testing, README, pitch, checklist, and AI-use log. | **Documented** |
 
 ## 6. How the intelligent agent works
 
@@ -239,22 +248,40 @@ An abstention includes the reason, the evidence considered, and a recommended hu
 
 ## 9. Technology stack
 
-The stack below is **proposed**. No dependency has been added to the repository yet, and there is no runnable pipeline.
+The initial stack below is **selected for the development foundation**. The scaffold installs and its smoke test passes; no planning pipeline is runnable yet.
 
-| Layer | Proposed technology | Purpose |
+| Layer | Selected technology | Purpose |
 |---|---|---|
 | Language | Python 3.11+ | Core implementation and experiments |
+| Environment | uv and `uv.lock` | Reproducible virtual environment and dependency lock |
 | Road-network data | OSMnx | Download, construct, and analyse OpenStreetMap graphs |
 | Graph algorithms | NetworkX | Graph representation, traversal, and baselines |
-| Geospatial data | GeoPandas, Shapely | Geometry handling and spatial operations |
-| Tabular data | pandas | Scenario tables, metrics, and logs |
-| Visualisation | matplotlib or folium | Static or interactive maps for the report and demo |
+| Geospatial data | GeoPandas and Shapely (via OSMnx) | Geometry handling and spatial operations |
+| Tabular data | pandas (via OSMnx) | Scenario tables, metrics, and logs |
+| Visualisation | matplotlib or folium (deferred) | Static or interactive maps for the report and demo |
 | Testing | pytest | Unit, property, integration, and end-to-end tests |
+| Linting and formatting | Ruff | Lint and format checks |
 | Interface | Command-line or Jupyter notebook | Demonstration only; no production web or mobile app |
 | Logging | JSON Lines | Append-only decision log |
 | Version control | Git and GitHub | Source control and collaboration |
 
 No large language model, paid API, or production cloud service is part of the design.
+
+### Development setup
+
+**Prerequisites:** Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). The local development environment was verified on Python 3.13.13.
+
+```bash
+# Create .venv and install the locked dependencies
+uv sync
+
+# Run the checks
+uv run ruff format --check .
+uv run ruff check .
+uv run pytest
+```
+
+`uv.lock` records the resolved versions. The package currently exposes only a version marker; graph loading, search and simulation modules are not implemented.
 
 ## 10. Data sources
 
@@ -304,31 +331,39 @@ No large language model, paid API, or production cloud service is part of the de
 - The project makes no claim about current dispatch practice.
 - The prototype is not production-ready and must not be used operationally.
 
-## 12. Proposed repository structure
+## 12. Repository structure
 
-Only the documentation files exist today. Directories marked **planned** have not been created.
+The documentation and a minimal Python scaffold exist today. The scaffold contains a package marker, a smoke test and tool configuration only; no planning logic is present.
 
 ```text
 FloodRoute/
 ├── README.md
 ├── ai_use_log.md
+├── .gitignore
+├── pyproject.toml               # package, Ruff and pytest configuration
+├── uv.lock                      # resolved dependency lock
 ├── docs/
+│   ├── PROJECT_SPECIFICATION.md
+│   ├── ARCHITECTURE.md
+│   ├── ALGORITHMS.md
+│   ├── DATA_AND_SIMULATION.md
+│   ├── TESTING_AND_EVALUATION.md
 │   ├── DCIT313_Milestone_2_Proposal.md
 │   ├── FloodRoute_Project_Pitch.md
 │   └── MILESTONE_2_SUBMISSION_CHECKLIST.md
-├── src/floodroute/              # planned
-│   ├── graph/                   # OSM loading and preprocessing
-│   ├── search/                  # UCS, A*, replanning
-│   ├── risk/                    # report filtering and risk estimation
-│   ├── simulation/              # scenario generator and outcome simulator
-│   └── cli/                     # command-line demo
-├── tests/                       # planned
+├── src/floodroute/
+│   ├── __init__.py              # package version marker
+│   ├── graph/                   # planned: OSM loading and preprocessing
+│   ├── search/                  # planned: UCS, A*, replanning
+│   ├── risk/                    # planned: report filtering and risk estimation
+│   ├── simulation/              # planned: scenario generator and outcome simulator
+│   └── cli/                     # planned: command-line demo
+├── tests/
+│   └── test_smoke.py            # environment import smoke test
 ├── data/                        # planned; raw-data handling to be decided
 ├── notebooks/                   # planned
 └── scripts/                     # planned; data-access evidence scripts
 ```
-
-There are **no installation or run instructions yet** because there is no runnable pipeline. Setup instructions will be added when implementation begins.
 
 ## 13. Development roadmap
 
@@ -342,6 +377,8 @@ There are **no installation or run instructions yet** because there is no runnab
 | By Friday, 8 January 2027 | Milestone 4: working prototype, demo recording, at least five passing tests, feedback log, safety and abstention demo (no in-person session on 7 January) |
 | 9 – 13 January 2027 | Report, system card, datasheet, contribution and AI-use log, viva rehearsal |
 | 14 – 15 January 2027 | Final demonstration and individual viva |
+
+**Schedule note (8 December 2026).** Documentation and repository setup are complete. Data acquisition, the generator and B0/B1 were planned for 27 November – 3 December and are now the first backlog items. The team should revise the internal sprint dates at its next meeting; the course milestone dates remain 17 December 2026, 8 January 2027 and 14–15 January 2027.
 
 ## 14. Team members and responsibilities
 
@@ -394,7 +431,7 @@ The plan includes at least the following tests:
 6. A location outside the map produces referral.
 7. The same seed gives identical results.
 
-Additional planned tests cover non-negative costs, heuristic admissibility and consistency, replanning triggers, deterministic unit selection, log schema, graph validation, and a performance smoke test. No test has been implemented yet.
+Additional planned tests cover non-negative costs, heuristic admissibility and consistency, replanning triggers, deterministic unit selection, log schema, graph validation, and a performance smoke test. Only the environment import smoke test exists today; no domain test has been implemented.
 
 ### Test classes
 
@@ -424,7 +461,9 @@ Yiran, G. A. B., Oteng Ababio, M., Allotey, A. N. M., Kofie, R. Y., & Møller-Je
 
 ## 17. AI-use declaration
 
-The team brief records that brainstorming, structuring, and drafting of the proposal were assisted by Claude (Anthropic). This Markdown edition of the documentation was prepared with OpenCode using a DeepSeek model for restructuring, consistency checking, link checking, and quality assurance. The tool worked from the team's supplied brief; it did not generate experimental results, invent citations, or produce implementation code.
+The team brief records that brainstorming, structuring, and drafting of the proposal were assisted by Claude (Anthropic). This Markdown edition of the documentation was prepared with OpenCode using a DeepSeek model for restructuring, consistency checking, link checking, and quality assurance. The tool worked from the team's supplied brief; it did not generate experimental results, invent citations, or implement the planner.
+
+On 8 December 2026, the same tooling assisted with the implementation specification, architecture, algorithm, data and testing documents, the GitHub issue backlog, and a minimal Python scaffold. It did not implement search, simulation or evaluation logic, and it did not generate results.
 
 The team remains responsible for every claim, citation, and placeholder. Every reference must be checked against its original source, and the final AI-use declaration must match the course policy. See [ai_use_log.md](ai_use_log.md) for details.
 
@@ -432,36 +471,74 @@ The team remains responsible for every claim, citation, and placeholder. Every r
 
 | Area | Status |
 |---|---|
-| Milestone 2 documentation | Complete draft; team review required |
-| Repository | Local Git repository on branch `docs/milestone-2`; initial documentation commit created; no remote and no push yet |
-| Search algorithms (B0, B1, P1, P2) | Not implemented |
-| Flood scenario generator | Not implemented |
-| Outcome simulator | Not implemented |
-| Unit selection and abstention | Not implemented |
-| Application or demo | Not implemented |
+| Milestone 2 documentation | **Complete draft** — proposal, specification, architecture, algorithms, data, testing, README, pitch, checklist and AI-use log; team review pending |
+| Repository | **Public GitHub repository** at <https://github.com/NANAOBENG1234/FloodRoute>; `docs/milestone-2` is pushed and is the default branch |
+| Development branch | `chore/development-foundation` is local only; not pushed |
+| Development environment | **Initialized** — `uv` environment, `uv.lock`, Ruff and pytest smoke test verified |
+| GitHub issue backlog | **Created** — 23 unassigned issues across four milestones ([Issues](https://github.com/NANAOBENG1234/FloodRoute/issues)) |
+| Search algorithms (B0, B1, P1, P2) | **Not implemented** |
+| Flood scenario generator | **Not implemented** |
+| Outcome simulator | **Not implemented** |
+| Unit selection and abstention | **Not implemented** |
+| Application or demo | **Not implemented** |
 | OSM data access evidence | **Outstanding** — screenshot/output, download date, node/edge counts required |
+| Final study area | **Outstanding** — four candidates, none selected |
 | Ethics confirmation | **Outstanding** — lecturer confirmation required |
 | Citation verification | **Outstanding** — every reference must be checked |
-| Experimental results | None |
-| Team ID and repository URL | **Placeholders** |
+| Experimental results | **None** |
+| Team ID | **Placeholder** — `G## (insert team number)` |
+| Repository visibility | **Public** (observed 8 December 2026); confirm this is intended because the documents contain student names and IDs |
+| Code licence | **Not chosen** |
 
 ### What exists today
 
 - The Milestone 2 proposal and design report.
-- This README.
-- The project pitch.
-- The submission checklist.
-- The AI-use log.
+- The implementation specification, architecture, algorithm, data and testing documents.
+- This README, the project pitch, the submission checklist and the AI-use log.
+- A minimal Python package scaffold with a dependency lock, lint configuration and one smoke test.
+- A local Git repository and a public GitHub remote with the documentation branch pushed.
+- An unassigned GitHub issue backlog in four milestones.
 
 ### What does not exist yet
 
-- Any Python package, graph loader, search algorithm, flood generator, or test.
+- Any graph loader, search algorithm, flood generator, evaluation harness or domain test.
 - Any experimental result.
 - Any data-access screenshot or OSM graph statistics.
 - Any ethics confirmation or lecturer approval.
-- Any GitHub remote, release, or deployment.
+- Any release or deployment.
 
-**Submission readiness:** not yet ready. The documentation is drafted, but the outstanding evidence and confirmations listed in the [submission checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) must be completed first.
+**Submission readiness:** not yet verified. The documentation is drafted, but the outstanding evidence and confirmations listed in the [submission checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) must be completed first.
+
+## Contributing
+
+FloodRoute is a five-member course project. The proposed roles in [§14](#14-team-members-and-responsibilities) are not yet confirmed, and GitHub issues are deliberately left unassigned.
+
+**Workflow**
+
+1. Choose work from the unassigned GitHub issue backlog at a team meeting and record the decision in the team log. Self-selection is not a GitHub assignment.
+2. Create a short-lived branch from the current development branch, for example `feat/graph-loader` or `docs/testing-update`.
+3. Keep one logical change per commit and use a conventional commit message (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`).
+4. Open a pull request for review when the change is ready. Another member reviews it before merge.
+5. Do not merge a pull request with failing tests, unresolved review comments or known leakage risks.
+6. Update the relevant document when a design decision changes. Do not fork a convention silently.
+7. Record AI assistance in [`ai_use_log.md`](ai_use_log.md) when it materially contributes to code, analysis or documentation.
+
+**Quality checks:**
+
+```bash
+uv sync
+uv run ruff format --check .
+uv run ruff check .
+uv run pytest
+```
+
+**Safety rules for contributors**
+
+- Never commit secrets, credentials, personal data or real emergency information.
+- Never send a real alert or contact an emergency service.
+- Never let the agent read the generator's hidden ground truth.
+- Never tune on the frozen test set.
+- Label simulated outputs as simulated.
 
 ## Licence and attribution
 
@@ -471,4 +548,4 @@ The team remains responsible for every claim, citation, and placeholder. Every r
 
 ## Contact
 
-This is a course project. The team ID, repository URL, and contact details will be added when confirmed.
+This is a course project. Repository: <https://github.com/NANAOBENG1234/FloodRoute>. The team ID and formal contact details will be added when confirmed.

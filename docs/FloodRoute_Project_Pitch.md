@@ -14,7 +14,7 @@ This document contains three presentation versions of the same project. They are
 | B. Academic project pitch | DCIT 313 lecturer and classmates | 2–3 minutes | 380–430 words |
 | C. Technical pitch | Lecturer, technical reviewer, or viva panel | 3–5 minutes | 650–780 words |
 
-**Status note.** FloodRoute is at Milestone 2: proposal and design. There is no implementation and there are no results. Every version below uses future tense for the experiment and avoids claims about real-world safety or deployment.
+**Status note.** FloodRoute is at Milestone 2: proposal and design. There is no planning implementation and there are no results. Every version below uses future tense for the experiment and avoids claims about real-world safety or deployment.
 
 ---
 
@@ -31,7 +31,7 @@ This document contains three presentation versions of the same project. They are
 - Pause after "right now" to let the problem land.
 - Do not rush the list of four actions: search, recommend, replan, abstain.
 - End on "they can confirm" — the human-in-the-loop point is the differentiator.
-- If asked "Have you built it?", answer plainly: "Not yet. This milestone is the proposal and design. Implementation begins next week."
+- If asked "Have you built it?", answer plainly: "Not yet. This milestone is the proposal and design. Implementation is the next phase."
 
 ---
 
@@ -158,7 +158,7 @@ This document contains three presentation versions of the same project. They are
 | **Evaluation** | 200 frozen test cases (40 locations × 5 scenarios), 100 development cases, safe-arrival rate primary, paired tests and confidence intervals. |
 | **Contribution** | A reproducible Accra-specific comparison, an abstention evaluation, and a documented human-in-the-loop design. |
 | **Limitation** | Synthetic floods, small area, assumed speeds, proxy safety metric, no live use. |
-| **Ask** | Feedback on the study design, the risk model, and the evaluation plan before implementation. |
+| **Ask** | Feedback on the study design, the risk model, and the evaluation plan before the baseline experiments. |
 
 ---
 
