@@ -1,0 +1,27 @@
+{
+  "graph_id": "fixture-accra-grid-0.1.0",
+  "version": "fixture-graph-0.1.0",
+  "node_count": 30,
+  "edge_count": 98,
+  "original_node_count": 30,
+  "original_edge_count": 98,
+  "component_count": 1,
+  "original_component_count": 1,
+  "pruned_node_count": 0,
+  "pruned_edge_count": 0,
+  "road_class_counts": {
+    "primary": 10,
+    "residential": 36,
+    "secondary": 20,
+    "service": 16,
+    "tertiary": 16
+  },
+  "road_class_share": {
+    "primary": 0.10204081632653061,
+    "residential": 0.3673469387755102,
+    "secondary": 0.20408163265306123,
+    "service": 0.16326530612244897,
+    "tertiary": 0.16326530612244897
+  },
+  "v_max_mps": 13.9
+}

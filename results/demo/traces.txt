@@ -1,0 +1,211 @@
+==============================================================================
+FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH
+Synthetic fixture data only; no real alerts, no OSM/Accra data, no human participants.
+==============================================================================
+Demo: normal | case: demo-normal-clear-route | class: normal
+Method: P2 | clear-route normal case on the synthetic fixture
+
+1) INPUT / OBSERVATION
+  distress report: {'incident_id': 'demo-normal-clear-route', 'lat': 5.6104, 'lon': -0.2097, 'severity': 'medium', 'reported_time_s': 1200.0}
+  closure reports available at decision time: 3
+  report ids: S1-2000-0000, S1-2000-0001, S1-2000-0002
+
+2) STATE / KNOWLEDGE
+  risk assessment at t=1200s: considered=2 stale_ignored=1 conflicts=0
+  reported-closed / conflicting segments: E3--E4(reported_closed)
+  residual-risk segments: D2--D3: r=0.13 (residual_risk)
+
+3) DECISION POLICY
+  method=P2 (model-config-0.1.0); lambda=4; cost_threshold_s=1800; max_replans=3
+  candidate U2 from E5: cost=24.9s time=24.9s nodes=2 selected=True
+  candidate U3 from C3: cost=124.2s time=124.2s nodes=10 selected=False
+  candidate U1 from A0: cost=250.9s time=250.9s nodes=28 selected=False
+  candidate U4: unavailable (not searched)
+
+4) ACTION / RECOMMENDATION
+  initial decision: RECOMMEND
+  snap: incident_node=E4 distance=55.5 m
+  recommended unit: U2
+  route: E5 -> E4
+  cost=24.9s travel_time=24.9s nodes_expanded=2
+  rationale: Recommended U2 from E5: route E5 -> E4; travel time 24.9s; total method cost 24.9s; no reported-risk segments on the route (lambda=4).
+
+5) HUMAN-IN-THE-LOOP CONFIRMATION
+  dispatcher decision: confirm (reason: scripted simulated dispatcher confirmation)
+  simulated alert drafted AFTER confirmation: unit=U2 route=E5 -> E4
+  alert banner: SIMULATED ALERT DRAFT - NOT FOR REAL DISPATCH
+
+6) EXECUTION / REPLANNING / OUTCOME
+  dispatched unit: U2
+  traversed: E4--E5@1200.0s
+  replans: 0
+  reports observed after decision: []
+  outcome: arrived_safe | safe_arrival=True | travel_time_min=0.42 | nodes_expanded_total=40 | replans=0
+  outcome check (evaluation side only): has_passable_route_at_dispatch=True
+
+==============================================================================
+FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH
+Synthetic fixture data only; no real alerts, no OSM/Accra data, no human participants.
+==============================================================================
+Demo: replan | case: demo-replan-sudden-onset | class: unclassified
+Method: P2 | sudden-onset closure report triggers P2 replanning mid-trip
+
+1) INPUT / OBSERVATION
+  distress report: {'incident_id': 'demo-replan-sudden-onset', 'lat': 5.6008, 'lon': -0.2077, 'severity': 'medium', 'reported_time_s': 1200.0}
+  closure reports available at decision time: 1
+  report ids: S4-3059-0031
+
+2) STATE / KNOWLEDGE
+  risk assessment at t=1200s: considered=1 stale_ignored=0 conflicts=0
+  residual-risk segments: E1--E2: r=0.04 (residual_risk)
+
+3) DECISION POLICY
+  method=P2 (model-config-0.1.0); lambda=4; cost_threshold_s=1800; max_replans=3
+  candidate U1 from A0: cost=99.5s time=99.5s nodes=6 selected=True
+  candidate U3 from C3: cost=106.8s time=106.8s nodes=10 selected=False
+  candidate U2 from E5: cost=223.6s time=223.6s nodes=19 selected=False
+  candidate U4: unavailable (not searched)
+
+4) ACTION / RECOMMENDATION
+  initial decision: RECOMMEND
+  snap: incident_node=A5 distance=91.7 m
+  recommended unit: U1
+  route: A0 -> A1 -> A2 -> A3 -> A4 -> A5
+  cost=99.5s travel_time=99.5s nodes_expanded=6
+  rationale: Recommended U1 from A0: route A0 -> A1 -> A2 -> A3 -> A4 -> A5; travel time 99.5s; total method cost 99.5s; no reported-risk segments on the route (lambda=4).
+
+5) HUMAN-IN-THE-LOOP CONFIRMATION
+  dispatcher decision: confirm (reason: scripted simulated dispatcher confirmation)
+  simulated alert drafted AFTER confirmation: unit=U1 route=A0 -> A1 -> A2 -> A3 -> A4 -> A5
+  alert banner: SIMULATED ALERT DRAFT - NOT FOR REAL DISPATCH
+
+6) EXECUTION / REPLANNING / OUTCOME
+  dispatched unit: U1
+  traversed: A0--A1@1200.0s, A1--A2@1219.9s, A2--A3@1239.8s, A3--B3@1259.7s, B3--B4@1293.2s, A4--B4@1342.6s, A4--A5@1392.3s
+  replan #1 at t=1259.7s node=A3 trigger=['S4-3059-0002'] action=replan_recommend human=confirm effective=confirmed alert_drafted_after_confirmation=True
+    old route: A0 -> A1 -> A2 -> A3 -> A4 -> A5
+    new route: A3 -> B3 -> B4 -> A4 -> A5 (cost 152.5s)
+  reports observed after decision: ['S4-3059-0002', 'S4-3059-0003', 'S4-3059-0010', 'S4-3059-0016', 'S4-3059-0018', 'S4-3059-0021', 'S4-3059-0025', 'S4-3059-0028']
+  outcome: arrived_safe | safe_arrival=True | travel_time_min=3.54 | nodes_expanded_total=46 | replans=1
+  outcome check (evaluation side only): has_passable_route_at_dispatch=True
+
+==============================================================================
+FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH
+Synthetic fixture data only; no real alerts, no OSM/Accra data, no human participants.
+==============================================================================
+Demo: ambiguous | case: demo-ambiguous-conflicting-reports | class: ambiguous
+Method: P2 | conflicting closure/reopening reports prompt abstention and referral
+
+1) INPUT / OBSERVATION
+  distress report: {'incident_id': 'demo-ambiguous-conflicting-reports', 'lat': 5.6104, 'lon': -0.2097, 'severity': 'medium', 'reported_time_s': 1200.0}
+  closure reports available at decision time: 21
+  report ids: S5-4002-0000, S5-4002-0002, S5-4002-0003, S5-4002-0004, S5-4002-0005, S5-4002-0007, S5-4002-0009, S5-4002-0010, S5-4002-0013, S5-4002-0014, S5-4002-0015, S5-4002-0017 ...
+
+2) STATE / KNOWLEDGE
+  risk assessment at t=1200s: considered=14 stale_ignored=7 conflicts=1
+  reported-closed / conflicting segments: A2--A3(reported_closed), C2--C3(reported_closed), C3--C4(reported_closed), C5--D5(reported_closed), D1--E1(reported_closed), E1--E2(conflict)
+  residual-risk segments: A2--B2: r=0.13 (residual_risk), B4--B5: r=0.16 (residual_risk), C0--D0: r=0.02 (residual_risk), D2--E2: r=0.01 (reopened_residual), D3--D4: r=0.08 (residual_risk), D5--E5: r=0.20 (residual_risk)
+  conflict on E1--E2: closed=['S5-4002-0018'] vs reopened=['S5-4002-0019']
+
+3) DECISION POLICY
+  method=P2 (model-config-0.1.0); lambda=4; cost_threshold_s=1800; max_replans=3
+  no candidate searches performed at this stage.
+
+4) ACTION / RECOMMENDATION
+  initial decision: ABSTAIN
+  snap: incident_node=E4 distance=55.5 m
+  referral reason code: conflicting_reports
+  message: Closure reports conflict irreconcilably at decision time.
+  recommended human action: verify the conflicting closure reports with the field team before dispatch.
+  evidence keys: conflicts, ignored_future_report_ids, incident_node, reports_considered, stale_report_ids
+
+5) HUMAN-IN-THE-LOOP CONFIRMATION
+  no recommendation to confirm (abstained -> referral only).
+  simulated alert drafted: NO (no confirmation exists).
+
+6) EXECUTION / REPLANNING / OUTCOME
+  traversed: nothing (no departure)
+  replans: 0
+  reports observed after decision: []
+  outcome: abstained | safe_arrival=False | travel_time_min=n/a | nodes_expanded_total=0 | replans=0
+  final referral: conflicting_reports -> verify the conflicting closure reports with the field team before dispatch.
+  outcome check (evaluation side only): has_passable_route_at_dispatch=False
+
+==============================================================================
+FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH
+Synthetic fixture data only; no real alerts, no OSM/Accra data, no human participants.
+==============================================================================
+Demo: failure | case: demo-failure-unsnappable | class: failure
+Method: P2 | incident location far outside the fixture graph; snapping referral
+
+1) INPUT / OBSERVATION
+  distress report: {'incident_id': 'demo-failure-unsnappable', 'lat': 5.72, 'lon': -0.05, 'severity': 'medium', 'reported_time_s': 1200.0}
+  closure reports available at decision time: 16
+  report ids: S2-1099-0000, S2-1099-0001, S2-1099-0003, S2-1099-0004, S2-1099-0005, S2-1099-0007, S2-1099-0008, S2-1099-0009, S2-1099-0011, S2-1099-0012, S2-1099-0013, S2-1099-0014 ...
+
+2) STATE / KNOWLEDGE
+  risk assessment not performed (abstained during intake before the risk stage).
+
+3) DECISION POLICY
+  method=P2 (model-config-0.1.0); lambda=4; cost_threshold_s=1800; max_replans=3
+  no candidate searches performed at this stage.
+
+4) ACTION / RECOMMENDATION
+  initial decision: ABSTAIN
+  snap: incident_node=E5 distance=21291.6 m
+  referral reason code: snap_distance_exceeded
+  message: The incident location cannot be snapped within the configured distance of the road graph.
+  recommended human action: request a location clarification or dispatch manual verification of the incident location.
+  evidence keys: incident_lat, incident_lon, nearest_node, snap_distance_m, threshold_m
+
+5) HUMAN-IN-THE-LOOP CONFIRMATION
+  no recommendation to confirm (abstained -> referral only).
+  simulated alert drafted: NO (no confirmation exists).
+
+6) EXECUTION / REPLANNING / OUTCOME
+  traversed: nothing (no departure)
+  replans: 0
+  reports observed after decision: []
+  outcome: abstained | safe_arrival=False | travel_time_min=n/a | nodes_expanded_total=0 | replans=0
+  final referral: snap_distance_exceeded -> request a location clarification or dispatch manual verification of the incident location.
+  outcome check (evaluation side only): has_passable_route_at_dispatch=True
+
+==============================================================================
+FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH
+Synthetic fixture data only; no real alerts, no OSM/Accra data, no human participants.
+==============================================================================
+Demo: blocked | case: demo-failure-blocked-route | class: failure
+Method: P2 | no finite-cost route after a fresh closure report
+
+1) INPUT / OBSERVATION
+  distress report: {'incident_id': 'demo-failure-blocked-route', 'lat': 5.6002, 'lon': -0.215, 'severity': 'high', 'reported_time_s': 1200.0}
+  closure reports available at decision time: 1
+  report ids: blocked-demo-0001
+
+2) STATE / KNOWLEDGE
+  risk assessment at t=1200s: considered=1 stale_ignored=0 conflicts=0
+  reported-closed / conflicting segments: X1--X2(reported_closed)
+
+3) DECISION POLICY
+  method=P2 (model-config-0.1.0); lambda=4; cost_threshold_s=1800; max_replans=3
+  candidate R1 from X0: no finite-cost route
+
+4) ACTION / RECOMMENDATION
+  initial decision: ABSTAIN
+  snap: incident_node=X2 distance=22.2 m
+  referral reason code: no_route
+  message: No finite-cost route exists from any available unit to the incident.
+  recommended human action: refer to the dispatcher for manual route planning or request updated road status.
+  evidence keys: available_units_searched, failed, goal_node
+
+5) HUMAN-IN-THE-LOOP CONFIRMATION
+  no recommendation to confirm (abstained -> referral only).
+  simulated alert drafted: NO (no confirmation exists).
+
+6) EXECUTION / REPLANNING / OUTCOME
+  traversed: nothing (no departure)
+  replans: 0
+  reports observed after decision: []
+  outcome: abstained | safe_arrival=False | travel_time_min=n/a | nodes_expanded_total=2 | replans=0
+  final referral: no_route -> refer to the dispatcher for manual route planning or request updated road status.
+  outcome check (evaluation side only): has_passable_route_at_dispatch=False
