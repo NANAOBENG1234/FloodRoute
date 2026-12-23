@@ -1,0 +1,17 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Packaging/build outputs
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
