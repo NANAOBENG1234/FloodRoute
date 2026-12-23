@@ -1,11 +1,11 @@
 # AI-Use Log — FloodRoute
 
 **Course:** DCIT 313 — Artificial Intelligence  
-**Milestone:** 2 — Project Proposal and Design  
+**Milestone:** 2 — Project Proposal and Design; implementation pass toward Milestones 3–4  
 **Team ID:** G## (insert team number)  
-**Date:** Thursday, 26 November 2026
+**Date:** Thursday, 26 November 2026 (documentation pass); 23 December 2026 (implementation pass)
 
-This log records how AI assistance was used in the preparation of the FloodRoute Milestone 2 documentation. It is intended to support transparency and to help the team verify every claim before submission.
+This log records how AI assistance was used in the preparation of the FloodRoute documentation and, separately, in the implementation pass. It is intended to support transparency and to help the team verify every claim and code change before submission.
 
 ## 1. Team declaration
 
@@ -19,10 +19,11 @@ The team brief records:
 |---|---|---|---|---|
 | 26 November 2026 | Claude (Anthropic), as recorded in the team brief | Brainstorming, structuring, and drafting of the original proposal content | The project brief supplied to this documentation pass | Team to verify |
 | 26 November 2026 | OpenCode with DeepSeek V4.1 Flash Free | Restructuring the brief into the 27-section Milestone 2 report; drafting the README, pitch, checklist, and this log; consistency and link checking; placeholder audit | The documentation set in this repository | Team to review and approve |
+| 23 December 2026 | OpenCode with DeepSeek V4.1 Flash Free | Implementation assistance under the user's direction: Python package, configs, synthetic fixture script/data, automated tests, demo/CLI, smoke artifacts, draft architecture/datasheet/testing/status documentation, README status update, local git branch/commit preparation | Uncommitted/local implementation work on branch `feat/agent-core` (synthetic fixtures only) | Team to review, understand, test, own and approve before submission |
 
 ## 3. Scope of AI assistance
 
-AI assistance was used for:
+Documentation pass (26 November 2026):
 
 - Organising the supplied brief into the required report structure.
 - Expanding the brief into formal academic prose while preserving its facts, research question, and hypotheses.
@@ -32,15 +33,27 @@ AI assistance was used for:
 - Identifying placeholders and outstanding evidence.
 - Suggesting defence questions and claim-discipline wording for the pitch.
 
+Implementation pass (23 December 2026), requested by the user ("start building this"):
+
+- Writing the offline Python package under `src/floodroute/`: graph model/loader/validation, report parsing, risk estimator, B0/B1/P1/P2 search, unit selection, synthetic flood generator, outcome simulator, human gate, trip engine/agent, decision log, statistics, evaluation harness, demos and CLI.
+- Creating the versioned configuration files and the clearly labelled synthetic fixture graph/units/susceptibility/manifest scripts and data.
+- Writing the pytest suite on synthetic/hand-built graphs and fixing test failures found during the pass.
+- Generating labelled synthetic fixture smoke/demo artifacts under `results/`.
+- Drafting implementation status, architecture, datasheet-draft and testing/evaluation notes; updating the README status and this AI-use log.
+- Preparing local git branch/commit changes on `feat/agent-core` at the user's direction (no push, no PR, no real-data claims).
+
 ## 4. What AI assistance was not used for
 
-AI assistance was **not** used for:
+Throughout:
 
-- Generating flood data, experimental results, or performance metrics.
-- Inventing citations, statistics, approvals, data-access evidence, or lecturer confirmations.
-- Implementing the search algorithms, flood simulator, outcome simulator, or application.
+- Obtaining or inventing real OpenStreetMap data, data-access evidence, download dates, real graph counts, ethics approval, lecturer confirmation, team ID or citations.
+- Generating final experimental results, statistically valid Accra findings, or claiming support for H1.
+- Contacting any emergency service, sending any real alert, or processing personal data.
 - Making ethical, academic, or operational decisions on behalf of the team.
-- Contacting any emergency service or sending any alert.
+
+Documentation pass specifically: AI did not implement code during the 26 November pass.
+
+Implementation pass specifically: AI did **not** tune parameters on real data, create or access real incident/unit/hospital locations, run the final frozen 200-case experiment, claim fixture smoke numbers as experimental results, or make real-dispatch approvals. Every parameter and fixture seed is an explicit initial assumption or synthetic fixture choice, documented as such.
 
 ## 5. Verification responsibilities
 
@@ -55,6 +68,9 @@ Before submission, the team must verify:
 | AI-use declaration against the course policy | Problem and Ethics Lead | Outstanding |
 | All placeholders in the report, README, pitch, and checklist | Research and Reporting Lead | Outstanding |
 | Technical claims about A*, admissibility, and replanning | Agent and System Lead | Team review required |
+| Code review and independent verification of the implementation, tests, configs and fixture/smoke artifacts | Software and Testing Lead + all members | Outstanding |
+| Confirm all smoke/demo outputs remain labelled synthetic/non-final and are never presented as final results | Agent and System Lead | Required before submission |
+| Confirm no real OSM data or data-access claims were invented; real OSM extraction still required | Data and Evaluation Lead | Outstanding |
 
 ## 6. Course policy
 
@@ -70,6 +86,8 @@ The course policy on AI assistance is not reproduced here. The team must confirm
 |---|---|---|
 | 26 November 2026 | Initial Milestone 2 documentation set created from the team brief | OpenCode / DeepSeek, for team review |
 | 26 November 2026 | Placeholder audit and internal link check completed | OpenCode / DeepSeek, for team review |
+| 23 December 2026 | Synthetic-fixture core implementation, tests, configs, fixture/smoke scripts, docs drafts, README update and AI-use log update | OpenCode / DeepSeek, for team review |
+| 23 December 2026 | Local implementation committed on branch `feat/agent-core`; no push to GitHub | OpenCode / DeepSeek, for team review |
 
 ## 8. Team sign-off
 
