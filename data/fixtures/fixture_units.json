@@ -1,0 +1,31 @@
+{
+  "version": "fixture-units-0.1.0",
+  "synthetic": true,
+  "description": "SYNTHETIC responder units on the fixture grid. NOT real emergency stations or hospitals. U4 is intentionally unavailable to exercise availability filtering.",
+  "units": [
+    {
+      "unit_id": "U1",
+      "node_id": "A0",
+      "available": true,
+      "kind": "responder"
+    },
+    {
+      "unit_id": "U2",
+      "node_id": "E5",
+      "available": true,
+      "kind": "responder"
+    },
+    {
+      "unit_id": "U3",
+      "node_id": "C3",
+      "available": true,
+      "kind": "responder"
+    },
+    {
+      "unit_id": "U4",
+      "node_id": "E0",
+      "available": false,
+      "kind": "responder"
+    }
+  ]
+}
