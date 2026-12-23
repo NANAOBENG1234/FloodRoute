@@ -1,0 +1,46 @@
+{
+  "version": "speeds-0.1.0",
+  "units": "m/s",
+  "status": "Initial project assumptions. These are NOT measured traffic speeds.",
+  "driveable_highway_filter": [
+    "primary",
+    "secondary",
+    "tertiary",
+    "residential",
+    "service",
+    "unclassified"
+  ],
+  "note": "Any other OSM highway class (for example motorway, trunk, footway, cycleway, path, steps) is outside this prototype's documented driveable filter and must be excluded during preprocessing or reported as a validation error. Speeds are assumed averages by road class for a small, congested urban study area; a +/- 20% sensitivity check is planned.",
+  "classes": {
+    "primary": {
+      "speed_mps": 13.9,
+      "approx_kmh": 50,
+      "rationale": "Assumed average speed on primary urban roads under flood-response conditions, not a speed limit."
+    },
+    "secondary": {
+      "speed_mps": 11.1,
+      "approx_kmh": 40,
+      "rationale": "Assumed average speed on secondary urban roads."
+    },
+    "tertiary": {
+      "speed_mps": 8.3,
+      "approx_kmh": 30,
+      "rationale": "Assumed average speed on tertiary roads."
+    },
+    "residential": {
+      "speed_mps": 5.6,
+      "approx_kmh": 20,
+      "rationale": "Assumed average speed on residential streets with congestion and informal obstructions."
+    },
+    "service": {
+      "speed_mps": 4.2,
+      "approx_kmh": 15,
+      "rationale": "Assumed average speed on service roads and alleys."
+    },
+    "unclassified": {
+      "speed_mps": 6.9,
+      "approx_kmh": 25,
+      "rationale": "Assumed average speed on unclassified urban roads."
+    }
+  }
+}
