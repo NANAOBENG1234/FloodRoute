@@ -4,39 +4,47 @@
 **Issue:** GitHub Issue #28  
 **Researcher:** Nana Obeng Agyeman (proposed researcher; GitHub assignment not independently verified)  
 **Date:** 24 December 2026  
-**Status:** Research draft for group-leader and lecturer review. No approval, exemption, licence choice, repository change or legal determination is claimed.  
-**Scope:** Requirements research and recommendations only. This report does not implement repository changes, contact the lecturer, change GitHub settings, acquire data, or amend Issues #2 or #25.
+**Status:** Research draft for group-leader and lecturer review. Updated to reflect the group leader's clarified FloodRoute concept (2026-12-24). No approval, exemption, licence choice, repository change, ownership determination or legal determination is claimed.  
+**Scope:** Requirements research and recommendations only. This report does not implement repository changes, contact the lecturer, change GitHub settings, acquire data, amend Issues #2 or #25, or implement the 3D environment/algorithms.
 
 ---
 
 ## Executive finding
 
-FloodRoute's approved design is a bounded academic simulation: a static local OpenStreetMap (OSM) road graph for a small Accra study area; synthetic incidents, responder units, flood/closure states and imperfect reports; an agent that recommends routes and units, replans under specified conditions, records decisions, and abstains or refers when evidence is inadequate; and a human who retains final authority. Alerts are simulated. The project is not a live emergency service, does not contact responders, and must not claim that synthetic evaluation establishes real-world flood or emergency-response performance.
+FloodRoute's clarified concept is a bounded academic simulation for the **Alajo, Accra** study area. The intended environment is a **modeled 3D representation** of relevant roads, locations, terrain, incident locations, safe destinations and simulated emergency-response units. It is a controlled simulation environment, not a live emergency map or operational emergency-response service. The 3D environment has **not** been implemented; this report records governance requirements for the intended design.
 
-The most defensible governance approach is therefore to **keep the operational experiment synthetic**, use OSM only under its documented ODbL terms, avoid household-level Open Cities flood-history records unless a separate permission and ethics pathway is established, minimise personal information in the repository, and record provenance and generator/evaluation details so results can be reproduced. The DCIT 313 handbook explicitly requires dataset provenance and permissions, safeguards, transparent AI-use disclosure, independent verification, a system/model card, reproducible synthetic data, and a repository free of unapproved personal data and prohibited copies [1].
+The clarified workflow has two operational phases, both evaluated through developer-operated simulated scenarios:
+- **Phase 1 — Emergency response and dispatch:** a simulated incident occurs in the modeled environment; the system processes incident information; the AI evaluates available simulated dispatch units; it recommends an appropriate unit/resource and a suitable route to the incident; changing incidents, closures or road conditions may require reassessment and replanning; the system presents its recommendation and reasoning for evaluation.
+- **Phase 2 — Public evacuation guidance:** the system evaluates routes from affected locations towards safer destinations and recommends suitable evacuation routes for people represented in the simulation. This phase is evaluated through developer-operated scenarios only; it must not claim that real residents are using the application or receiving live evacuation instructions.
 
-Five matters remain unresolved and must not be presented as approved:
+OSM may inform geographical reference or model construction if the team adopts it, subject to ODbL attribution/licensing requirements. A static OSM road graph is not described here as necessarily the final user-facing environment. Synthetic incidents, responder units, flood/closure states and imperfect reports remain the intended operational data. The agent recommends and drafts/reasons; a human retains final authority. Alerts and guidance are simulated. The project must not claim that synthetic evaluation establishes real-world flood or emergency-response performance.
 
-1. The lecturer's written determination of the ethics pathway for this exact no-participant, synthetic-data project.
+The most defensible governance approach is therefore to **keep the operational experiment synthetic and developer-operated**, use OSM (if adopted) only under documented ODbL terms, avoid household-level Open Cities flood-history records unless a separate permission and ethics pathway is established, minimise personal information in the repository, and record provenance and generator/evaluation details so results can be reproduced. The DCIT 313 handbook explicitly requires dataset provenance and permissions, safeguards, transparent AI-use disclosure, independent verification, a system/model card, reproducible synthetic data, and a repository free of unapproved personal data and prohibited copies [1].
+
+Seven matters remain unresolved and must not be presented as approved:
+
+1. The lecturer's written determination of the ethics pathway for this developer-operated, no-external-participant, synthetic-data simulation project.
 2. The authoritative current University of Ghana AI policy text and any DCIT 313-specific disclosure format.
 3. Whether the Open Cities household-level flood-history layer has any applicable reuse permission. No suitable licence was identified in the inspected repository metadata; it should be excluded from the current scope.
 4. The current operative status and application of the University of Ghana Intellectual Property Policy to this collaborative student project, and who owns the jointly created code.
 5. The owner/University's decision on the public repository and previously identified student-identifier exposure, including whether any history remediation is warranted.
+6. Whether the clarified two-phase, 3D modeled-environment concept (and any technology such as Spark) is accepted within the approved course scope; the role of "Spark" is not documented and must not be assumed to mean Apache Spark without evidence.
+7. The team's stated intention to retain ownership of FloodRoute original code/materials is not a legally confirmed ownership determination.
 
-**Recommendation:** proceed with OSM plus a fully synthetic scenario generator, retain only non-identifying project metadata, document AI assistance as a research-process disclosure (not as a substitute for human authorship or verification), and obtain written governance determinations before adding human-participant or household-level data, publishing a software licence, or changing repository visibility/history.
+**Recommendation:** proceed with a developer-operated, synthetic simulation of the modeled Alajo environment (using OSM only as a licensed geographical reference if adopted), retain only non-identifying project metadata, document AI assistance as a collaborative human-reviewed process (not as a substitute for authorship or verification), and obtain written governance determinations before adding external participants/household-level data, publishing a software licence, claiming ownership, or changing repository visibility/history.
 
 ## 1. Requirements summary
 
 | Area | Requirement or evidence | FloodRoute application | Status |
 |---|---|---|---|
 | Course project | The handbook requires a Ghana-relevant problem, visible agent loop, baseline, held-out evaluation, quantitative comparison, failure analysis, data provenance/permissions, safeguards, AI-use disclosure and reproducible project folder [1]. | Document each data source, generator, method, seed, evaluation split, limitation and human-confirmation point. | Mandatory course requirement |
-| Intended use | FloodRoute is an academic decision-support simulation; it recommends and drafts, while a human confirms. Alerts are simulated and no real service is contacted [2]. | No live dispatch, real-time emergency integration, public safety claim or operational deployment. | Approved project scope in project materials |
-| Data | OSM road network and synthetic incident, unit, flood and closure reports are the intended core [2]. | Use local static OSM extract; synthetic scenario truth must be separated from agent observations. | Project design; implementation evidence still needed |
-| Reproducibility | Handbook Template D requires permitted data sources, documented splits or reproducible synthetic generator, saved cases, fixed seeds, regenerated figures/tables and documented choices [1]. | Keep generator version, seed, scenario parameters, dev/test split manifest and run metadata. | Mandatory course requirement |
-| Ethics | UG ethics policy and current Research Ethics Unit describe review for research involving human and non-human participants [3][4]. | No interviews, surveys, usability participants or real personal data are planned. Obtain a written determination; do not self-declare formal exemption. | Lecturer/ethics-unit confirmation pending |
+| Intended use | FloodRoute is an academic decision-support simulation for an Alajo modeled 3D environment with two phases: emergency response/dispatch and public evacuation guidance. It recommends and drafts/reasons; a human confirms. Alerts/guidance are simulated and no real service is contacted [2]. | No live dispatch, no live emergency integration, no public safety claim, no operational deployment, and no live evacuation instructions to real residents. | Proposed clarified concept; conflicts with existing spec must be reviewed |
+| Data / environment | Geographical reference may use OSM (if adopted) under ODbL; incidents, units, floods/closures, reports and represented people are synthetic/configured for developer-operated testing [2]. | Distinguish geographical reference, 3D modeled environment, simulated hazards/incidents/units, agent-visible reports, and evaluation-only scenario truth. Keep synthetic data separate from any OSM source. | Project design clarified; implementation evidence still needed |
+| Reproducibility | Handbook Template D requires permitted data sources, documented splits or reproducible synthetic generator, saved cases, fixed seeds, regenerated figures/tables and documented choices [1]. | Keep environment/model build provenance, generator version, seed, scenario parameters, dev/test split manifest and run metadata. | Mandatory course requirement |
+| Ethics / testing | UG ethics policy and current Research Ethics Unit describe review for research involving human and non-human participants [3][4]. | No recruitment of external participants, no interviews/surveys/human-subject experiments. Developers operate and test simulated scenarios using simulated data. Obtain written determination; do not self-declare formal exemption. | Lecturer/ethics-unit confirmation pending |
 | Privacy | Ghana's Data Protection Act 2012 (Act 843) contains data-protection principles and controller/processor obligations; the DPC's current status page marks the Act's legal status as unverified [5][6]. | Design to avoid personal data; do not assume public availability removes privacy obligations. Confirm current law before legal reliance. | Legal status and controller applicability require confirmation |
 | OSM | OSM data is ODbL 1.0; public use requires attribution, and adapted databases may carry share-alike obligations [7][8]. | Attribute OSM on maps and in reports; preserve source, extract date, transformations and licence notices. Assess any derived graph/database before redistribution. | Licence terms documented; exact derivative classification depends on implementation |
-| Software | UG IP policy page states student-created IP rules, but the accessible PDF's version-control/effective-date information is incomplete [9]. | Do not apply MIT/Apache/GPL unilaterally. Confirm rights of all contributors and University policy first. | Owner/co-author/ORID decision pending |
+| Software / ownership | UG IP policy page states student-created IP rules, but the accessible PDF's version-control/effective-date information is incomplete [9]. | Team intends to retain ownership of original FloodRoute code/materials, but this is not legally confirmed. Do not apply MIT/Apache/GPL or transfer rights unilaterally. Confirm contributor rights and University/course policy first. | Owner/co-author/ORID/University confirmation pending |
 | Repository | GitHub warns that history rewrites do not remove copies from forks, clones, cached commit views or PR references [10]. | Review current files/history, minimise identifiers, and make visibility/history decisions with repository owner and team. | Issue #25 / owner decision pending |
 
 ### Classification used in this report
@@ -70,7 +78,14 @@ These are project-specific requirements, not generic advice. The handbook's Temp
 
 The handbook expressly permits GenAI tools for ideation, debugging and drafting, provided use is transparently disclosed and outputs are independently verified. It also says generated output must not be submitted if the student cannot explain it, and external models/tools, versions, licences and costs should be disclosed [1].
 
-**FloodRoute recommendation:** maintain a concise AI-assistance log identifying the tool, model/version where available, date, task (for example, search-term development, source discovery, summarisation, draft editing or code debugging), and the human verification performed. The log should not imply that an AI tool conducted fieldwork, collected data, ran experiments or independently validated results when it did not. The researcher and team remain responsible for checking primary sources, citations, code, calculations and final claims.
+**FloodRoute recommendation (clarified collaborative process):** maintain a concise AI-assistance log identifying the tool, model/version where available, date, task, input/context provided at a high level, output used, and the human verification/correction performed. The log should not imply that an AI tool conducted fieldwork, collected data, ran experiments, independently verified results, or made final project decisions. The researcher and team remain responsible for checking primary sources, citations, code, calculations and final claims.
+
+Tools identified for FloodRoute assistance (details to be recorded where known; unknown versions/dates/prompts/costs must be marked "not recorded" rather than invented):
+- **ChatGPT** — research assistance, analysis, suggestions and drafting where applicable.
+- **Claude** — research assistance, source discovery, analysis and drafting where applicable.
+- **OpenCode** — development and repository workflow assistance where applicable.
+
+AI assistance is collaborative support only. Human team members contribute ideas, research, implementation, review and corrections. Suggestions may be accepted, modified, rejected or replaced. The group leader makes final decisions on project direction and approvals within their authority. The team remains responsible for all submitted work.
 
 This is a project-research transparency requirement. It does not mean that using AI to conduct literature research is prohibited. It also does not make AI-generated text or unverified references acceptable.
 
@@ -84,19 +99,30 @@ The University of Ghana Plagiarism Policy treats unattributed use of another per
 
 ### 3.1 Recommended practice
 
-Use a short disclosure in the final report and maintain a more detailed internal AI-use log. The disclosure should describe actual use, not a blanket statement that AI wrote or verified the work.
+Use a short disclosure in the final report and maintain a more detailed internal AI-use log. The disclosure should describe actual use, not a blanket statement that AI wrote or verified the work. The record must be factual and must distinguish human contributions from tool assistance.
 
-**Suggested wording (edit to match actual tools and tasks before submission):**
+**Tools identified for FloodRoute assistance (record only what actually occurred; unknown details must be marked "not recorded"):**
 
-> **AI assistance disclosure:** Generative AI tools were used to support parts of the research and development process, including literature-search planning, discovery and summarisation of potentially relevant sources, brainstorming, and/or drafting or editing where applicable. The project team reviewed the cited sources, checked factual claims and calculations against source material, tested code and results independently, and remains responsible for the final analysis, implementation and conclusions. No AI-generated output was treated as experimental evidence or as a substitute for source verification.
+| Tool | Intended/possible use in FloodRoute workflow | Required log fields |
+|---|---|---|
+| ChatGPT | Research assistance, analysis, suggestions and drafting where applicable. | Date/phase, task, model/version if known, human reviewer, verification performed, final decision. |
+| Claude | Research assistance, source discovery, analysis and drafting where applicable. | Date/phase, task, model/version if known, human reviewer, verification performed, final decision. |
+| OpenCode | Development and repository workflow assistance where applicable. | Date/phase, task, model/version if known, human reviewer, commands/changes reviewed, tests/verification performed. |
 
-Delete any activity that did not occur. Add the actual tool names and model/version where known, dates or project phase, and the specific contribution. The handbook asks teams to disclose external models, tools, versions, licences and costs [1].
+No model versions, dates, prompts, costs or contributions are invented in this report. Where not confirmed, the log must state "not recorded" or "to be confirmed".
+
+**Suggested wording (edit to match actual tools/tasks before submission):**
+
+> **AI assistance disclosure:** ChatGPT, Claude and/or OpenCode were used to support parts of the FloodRoute research and development workflow, such as research assistance, source discovery, analysis, suggestions, drafting, development assistance and/or repository workflow assistance where applicable. AI tools did not independently complete the project, collect field data, run experiments, or make final project decisions. Human team members contributed ideas, research, implementation, review and corrections; AI suggestions were accepted, modified, rejected or replaced as appropriate. The group leader made final decisions on project direction and approvals within their authority. The project team reviewed cited sources, checked factual claims and calculations against source material, tested code/results independently where applicable, and remains responsible for all submitted work, analysis, implementation and conclusions.
+
+Delete any activity that did not occur. Add actual model/version, dates/project phases, costs/licences where known, and the specific human verification performed. The handbook asks teams to disclose external models, tools, versions, licences and costs [1].
 
 ### 3.2 What the disclosure must not claim
 
 - Do not say AI independently verified sources unless a human checked the original sources.
-- Do not attribute synthetic observations or experimental results to AI; those must come from the recorded generator and actual runs.
+- Do not attribute synthetic observations, scenario outcomes or experimental results to AI; those must come from recorded developer-operated runs.
 - Do not say an AI tool collected field data or interviewed participants.
+- Do not present developer-led simulation testing as human-participant research.
 - Do not paste confidential, identifiable or unpublished sensitive material into public AI services.
 - Do not include fabricated prompts, model versions, dates, citations or results.
 
@@ -106,37 +132,38 @@ The handbook is available and directly addresses course AI-use. The full current
 
 ## 4. Ethics assessment and approval questions
 
-### 4.1 What FloodRoute currently proposes
+### 4.1 What FloodRoute currently proposes (clarified concept)
 
-The project summary describes:
+The clarified project concept describes:
 
-- A static OSM road graph for a small Accra study area.
-- Synthetic incident categories, responder units and flood/closure states.
-- A generator with fixed seeds and documented rules.
-- Noisy, delayed, partial or false reports presented to the agent.
-- Hidden generator ground truth kept separate from the agent's observations.
-- Simulated outcomes and decision logs.
-- A human confirmation step before any simulated alert draft.
-- No real caller, resident, responder or emergency-service data; no interviews or human-participant testing [2].
+- A modeled 3D representation of the Alajo study area (roads, locations, terrain, incident locations, safe destinations and simulated emergency-response units). This is a controlled simulation environment, not a live emergency map/service. It has not been implemented.
+- Two operational phases evaluated through developer-operated scenarios:
+  - **Phase 1 (Emergency response and dispatch):** simulated incident occurs; system processes incident information; AI evaluates available simulated dispatch units; it recommends an appropriate unit/resource and suitable route; changing incidents/closures/road conditions may require reassessment and replanning; system presents recommendation and reasoning for evaluation.
+  - **Phase 2 (Public evacuation guidance):** system evaluates routes from affected locations towards safer destinations and recommends suitable evacuation routes for people represented in the simulation. This is evaluated through developer-operated scenarios only; no real residents use the application or receive live evacuation instructions.
+- Scenario information is generated or configured for testing the modeled environment (simulated incidents, units, flood/closure states, road-condition reports and represented people).
+- OSM may inform geographical reference or model construction if adopted, subject to ODbL attribution/licensing requirements.
+- No recruitment of external participants. No interviews, surveys or human-subject experiments.
+- Developers operate and test the simulated scenarios. Developer-led functional testing of simulated scenarios is **not** described as human-participant research.
+- No real emergency callers, responders or residents are included in test data; no real emergency service is contacted; alerts/guidance are simulated [2].
 
-This is a computational simulation using public geospatial road data and generated scenarios. It does not, as currently described, recruit or interact with human participants.
+This is a computational simulation using synthetic/configured scenario data and, if adopted, public geospatial reference data. It does not, as currently described, recruit or interact with human participants.
 
 ### 4.2 University ethics framework
 
 The University of Ghana's Policy for the Ethical Conduct of Research addresses research involving human and non-human subjects and applies to research conducted by University staff and students [3]. The University's current Human and Animal Research Ethics Unit states that its committees review proposed research involving human and non-human participants by students, faculty and staff. It currently lists five committees/boards, including the Ethics Committee for Basic and Applied Sciences (ECBAS) [4].
 
-The accessible policy explains review and protection requirements for participant research. It does not clearly establish a formal self-service exemption category for every software-only project using public and synthetic data. The fact that FloodRoute has no planned participants is a strong reason to seek a no-participant/no-review determination; it is not evidence that a formal institutional exemption has already been granted.
+The accessible policy explains review and protection requirements for participant research. It does not clearly establish a formal self-service exemption category for every software-only project using public and synthetic data. The fact that FloodRoute has no planned external participants is a strong reason to seek a no-participant/no-review determination; it is not evidence that a formal institutional exemption has already been granted.
 
 ### 4.3 Recommended ethics position
 
-**Provisional assessment:** based on the currently approved scope, FloodRoute does not appear to involve human-participant research because it uses no interviews, surveys, experiments on people, usability participants or identifiable human-subject records. A formal ethics clearance requirement may therefore not be triggered by the planned simulation alone. However, the team must not claim “ethics exemption approved” or “ethics clearance not required” without written confirmation.
+**Provisional assessment:** based on the clarified concept, FloodRoute does not appear to involve human-participant research because it uses no recruitment of external participants, no interviews, no surveys, no experiments on people, no usability participants, and no identifiable real-world personal records. Developers operating and testing their own simulated scenarios is project development/testing activity, not human-subject research. A formal ethics clearance requirement may therefore not be triggered by the planned simulation alone. However, the team must not claim “ethics exemption approved” or “ethics clearance not required” without written confirmation.
 
 Before treating the ethics pathway as settled, ask the DCIT 313 lecturer (and, if directed, the University Research Ethics Unit/ECBAS) to confirm in writing:
 
-1. Whether a software-only routing simulation using public OSM road geometry and fully synthetic incident/closure data is outside committee review.
+1. Whether a developer-operated, no-external-participant routing/evacuation simulation using a modeled 3D Alajo environment, synthetic scenario data, and (if used) public OSM geographical reference data is outside committee review.
 2. Whether the course requires a written no-human-participants/no-review determination to be retained.
 3. Whether use of any pre-existing household-level flood-history survey layer changes that determination.
-4. Whether any planned usability demonstration, interviews, surveys or evaluation with dispatchers, students or members of the public would require prior ethics review.
+4. Whether any planned usability demonstration, interviews, surveys or evaluation with dispatchers, students, residents or members of the public would require prior ethics review.
 5. Which committee or office is competent to issue the determination for a Computer Science project in the College of Basic and Applied Sciences.
 
 Do not recruit participants, conduct interviews, record user feedback as research data, or collect new personal data until the required institutional determination and approvals are in place.
@@ -148,6 +175,7 @@ Reassess ethics before any of the following:
 - Interviews or questionnaires with residents, dispatchers, emergency personnel or students.
 - Observation or recording of real dispatch or emergency-response work.
 - Usability testing where participants' responses, behaviour or identifiable feedback become research data.
+- Any deployment that sends evacuation instructions or alerts to real residents or emergency services.
 - Importing household survey records, names, addresses, precise household locations or other identifiable data.
 - Accessing restricted operational records or non-public emergency-service datasets.
 - Any animal or environmental intervention (not currently part of FloodRoute).
@@ -160,30 +188,39 @@ The official Data Protection Commission (DPC) copy of the Data Protection Act 20
 
 However, the DPC's current Act page labels the Act's legal status as **not yet verified / being confirmed** [6]. The DPC's page for the proposed Data Protection Bill 2025 describes it as a draft whose consultation closed and which remains under review; it must not be treated as enacted law [6]. This report uses Act 843 as the published statutory text for identifying relevant data-protection principles, but does not give a definitive opinion on the current legal status or application of the Act. Confirm the current Gazette position and obtain qualified advice before relying on it for a legal determination.
 
-### 5.2 Does synthetic data remove privacy risk?
+### 5.2 Does synthetic/configured scenario data remove privacy risk?
 
-Properly generated synthetic data can avoid using real people's records. But the label “synthetic” is not sufficient by itself. A scenario is not safely synthetic if it copies or encodes a real person's identity, exact home address, household history, phone number, or a distinctive real incident record. A generated point placed at a real household coordinate can also create avoidable disclosure or inference risk.
+Properly generated or configured synthetic scenario data can avoid using real people's records. But the label “synthetic” is not sufficient by itself. A scenario is not safely synthetic if it copies or encodes a real person's identity, exact home address, household history, phone number, or a distinctive real incident record. A generated point placed at a real household coordinate can also create avoidable disclosure or inference risk.
 
-**FloodRoute rule:** generate fictional incidents, responders, unit IDs, timestamps, closure reports and report sources from documented parameters. Use road-network geometry and non-identifying public place/road references only as needed. Do not seed the generator from household records or copy actual household flood histories into test cases.
+**FloodRoute rule:** generate or configure fictional incidents, responders/units, hazard states, closure reports, timestamps, report sources and represented people from documented parameters for the modeled Alajo environment. Use road-network geography and non-identifying public place/road references only as needed. Do not seed scenarios from household records or copy actual household flood histories into test cases.
+
+**Distinguish these data layers (do not conflate):**
+- **Geographical reference data** used to construct the modeled environment (e.g., OSM extract/derived reference, if adopted) — has source/licence/provenance obligations.
+- **3D environment and map/terrain representation** — modeled assets built for simulation; provenance and licensing of source inputs must be recorded.
+- **Simulated incident and hazard conditions** — fictional/configured scenario truth (flood/closure states, severity, timing).
+- **Simulated dispatch units and represented people** — fictional entities with non-identifying IDs.
+- **Incident and road-condition information presented to the AI** — agent-visible observations/reports, possibly noisy/delayed/partial/false.
+- **Evaluation-only scenario information** — hidden ground truth/outcomes used for assessment, not exposed to the agent during decision-making.
 
 ### 5.3 Open Cities Accra household flood-history layer
 
 The R-01 research inspected a public Open Cities Accra repository and identified an Alogboshie flood-history GeoJSON layer containing 23 household-level point records. Its schema includes precise location/address-related fields and household flood-history or dwelling attributes. The inspected repository metadata did not identify a clear licence for that layer [13].
 
-This is a material data-governance risk. Publicly accessible files are not automatically licensed for unrestricted reuse, and the presence of household-level location/history fields makes the layer inconsistent with FloodRoute's stated no-personal-data/synthetic-data design.
+This is a material data-governance risk. Publicly accessible files are not automatically licensed for unrestricted reuse, and the presence of household-level location/history fields makes the layer inconsistent with FloodRoute's no-real-personal-data / synthetic-scenario design.
 
-**Recommendation: exclude this household flood-history layer from the current FloodRoute dataset and generator.** Do not copy it into the FloodRoute repository, use it to tune scenario probabilities, derive identifiable examples, or publish its records. If the team later wishes to use it, first establish the data controller/source, exact licence and reuse permissions, permitted purposes, any consent/ethics conditions, privacy safeguards and lecturer approval. Aggregation alone does not prove that the source's reuse terms have been satisfied.
+**Recommendation: exclude this household flood-history layer from the current FloodRoute dataset, model construction inputs and scenario generator.** Do not copy it into the FloodRoute repository, use it to tune scenario probabilities, derive identifiable examples, or publish its records. If the team later wishes to use it, first establish the data controller/source, exact licence and reuse permissions, permitted purposes, any consent/ethics conditions, privacy safeguards and lecturer approval. Aggregation alone does not prove that the source's reuse terms have been satisfied.
 
-This exclusion does not prevent use of OSM road geometry under ODbL. It keeps the project aligned with its approved synthetic-data approach.
+This exclusion does not prevent use of OSM road geography under ODbL where properly attributed. It keeps the project aligned with its synthetic, developer-operated simulation approach.
 
 ### 5.4 Minimum data policy for the project
 
 | Data class | Examples | Policy |
 |---|---|---|
-| Public geospatial base data | OSM roads, junctions, waterways and mapped POIs | Use only with recorded source, extraction date, licence, attribution and transformations. Validate coverage; do not claim that mapped roads/facilities are complete or safe. |
-| Synthetic scenario truth | Fictional flood extent/severity, closure and reopen times, true road status | Store separately from agent-visible reports; version generator and seeds; restrict truth to evaluator/outcome simulator where needed. |
-| Agent-visible synthetic reports | Noisy, delayed, partial or false reports | Use fictional report IDs and sources; document noise model; never include actual reporter identity or contact details. |
-| Synthetic responders/units | Fictional unit ID, class, starting node, speed assumptions | Do not use actual staff names, phone numbers, shift rosters or live unit locations. |
+| Public geospatial reference data (if used) | OSM roads, junctions, waterways, mapped POIs, or other licensed reference layers | Use only with recorded source, extraction date, licence, attribution and transformations. Validate coverage; do not claim mapped roads/facilities are complete or safe. |
+| 3D modeled environment / assets | Modeled Alajo roads, terrain, locations, safe destinations, visual/map assets | Record provenance of inputs and tools used to build assets; keep derived outputs consistent with source licences; do not claim real-world completeness. |
+| Synthetic/configured scenario truth | Fictional flood extent/severity, closure/reopen times, true road status, incident outcomes | Store separately from agent-visible reports; version generator/config and seeds; restrict truth to evaluator/outcome simulator where needed. |
+| Agent-visible synthetic reports | Noisy, delayed, partial or false incident/road-condition reports | Use fictional report IDs and sources; document noise model; never include actual reporter identity or contact details. |
+| Simulated responders/units and represented people | Fictional unit ID, class, start position, speed assumptions; fictional affected-population representations | Do not use actual staff names, phone numbers, shift rosters, live unit locations, or real resident identities/locations. |
 | Project/team administration | Contributor names, role records, commit history | Include only what is required for course collaboration; avoid student ID numbers, private contact details and other unnecessary identifiers in public files. |
 | Restricted/household records | Household survey, precise home locations, identifiable incident records | Exclude from current scope. Require explicit permission and separate ethics/privacy review before reconsideration. |
 | Credentials/secrets | API keys, passwords, tokens, private keys | Never commit. Use local environment variables or approved secret storage; revoke/rotate immediately if exposed. |
@@ -194,7 +231,7 @@ This exclusion does not prevent use of OSM road geometry under ODbL. It keeps th
 2. **Purpose limitation:** use data only for the stated academic simulation and reproducible evaluation.
 3. **Separate truth from observation:** the agent must not access hidden ground truth; keep evaluator-only data separate and document the boundary.
 4. **Synthetic IDs:** use non-semantic IDs such as `INC-0001` and `UNIT-0001`; do not encode personal information.
-5. **Location minimisation:** use road graph nodes/edges and fictional incident points snapped to roads; avoid household coordinates.
+5. **Location minimisation:** use modeled-environment locations, road-graph nodes/edges or fictional incident points; avoid household coordinates and real personal addresses.
 6. **Access control:** keep any genuinely restricted material outside the public repository and share only with authorised people.
 7. **Retention:** retain source snapshots, generator versions, seeds and test manifests needed for reproducibility; delete accidental personal data from working copies and follow the owner's approved remediation plan.
 8. **Incident response:** if a real personal record or credential is accidentally committed, stop further publication, notify the repository owner, and follow an approved response. Rotate credentials first; do not independently rewrite shared history.
@@ -202,6 +239,8 @@ This exclusion does not prevent use of OSM road geometry under ODbL. It keeps th
 A Data Protection Impact Assessment (DPIA) is not recommended as an automatic legal requirement for the current no-personal-data simulation. The DPC publishes DPIA guidance for higher-risk or changed processing, including some new-technology/AI uses [14]. Given the current scope, first confirm whether any personal-data processing actually occurs and whether the DPC guidance applies. If the project later adds real personal data, profiling or decisions affecting individuals, reassess before processing.
 
 ## 6. OpenStreetMap attribution and licensing requirements
+
+> **Applicability note (clarified concept):** FloodRoute's intended user-facing environment is a modeled 3D Alajo simulation, not necessarily a static OSM road graph. If OSM data is used as geographical reference or to construct/validate the model or graph, the ODbL attribution/share-alike analysis below applies to that OSM-derived use.
 
 ### 6.1 OSM data licence
 
@@ -211,13 +250,13 @@ The OpenStreetMap Foundation's attribution guidance explains that public use of 
 
 ### 6.2 FloodRoute implications
 
-- Record the exact OSM extract source, date/time of acquisition, geographic bounding box, network type/filter, processing steps, manual edits and software used.
-- Preserve the OSM copyright and ODbL notices with the source extract and derived-data documentation.
-- Put attribution visibly on any public map, screenshot or visualisation that uses OSM data.
+- If OSM is used, record the exact extract source, date/time of acquisition, geographic bounding box, network type/filter, processing steps, manual edits and software used.
+- Preserve OSM copyright and ODbL notices with any source extract and derived-data documentation.
+- Put attribution visibly on any public map, screenshot, 3D view or visualisation that uses OSM data or OSM-derived geometry.
 - Include attribution in the README, report and data provenance/licensing document.
-- If distributing an adapted/derived database, assess ODbL share-alike obligations before release. Do not assume that a graph export, filtered road network or transformed database is automatically outside ODbL.
-- Keep the software licence separate from the OSM data licence. MIT for original code does not relicense OSM data or override ODbL.
-- OSM road/facility completeness is not guaranteed by licensing; data quality and suitability for emergency routing must be tested and described separately.
+- If distributing an adapted/derived database or OSM-derived dataset, assess ODbL share-alike obligations before release. Do not assume that a graph export, filtered road network, transformed database, or model built from OSM-derived geometry is automatically outside ODbL.
+- Keep the software licence separate from the OSM data licence. A code licence for original FloodRoute code does not relicense OSM data or override ODbL.
+- OSM road/facility completeness is not guaranteed by licensing; data quality and suitability for simulated routing/evacuation must be tested and described separately.
 
 **Suggested attribution for public-facing maps/reports:**
 
@@ -239,21 +278,23 @@ Do not assume that all files associated with an Open Cities project inherit OSM'
 | Apache-2.0 | Permissive; includes an express patent grant and additional notice/change requirements [16]. | Alternative if the team values explicit patent terms and can maintain the required notices. |
 | GPL-3.0 | Copyleft; distribution of covered derivative works generally requires source and same-licence terms [17]. | Choose only if the team deliberately wants reciprocal sharing obligations. |
 
-### 7.2 Recommendation
+### 7.2 Recommendation and ownership position
 
-**Provisional recommendation: MIT for original FloodRoute source code**, because it is straightforward for a small academic prototype and supports reuse by future students. This is not an approval to add a `LICENSE` file yet.
+**Group leader's stated intention (recorded, not legally confirmed):** the team intends to retain ownership of FloodRoute, including its original code and project materials, rather than voluntarily transfer ownership to the University.
 
-Before adding any licence, confirm:
+**Provisional licensing recommendation (conditional):** if the team later decides to publish a software licence and all required confirmations are obtained, MIT is a simple candidate for original FloodRoute source code. This is **not** an approval to add a `LICENSE` file, not a transfer/retention determination, and not a claim that the team has legally established exclusive ownership.
+
+Before adding any licence or making any ownership claim, confirm:
 
 1. Who authored each material code/document contribution and whether authorship is joint.
 2. Whether the project used substantial University resources, grant funding, commissioned work, sponsor terms or other agreements that affect ownership.
 3. Whether the current University IP Policy applies and whether ORID must be consulted.
-4. Whether all relevant rights holders agree to the selected licence.
-5. Whether any third-party code, templates, datasets or generated assets impose separate terms.
+4. Whether all relevant rights holders (contributors/team members and any applicable University/third-party rights holders) agree to the selected licence or ownership position.
+5. Whether any third-party code, templates, datasets, 3D assets or generated assets impose separate terms.
 
 The University of Ghana Intellectual Property Policy available through the University's research office says that it applies to students and employees and addresses student-created IP and University academic-use rights. However, the accessible PDF has incomplete version-control/effective-date information, so its current operative status and application to this team project must be confirmed with ORID [9].
 
-A group leader should not unilaterally license code authored by other members. Do not put OSM extracts or OSM-derived databases under MIT merely because the project code uses MIT. Maintain a dependency and third-party asset licence inventory.
+A group leader should not unilaterally license code authored by other members, claim exclusive ownership on behalf of the team, or transfer rights. Do not put OSM extracts, OSM-derived databases, or third-party assets under MIT merely because original project code may use MIT. Maintain a contributor-rights note, dependency inventory and third-party asset licence inventory.
 
 ## 8. Repository exposure and governance risks
 
@@ -295,11 +336,11 @@ No such changes were made as part of R-02.
 
 | Decision | Proposed decision | Who must confirm | Evidence to retain |
 |---|---|---|---|
-| Ethics pathway | Treat current work as no-participant computational simulation; request written no-review/ethics-pathway determination. | DCIT 313 lecturer; University ethics office/ECBAS if referred. | Written response, date, office/committee and scope described. |
-| AI-use disclosure | Follow handbook: disclose actual tool/model use, tasks and verification; retain a shared log. | Group leader/team; lecturer if format differs. | AI-use log and final disclosure. |
-| Data-source scope | Use static OSM and synthetic scenarios; exclude household-level Open Cities flood-history layer from current scope. | Group leader/team; lecturer if a proposed change is considered. | Source register and written scope decision. |
-| OSM terms | Attribute OSM and assess ODbL before distributing any adapted database. | Data lead and group leader. | Extract metadata, licence notice and distribution assessment. |
-| Software licence | MIT is a provisional preference for original code only. | All relevant contributors/rights holders; ORID/University as applicable. | Contributor/ownership confirmation and approved licence decision. |
+| Ethics pathway | Treat current work as developer-operated, no-external-participant computational simulation (including 3D modeled Alajo environment and two phases); request written no-review/ethics-pathway determination. | DCIT 313 lecturer; University ethics office/ECBAS if referred. | Written response, date, office/committee and scope described. |
+| AI-use disclosure | Follow handbook: disclose actual tool/model use, tasks and verification; retain a shared log. Tools identified: ChatGPT, Claude, OpenCode (details to be confirmed/recorded). | Group leader/team; lecturer if format differs. | AI-use log and final disclosure. |
+| Data/environment scope | Use modeled 3D Alajo environment + synthetic/configured scenarios; OSM only as licensed geographical reference if adopted; exclude household-level Open Cities flood-history layer. | Group leader/team; lecturer if a proposed change is considered. | Source register, environment/model provenance and written scope decision. |
+| OSM terms | If OSM is used, attribute OSM and assess ODbL before distributing any adapted database/model-derived dataset. | Data lead and group leader. | Extract metadata, licence notice and distribution assessment. |
+| Software licence / ownership | Team intends to retain ownership of original FloodRoute code/materials; MIT is only a conditional licence candidate after confirmations. | All relevant contributors/rights holders; ORID/University as applicable. | Contributor/ownership confirmation and approved licence/ownership decision. |
 | Personal data in repository | Minimise/remove unnecessary student identifiers and never publish credentials. | Repository owner and team. | Issue #25 audit and approved remediation record. |
 | Repository visibility/history | Do not change visibility or rewrite history until exposure and owner review are complete. | Repository owner/org authority and team. | Explicit decision and cleanup plan. |
 | Data controller/registration | Do not assume registration is or is not required; identify who determines purposes/means for any personal-data processing. | University/repository owner and DPC/legal adviser if necessary. | Written determination if personal data processing occurs. |
@@ -309,25 +350,26 @@ No such changes were made as part of R-02.
 
 ### A. Study-area and source research
 - [ ] Use only sources whose provenance and permitted reuse can be established.
-- [ ] Distinguish OSM data from other Open Cities/community survey datasets.
+- [ ] Distinguish OSM/reference geospatial data from other Open Cities/community survey datasets and from the modeled 3D environment.
 - [ ] Record citation, source owner, URL, access date, licence and extent actually reviewed.
 - [ ] Do not copy household-level flood-history records into the project.
 - [ ] Do not publish personal data or unsupported claims about actual road safety.
 
-### B. OSM acquisition and graph preparation
-- [ ] Acquire a static local extract through the approved data-acquisition workflow; no runtime API/download helper.
-- [ ] Record extract date, bounding box, source URL/provider, network filter, OSM attribution and ODbL.
-- [ ] Preserve licence/provenance metadata with the extract and transformed graph.
-- [ ] Document manual edits and validation; do not imply OSM is complete or operationally verified.
-- [ ] Assess ODbL obligations before redistributing an adapted database.
+### B. OSM/reference data and 3D environment preparation (if OSM is used)
+- [ ] Acquire any OSM extract as a static local input through an approved workflow; no runtime API/download helper.
+- [ ] Record extract date, bounding box, source URL/provider, network/filter, OSM attribution and ODbL.
+- [ ] Preserve licence/provenance metadata with the extract, any transformed graph, and any OSM-derived model inputs.
+- [ ] Document manual edits/assumptions and validation; do not imply OSM or the modeled 3D environment is complete or operationally verified.
+- [ ] Assess ODbL obligations before redistributing an adapted database or OSM-derived dataset.
 
-### C. Synthetic scenario generation
-- [ ] Generate fictional incidents, units, closures and reports.
-- [ ] Record generator version, parameter definitions, random seeds and output schema.
-- [ ] Keep hidden ground truth separate from agent-visible noisy/delayed/partial reports.
-- [ ] Ensure the agent cannot access generator rules or hidden truth through its inputs.
+### C. Synthetic scenario generation and simulation testing
+- [ ] Generate/configure fictional incidents, units, hazards, closures, reports and represented people for the modeled environment.
+- [ ] Record generator/config version, parameter definitions, random seeds and output schema.
+- [ ] Keep hidden scenario truth separate from agent-visible noisy/delayed/partial reports.
+- [ ] Ensure the agent cannot access hidden truth through its inputs.
 - [ ] Avoid copying real incident narratives, household records or real person/location identifiers.
-- [ ] Label synthetic scenarios and outcomes as simulated, not historical observations.
+- [ ] Label scenarios and outcomes as simulated, not historical observations.
+- [ ] Developer-led testing only: no external participants, no real residents, no live alerts/evacuation instructions.
 
 ### D. Evaluation and experiment records
 - [ ] Keep development and held-out test sets separate and freeze test cases before final comparison.
@@ -339,16 +381,17 @@ No such changes were made as part of R-02.
 
 ### E. Demonstration and system/model card
 - [ ] State intended user and included/excluded uses.
-- [ ] State that the prototype is academic and simulated, not connected to NADMO, 112, fire service or live traffic.
-- [ ] Show recommendation, explanation, abstention/referral and human confirmation.
-- [ ] State data sources/licences, synthetic generator, evaluation design and limitations.
-- [ ] Show no real alert is sent and no real emergency decision is made.
-- [ ] Include visible OSM attribution on maps and screenshots.
+- [ ] State that the prototype is academic and simulated, not connected to NADMO, 112, fire service, live traffic, or real residents.
+- [ ] Show Phase 1 dispatch recommendation/replanning and Phase 2 evacuation-guidance recommendation as developer-operated simulations (only if implemented/scoped).
+- [ ] Show recommendation, explanation, abstention/referral and human confirmation where applicable.
+- [ ] State data sources/licences, synthetic generator/config, evaluation design and limitations.
+- [ ] Show no real alert is sent and no real emergency/evacuation instruction is issued.
+- [ ] Include visible OSM attribution on maps/screenshots/3D views where OSM-derived data is shown.
 
 ### F. Report and AI-assisted research
 - [ ] Cite sources actually consulted and distinguish full-text review from abstract/snippet review.
 - [ ] Verify references, numerical claims, legal status and licence terms.
-- [ ] Include a truthful AI-assistance disclosure and maintain the team AI-use log.
+- [ ] Include a truthful AI-assistance disclosure (ChatGPT/Claude/OpenCode as applicable) and maintain the team AI-use log.
 - [ ] Ensure every team member can explain submitted text, code and results.
 - [ ] Do not treat an AI-generated answer as primary evidence.
 
@@ -358,7 +401,7 @@ No such changes were made as part of R-02.
 - [ ] Remove unnecessary student identifiers from public-facing artefacts after owner approval.
 - [ ] Keep a source/licence register and third-party dependency inventory.
 - [ ] Review staged diffs before committing; avoid indiscriminate staging.
-- [ ] Record owner decisions on visibility, history remediation and software licensing.
+- [ ] Record owner decisions on visibility, history remediation, software licensing and any ownership/rights determination.
 - [ ] Keep research decisions in the decision register; do not mark unresolved items approved.
 
 ## 11. References and evidence register
@@ -389,23 +432,31 @@ No such changes were made as part of R-02.
 - The full current University of Ghana AI Policy was not retrieved. The handbook's AI-use section is available and is the directly applicable course source.
 - No written lecturer/ethics-unit determination for FloodRoute's exact project scope was available.
 - The DPC itself marks the current legal status of Act 843 as unverified; this report is not a legal opinion.
-- The accessible UG IP Policy copy does not clearly establish its current effective version. ORID confirmation is needed before licensing code.
+- The accessible UG IP Policy copy does not clearly establish its current effective version. ORID confirmation is needed before licensing code or making ownership claims.
 - The Open Cities household dataset's reuse licence was not established from the inspected repository metadata. It is therefore excluded rather than presumed open.
 - This report does not constitute the fresh file-by-file and Git-history audit assigned to Issue #25. It uses the previously reported repository exposure context and recommends that #25 complete the detailed audit.
+- The clarified 3D modeled-environment / two-phase concept is a group-leader clarification recorded here for governance alignment; it has not been implemented, user-tested, or formally approved by the group/lecturer.
+- "Spark" was mentioned by the group leader as a possible technical direction, but its exact role is not documented. This report does not assume Spark means Apache Spark and does not select a technology.
 - No new data was acquired, no participant was contacted, no experiment was run, no repository setting was changed, and no GitHub issue was edited.
+
+### Conflict with existing project specification / handbook baseline (must be reviewed)
+
+The existing FloodRoute specification/architecture/data docs currently describe a static local OpenStreetMap road graph as the planning substrate and a single simulated dispatch workflow (recommend unit/route, replan, abstain, human confirmation). The clarified concept introduces a modeled 3D Alajo environment and a second public-evacuation-guidance phase. These are **potential scope/implementation-direction changes**, not approved spec changes. Before implementation, the team and group leader must reconcile: (a) whether the 3D environment is a presentation layer over an OSM-derived graph or a different data/model pipeline; (b) how OSM provenance/licensing applies to any derived 3D/model assets; (c) whether Phase 2 is in-scope for DCIT 313 deliverables; (d) what "Spark" means and whether it is needed; and (e) any impact on the approved research question, B0/B1/P1/P2 evaluation design, and handbook constraints. No existing spec/algorithm requirement is silently replaced by this report.
 
 ---
 
 ## Final recommendation for the R-02 decision register
 
-Record the following as **proposed, pending approval**:
+Record the following as **proposed, pending approval** (not approved decisions):
 
-1. FloodRoute remains a no-participant, human-in-the-loop academic simulation using static OSM and fully synthetic incidents, units, floods and reports.
-2. Exclude the Open Cities household flood-history GeoJSON layer unless separate licence, permission, privacy and ethics review establishes a lawful and approved use.
-3. Follow the DCIT 313 handbook's AI-use disclosure and independent-verification requirements; maintain an accurate shared AI-use log.
-4. Attribute OSM and preserve ODbL provenance; separately assess any derived database before distribution.
-5. Prefer MIT for original code only after contributor ownership and University IP requirements are confirmed.
-6. Minimise student identifiers in public artefacts; complete Issue #25 before any visibility or history-remediation decision.
-7. Obtain written lecturer/University determinations for ethics pathway, AI policy details, IP/licensing authority and any future use of human or household data.
+1. FloodRoute remains a developer-operated, human-in-the-loop academic simulation for Alajo using a modeled 3D environment concept (not implemented) and synthetic/configured scenarios. OSM may be used only as licensed geographical reference if adopted.
+2. Two operational phases are proposed: Phase 1 emergency response/dispatch and Phase 2 public evacuation guidance (both simulated, developer-operated; no real residents/alerts/live instructions).
+3. No external participant recruitment, interviews, surveys, or human-subject experiments; developer-led functional testing of simulated scenarios is not human-participant research. Any future external participation or real personal data triggers ethics/privacy reassessment.
+4. Exclude the Open Cities household flood-history GeoJSON layer unless separate licence, permission, privacy and ethics review establishes a lawful and approved use.
+5. Follow the DCIT 313 handbook's AI-use disclosure and independent-verification requirements; maintain an accurate shared AI-use log (ChatGPT/Claude/OpenCode as applicable; no invented details). Human team members remain responsible; group leader makes final direction/approval decisions within authority.
+6. Attribute OSM and preserve ODbL provenance where OSM-derived data is used; separately assess any derived database/model-derived dataset before distribution.
+7. Team intends to retain ownership of original FloodRoute code/materials, but ownership/licensing is not legally confirmed. MIT is only a conditional licence candidate after contributor rights and University/course policy confirmation. Do not add a licence or transfer rights.
+8. Minimise student identifiers in public artefacts; complete Issue #25 before any visibility or history-remediation decision.
+9. Obtain written lecturer/University determinations for ethics pathway, AI policy details, IP/licensing/ownership authority, and any future use of human or household data.
 
-**R-02 completion status:** research draft prepared; group-leader review and the decisions above remain pending. This report does not close Issue #28 by itself.
+**R-02 completion status:** research draft updated for concept clarification; group-leader/group review and the decisions above remain pending. This report does not close Issue #28 by itself.
