@@ -4,7 +4,7 @@
 **Issue:** GitHub Issue #28  
 **Researcher:** Nana Obeng Agyeman (proposed researcher; GitHub assignment not independently verified)  
 **Date:** 24 December 2026  
-**Status:** Research draft for group-leader and lecturer review. Updated to reflect the group leader's clarified FloodRoute concept (2026-12-24). No approval, exemption, licence choice, repository change, ownership determination or legal determination is claimed.  
+**Status:** Research draft for group-leader and lecturer review. Updated to reflect the group leader's clarified FloodRoute concept and integrated supplied scope-clarification document (2026-12-24). No approval, exemption, licence choice, repository change, ownership determination or legal determination is claimed.  
 **Scope:** Requirements research and recommendations only. This report does not implement repository changes, contact the lecturer, change GitHub settings, acquire data, amend Issues #2 or #25, or implement the 3D environment/algorithms.
 
 ---
@@ -403,6 +403,164 @@ No such changes were made as part of R-02.
 - [ ] Review staged diffs before committing; avoid indiscriminate staging.
 - [ ] Record owner decisions on visibility, history remediation, software licensing and any ownership/rights determination.
 - [ ] Keep research decisions in the decision register; do not mark unresolved items approved.
+
+
+## Appendix A — Supplied project scope and research clarification (integrated)
+
+> **Provenance:** The following clarification was supplied by the group leader (2026-12-24) and integrated into this R-02 report for traceability. It is a **proposed project clarification**, not an approved change to the original DCIT 313 requirements or the approved FloodRoute specification. Where it conflicts with the approved specification/handbook, the approved specification/handbook prevails until the group and lecturer confirm changes. No item below should be read as implemented or formally approved.
+
+### FloodRoute: Updated Project Scope and Research Clarification
+
+#### 1. Project Overview
+
+FloodRoute is an AI-assisted flood emergency decision-support and evacuation-guidance project. It is intended to demonstrate how artificial intelligence can support emergency response decisions and evacuation planning in a simulated flood environment.
+
+The project will use a modeled three-dimensional representation of Alajo, Accra, as its visual and simulation environment. This environment is intended to represent relevant geographical features, roads, locations, incident points, hazards and simulated response units.
+
+The proposed environment is a project simulation, not a live operational map or a real-time emergency management platform.
+
+#### 2. Proposed Operational Phases
+
+##### Phase 1: Emergency Response and Dispatch
+
+This phase focuses on supporting emergency dispatch decisions.
+
+The proposed workflow is:
+
+1. A simulated emergency incident appears at a location in the environment.
+2. The system processes the incident information.
+3. The AI evaluates the available simulated response units.
+4. The system recommends a suitable unit for the incident.
+5. The system determines an appropriate route for the selected unit.
+6. When relevant conditions change, the system may recalculate the route.
+7. The resulting recommendation is presented for human review and confirmation.
+
+The purpose is to demonstrate how intelligent decision-making can support unit selection, route planning and replanning during simulated flood emergencies.
+
+##### Phase 2: Public Evacuation Guidance
+
+This phase focuses on evacuation guidance for people in affected locations.
+
+The system will simulate people or groups of people located in areas affected by flooding. It will determine suitable routes from affected locations towards designated safer destinations.
+
+The simulation will represent evacuation guidance even though the project is not being deployed to real residents or used to issue real evacuation instructions.
+
+The developers will create, operate and evaluate the scenarios themselves.
+
+#### 3. Three-Dimensional Simulation Environment
+
+The proposed environment is a modeled 3D representation of Alajo.
+
+It may include:
+
+- Roads and connected pathways.
+- Terrain and relevant geographical features.
+- Simulated flood-affected areas.
+- Incident locations.
+- Emergency response units.
+- Evacuation starting points.
+- Designated safer destinations.
+- Changes in simulated environmental conditions.
+
+The 3D environment should help demonstrate the system's decisions and make its routing behaviour understandable.
+
+The 3D representation should not be described as a completed implementation until it has actually been developed and tested.
+
+The geographical reference data, if any, used to inform the modeled environment must be distinguished from the 3D model itself. Any external geographical dataset must be assessed for its licensing, attribution and permitted use.
+
+#### 4. Simulation Data and Testing
+
+The project will use configured or generated scenario information to represent incidents, hazards, response units and evacuation situations.
+
+These scenario inputs are distinct from the geographical model. Using simulated incident information does not mean that the 3D environment itself is a synthetic map.
+
+The project should distinguish:
+
+- Geographical reference information used to inform the environment.
+- Simulated incident and hazard information.
+- Simulated response-unit information.
+- Information made available to the decision-making system.
+- Evaluation-only information used to assess the system's performance.
+
+The developers will operate and test the scenarios. The current testing plan does not involve recruiting members of the public or collecting data from real emergency victims, residents or responders.
+
+The project must not present simulated results as evidence of actual emergency-response performance.
+
+#### 5. Ethics and Human Participation
+
+The current project plan does not involve external human participants, interviews, surveys or experiments involving members of the public.
+
+Testing will be conducted by the project developers through simulated scenarios.
+
+This does not constitute a formal ethics exemption or approval. The appropriate lecturer or University authority should confirm whether any formal ethics determination is required for the proposed software and simulation work.
+
+If the project later introduces interviews, surveys, usability studies involving external participants, identifiable personal information or real incident records, its ethics and privacy requirements must be reassessed before that activity begins.
+
+#### 6. Privacy and Data Protection
+
+The simulation should avoid real personal information.
+
+The project should use fictional identifiers and simulated records rather than actual residents' identities, household details, telephone numbers, health information or responder records.
+
+Real household-level flood-history information should not be incorporated without an established lawful basis, appropriate permissions and a documented assessment of privacy risks.
+
+The Open Cities Accra household-level flood-history dataset previously identified during research remains excluded from the current project scope because its licensing and privacy conditions have not been sufficiently established.
+
+#### 7. AI-Assisted Development and Disclosure
+
+The development process has involved collaborative assistance from AI tools, including:
+
+- ChatGPT
+- Claude
+- OpenCode
+
+These tools have been used to support research, brainstorming, planning, technical discussions, drafting, debugging and development assistance.
+
+Their contributions have been collaborative rather than a replacement for the team's work. Suggestions have been reviewed, modified, rejected or replaced where necessary. Human decisions remain responsible for the final project direction and accepted work.
+
+The final academic disclosure should accurately identify the tools and their actual contributions. Specific model versions, dates, generated content and other details must be verified rather than invented.
+
+The team remains responsible for checking technical claims, citations, generated material, code and project decisions.
+
+#### 8. Project Materials and Intellectual Property
+
+The team's stated intention is to retain ownership of its original project code and materials.
+
+This intention should not be presented as a confirmed legal determination. The applicable University intellectual-property policy, course requirements, funding conditions, use of University resources and individual contributor rights must be checked before selecting or applying a software licence.
+
+External datasets, geographical information, libraries and third-party assets remain subject to their own licensing conditions.
+
+#### 9. Technology and Implementation Clarifications
+
+The project has discussed 3D modelling and the possible use of a technology referred to as "Spark".
+
+The exact meaning and intended role of Spark have not yet been confirmed. It should not automatically be interpreted as Apache Spark or treated as an approved implementation dependency.
+
+The final technology stack should be documented only after the team has agreed on the tools and their actual responsibilities.
+
+#### 10. Scope Alignment and Outstanding Decisions
+
+The updated project direction must be reconciled with the DCIT 313 Semester Project Handbook 2026/2027 and the project's approved specification.
+
+The following matters require confirmation:
+
+1. Whether the 3D Alajo environment and two-phase operational design are consistent with the approved project scope.
+2. Whether the emergency-response and evacuation phases are both required deliverables or whether one should be treated as an extension.
+3. How the proposed 3D environment will be developed and what geographical reference information may be used.
+4. What "Spark" refers to and whether it is necessary.
+5. Which routing and decision-making algorithms remain required under the approved specification.
+6. Whether the proposed developer-led simulation testing requires any formal ethics determination.
+7. What University and contributor intellectual-property conditions apply.
+
+Until these matters are confirmed, the updated direction should be treated as the team's proposed project clarification rather than an approved change to the original requirements.
+
+#### 11. Conclusion
+
+FloodRoute is intended to demonstrate AI-assisted emergency response and evacuation decision-making through a simulated 3D representation of Alajo.
+
+Its proposed two-phase design covers emergency dispatch support and evacuation route guidance. The project will be developed and evaluated using controlled scenarios operated by the team, without involving real emergency victims or members of the public in the current testing plan.
+
+The project must maintain clear boundaries between simulation and real-world emergency operations, distinguish external geographical information from modeled environment assets, document AI assistance accurately and comply with the applicable academic, ethical, privacy and licensing requirements.
 
 ## 11. References and evidence register
 
