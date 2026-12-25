@@ -1,0 +1,24 @@
+{
+  "config_version": "model-config-0.1.0",
+  "status": "Initial untuned implementation defaults. The proposal requires lambda and thresholds to be tuned on the development set only and recorded in the datasheet; they must never be tuned on the frozen test set.",
+  "parameters": {
+    "lambda": 4.0,
+    "cost_threshold_s": 1800.0,
+    "snap_distance_m": 300.0,
+    "risk_tau_s": 300.0,
+    "hard_closure_max_age_s": 420.0,
+    "report_stale_after_s": 900.0,
+    "conflict_window_s": 180.0,
+    "max_replans": 3
+  },
+  "notes": {
+    "lambda": "Risk-aversion weight in c(e) = t(e) * (1 + lambda * r(e)); lambda >= 0.",
+    "cost_threshold_s": "Abstain if the selected route's total method cost exceeds this value (seconds-equivalent cost).",
+    "snap_distance_m": "Abstain and refer if the incident cannot be snapped within this distance of a graph node.",
+    "risk_tau_s": "Recency decay constant for report weights w = reliability * exp(-age / tau).",
+    "hard_closure_max_age_s": "A closure report no older than this makes the road segment impassable (reported closed -> infinite cost).",
+    "report_stale_after_s": "Reports older than this are stale and ignored for risk and status.",
+    "conflict_window_s": "Opposing closed/reopened reports on the same segment within this time window are an unresolved conflict; the agent abstains.",
+    "max_replans": "Maximum replans per trip. A further relevant report after the limit produces a referral instead of an unverified route."
+  }
+}

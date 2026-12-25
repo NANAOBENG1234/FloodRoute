@@ -2,7 +2,7 @@
 
 **A human-in-the-loop route and unit recommender for dispatch officers during Accra floods.**
 
-> **Project status:** Milestone 2 — proposal and design. No search algorithm, flood simulator, or application has been implemented yet. All alerts described here are simulated. FloodRoute is not a live emergency service.
+> **Project status:** Milestone 2 documentation is drafted, and a runnable core prototype now exists on the local branch `feat/agent-core` — **using synthetic fixtures only**. There is no real OpenStreetMap extract, frozen study area, tuned development configuration or final 200-case result set yet. All alerts described here are simulated. FloodRoute is not a live emergency service.
 
 FloodRoute is a DCIT 313 — Artificial Intelligence group project. It investigates whether A* search with flood-risk-aware costs and dynamic replanning can achieve a higher safe-arrival rate than distance-only uniform-cost search under simulated flood conditions on an OpenStreetMap road network of a small Accra study area.
 
@@ -12,32 +12,72 @@ The project is deliberately a **decision-support prototype**. The agent recommen
 
 | Document | What it contains |
 |---|---|
-| [Milestone 2 Proposal](docs/DCIT313_Milestone_2_Proposal.md) | Full academic proposal and design report: problem, literature, PEAS, architecture, algorithms, data, ethics, evaluation, and risks. |
-| [Project Pitch](docs/FloodRoute_Project_Pitch.md) | Three presentation versions: 30–45 second elevator pitch, 2–3 minute academic pitch, and 3–5 minute technical pitch, with defence notes. |
-| [Submission Checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) | Completed items, outstanding information, evidence still required, and lecturer confirmations. |
-| [AI-Use Log](ai_use_log.md) | Record of AI assistance, scope, and verification responsibilities. |
+| [Milestone 2 Proposal](docs/DCIT313_Milestone_2_Proposal.md) | Full academic proposal and design: problem, literature, PEAS, architecture, algorithms, data, ethics, evaluation, and risks. |
+| [Implemented Architecture](docs/ARCHITECTURE.md) | How the code maps to the visible agent loop, module responsibilities, search/risk/replanning semantics, leakage controls and CLI. |
+| [Datasheet (DRAFT)](docs/DATASHEET_DRAFT.md) | What data/configs exist now (synthetic only), generator rules, untuned parameters and what the final datasheet still requires. |
+| [Testing and Evaluation Notes](docs/TESTING_AND_EVALUATION.md) | Test suite, T1–T14 mapping, metrics/statistics, traced cases and what final evaluation still requires. |
+| [Implementation Status](docs/IMPLEMENTATION_STATUS.md) | What is implemented, verified limitations, blockers and next steps. |
+| [Fixture Smoke Artifacts](results/README.md) | Clearly labelled synthetic smoke/demo outputs; **not final results**. |
+| [Project Pitch](docs/FloodRoute_Project_Pitch.md) | 30–45 second elevator pitch, 2–3 minute academic pitch, and 3–5 minute technical pitch with defence notes. |
+| [Milestone 2 Submission Checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) | Historical M2 draft checklist; outstanding evidence still applies to final delivery. |
+| [AI-Use Log](ai_use_log.md) | Record of AI assistance in documentation and implementation, and verification responsibilities. |
+
+## Quick start (synthetic fixture only)
+
+Requirements: Python 3.11+ (developed with Python 3.13). Runtime code uses only the Python standard library; `pytest` is needed for tests. Everything runs offline; there is no network access, no paid API and no LLM in the decision loop.
+
+```powershell
+# From the repository root (PowerShell)
+python -m pip install pytest
+
+# Run all automated tests (210 tests on the synthetic fixtures)
+python -m pytest -q
+
+# Run the CLI directly from the source tree without installing
+$env:PYTHONPATH = "src"
+python -m floodroute validate-graph
+python -m floodroute demo normal --no-log
+python -m floodroute demo all --no-log
+python -m floodroute evaluate --no-write --bootstrap-resamples 200
+```
+
+Optional editable install (then `floodroute ...` works without `PYTHONPATH`):
+
+```powershell
+python -m pip install -e .
+floodroute validate-graph
+```
+
+Regenerate the committed synthetic smoke/demo artifacts:
+
+```powershell
+python scripts/run_fixture_smoke.py
+```
+
+> **Read the banners.** Every demo prints `FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH`. The default `evaluate` run uses the 11-case synthetic fixture manifest and prints `FIXTURE SMOKE EVALUATION - NOT FINAL RESULTS`. These outputs only exercise the pipeline; they are not experimental findings.
 
 ---
 
 ## 1. Project description
 
-FloodRoute is a proposed search and planning agent for flood emergency dispatch. Given a simulated distress report, it:
+FloodRoute is a search and planning agent for flood emergency dispatch. Given a simulated distress report, it:
 
-1. Locates the incident and snaps it to a road-graph node.
-2. Filters the closure reports available at decision time.
-3. Estimates flood risk on affected road segments.
+1. Validates the distress report and snaps the incident to a road-graph node (or refers if unsnappable).
+2. Filters closure reports to those available at decision time.
+3. Estimates report-based risk on affected physical road segments.
 4. Searches the road graph from each available responder unit.
-5. Recommends the unit and route with the best expected safe arrival.
-6. Replans when a new closure report affects the current route.
-7. Abstains and refers the case to a human when no safe route can be recommended.
-
-A human confirms every recommendation before any simulated alert is drafted.
+5. Ranks unit-and-route candidates by total cost, travel time and unit ID.
+6. Abstains and refers when no recommendable route exists.
+7. Replans (P2 only) when a relevant new report affects the remaining route.
+8. Requires simulated dispatcher confirmation before any alert is drafted.
 
 **Research question.** Under simulated flood closures on an OpenStreetMap road graph of a small Accra area, does A* with flood-risk-aware costs and replanning achieve a higher safe-arrival rate than distance-only uniform-cost search?
 
 **Primary hypothesis (H1).** The full method (P2) has a higher safe-arrival rate than the baseline (B0) on the frozen test set.
 
 **Null hypothesis (H0).** There is no difference.
+
+No final test has been run, so neither hypothesis is accepted or rejected here.
 
 ## 2. Problem overview
 
@@ -59,43 +99,43 @@ Ghana already operates a national 112 emergency call platform, and NADMO has ann
 | Dispatch officers | A ranked, explainable recommendation that accounts for reported closures and says when it cannot recommend a safe route. |
 | Residents waiting for help | Potentially faster and safer arrival of responders under flood conditions. |
 | Responder units | Reduced exposure to impassable or unsuitable roads. |
-| Researchers and planners | A reproducible Accra-specific testbed for comparing routing strategies under simulated flood uncertainty. |
+| Researchers and planners | A reproducible testbed for comparing routing strategies under simulated flood uncertainty. |
 
-The project does **not** claim that it will reduce casualties or response times in the real world. The justified claim is narrower: it will test whether risk-aware A* with replanning produces a higher safe-arrival rate than distance-only uniform-cost search under a documented set of simulated conditions.
+The project does **not** claim that it will reduce casualties or response times in the real world. The justified claim is narrower: it tests whether risk-aware A* with replanning produces a higher safe-arrival rate than distance-only uniform-cost search under a documented set of simulated conditions.
 
-## 4. Project objectives
+## 4. Project objectives and current status
 
-| ID | Objective | Target |
-|---|---|---|
-| O1 | Characterise the Accra flood-routing problem and review related work. | Milestone 2 |
-| O2 | Select and validate a small Accra study area with adequate OpenStreetMap coverage. | Milestone 2–3 |
-| O3 | Build a synthetic flood scenario generator with hidden ground truth and noisy reports. | Milestone 3 |
-| O4 | Implement the distance-only baseline (B0) and the heuristic baseline (B1), with tests. | Milestone 3 |
-| O5 | Implement risk-aware A* (P1) and dynamic replanning (P2). | Milestone 4 |
-| O6 | Implement unit selection, abstention, and human referral. | Milestone 4 |
-| O7 | Evaluate the methods on a frozen test set with confidence intervals, paired tests, and ablations. | Milestone 4 |
-| O8 | Document ethics, limitations, reproducibility, and AI use. | Milestone 4 |
+| ID | Objective | Target | Status (23 December 2026) |
+|---|---|---|---|
+| O1 | Characterise the Accra flood-routing problem and review related work. | Milestone 2 | Documentation drafted; citation verification outstanding. |
+| O2 | Select and validate a small Accra study area with adequate OpenStreetMap coverage. | Milestone 2–3 | **Outstanding.** No OSM extract, study area, counts or data-access evidence yet. |
+| O3 | Build a synthetic flood scenario generator with hidden ground truth and noisy reports. | Milestone 3 | Implemented on synthetic fixtures, untuned; real-data calibration not applicable/not done. |
+| O4 | Implement the distance-only baseline (B0) and the heuristic baseline (B1), with tests. | Milestone 3 | Implemented and tested on synthetic fixtures. |
+| O5 | Implement risk-aware A* (P1) and dynamic replanning (P2). | Milestone 4 | Implemented and tested on synthetic fixtures; parameters untuned. |
+| O6 | Implement unit selection, abstention, and human referral. | Milestone 4 | Implemented and tested on synthetic fixtures. |
+| O7 | Evaluate the methods on a frozen test set with confidence intervals, paired tests, and ablations. | Milestone 4 | Harness and statistics implemented; fixture smoke only. **Final frozen-test evaluation not run.** |
+| O8 | Document ethics, limitations, reproducibility, and AI use. | Milestone 4 | Drafts/status notes updated; ethics confirmation, final report and sign-off outstanding. |
 
-Success is defined as delivering a working, reproducible comparison and a clear answer to the research question — **whether or not H1 is supported**. A negative result is a valid outcome.
+Success is defined as delivering a working, reproducible comparison and a clear answer to the research question — whether or not H1 is supported. A negative result is a valid outcome.
 
 ## 5. Key capabilities
 
-All capabilities below are **planned** unless marked otherwise. Nothing in this table is implemented yet.
-
-| Capability | Description | Status |
+| Capability | Description | Current status |
 |---|---|---|
-| Incident location snapping | Map a simulated distress location to the nearest road-graph node; refer if beyond a threshold. | Planned |
-| Report filtering | Use only reports available at decision time; record delay and reliability. | Planned |
-| Risk-aware edge costs | Penalise edges using a report-based risk estimate and a risk-aversion weight. | Planned |
-| A* route search | Search from each available unit with an admissible straight-line heuristic. | Planned |
-| Unit selection | Rank unit-and-route candidates by total cost, with deterministic tie-breaking. | Planned |
-| Dynamic replanning | Re-run search from the unit's current position when a new closure affects the route. | Planned |
-| Abstention and referral | Decline to recommend when no safe route exists, the location cannot be snapped, or reports conflict. | Planned |
-| Human confirmation | Require the dispatcher to confirm, reject, or override before a simulated alert is drafted. | Planned |
-| Decision log | Record case ID, seed, inputs, recommendation, human decision, and outcome in JSONL. | Planned |
-| Synthetic flood generator | Generate closures and noisy reports with hidden ground truth and recorded seeds. | Planned |
-| Evaluation harness | Compute safe-arrival rate, travel time, nodes expanded, replans, abstention, and runtime. | Planned |
-| Documentation set | Proposal, README, pitch, checklist, and AI-use log. | **Documented** |
+| Incident location snapping | Map a simulated distress location to the nearest road-graph node; refer if beyond a threshold. | Implemented on synthetic fixtures |
+| Report filtering | Use only reports available at decision time; record delay and reliability; ignore stale reports. | Implemented |
+| Risk-aware edge costs | Penalise edges using a report-based risk estimate and risk-aversion weight. | Implemented with **untuned defaults** |
+| A* route search | Search from each available unit with an admissible straight-line heuristic. | Implemented (B1, P1, P2) |
+| Unit selection | Rank unit-and-route candidates by total cost, then travel time, then unit ID. | Implemented |
+| Dynamic replanning | Re-run search from the unit's current position when a new relevant report arrives. | Implemented for P2 |
+| Abstention and referral | Decline to recommend when no safe route exists, location cannot be snapped, cost exceeds threshold, or reports conflict; include reason, evidence and recommended human action. | Implemented |
+| Human confirmation | Require the dispatcher to confirm, reject or override before a simulated alert is drafted. | Implemented with a simulated dispatcher; no real alerts |
+| Decision log | Append-only JSONL record of agent inputs visible at decision time, recommendation/referral, human decision, replans, simulated outcome and metrics. | Implemented, schema `floodroute-decision-log/1.0`; sample fixture log committed |
+| Synthetic flood generator | Generate closures and noisy reports with hidden ground truth and recorded seeds. | Implemented (`floodgen-0.1.0`), parameters untuned |
+| Evaluation harness | Compute safe-arrival rate, safe travel time, nodes expanded, replans, abstention, correct abstention, runtime; paired statistics. | Implemented; fixture smoke only |
+| Documentation set | Proposal, README, pitch, checklist, architecture, datasheet draft, testing notes, status, AI-use log. | Drafted; final report deliverables outstanding |
+| Real OSM graph and study area | Local OSM-derived graph, validation counts, data-access evidence. | **Outstanding** |
+| Development tuning and frozen test set | Tune on 100 dev cases only; freeze 200 test cases; final runs. | **Outstanding** |
 
 ## 6. How the intelligent agent works
 
@@ -111,48 +151,52 @@ flowchart TD
     B --> C{"Within snap<br/>distance?"}
     C -- "No" --> R["Abstain and refer<br/>to dispatcher"]
     C -- "Yes" --> D["Filter closure reports<br/>and estimate risk"]
-    D --> E["Run A* from each<br/>available unit"]
-    E --> F{"Finite safe route<br/>below threshold?"}
+    D --> E["Run search from each<br/>available unit"]
+    E --> F{"Finite route below<br/>cost threshold?"}
     F -- "No" --> R
     F -- "Yes" --> G["Rank unit and route"]
     G --> H["Present recommendation<br/>to dispatcher"]
     H --> I{"Dispatcher<br/>confirms?"}
-    H -. "new closure report" .-> M
-    I -- "No" --> R
-    I -- "Yes" --> J["Draft simulated alert"]
-    J --> K["Outcome simulator<br/>checks true closures"]
-    K --> L["Log decision and outcome"]
-    M["New closure report"] --> N{"Affects current route?"}
-    N -- "Yes" --> E
-    N -- "No" --> L
+    I -- "No (reject)" --> R2["Log rejection; no alert"]
+    I -- "Yes or override" --> J["Draft simulated alert"]
+    J --> K["Travel; P2 observes new<br/>reports at node arrival"]
+    K --> M{"Relevant new report<br/>affects remaining route?"}
+    M -- "No" --> O["Outcome simulator checks<br/>true closures"]
+    M -- "Yes" --> N["P2 replans from current node<br/>and asks dispatcher to confirm"]
+    N --> H
+    O --> L["Log decision and outcome"]
 ```
+
+The actual six-stage code path is: `input/observation -> state/knowledge -> decision policy -> action/recommendation -> logged outcome/evaluation`, with the human confirmation gate between action and execution. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the rendered traces in [results/demo/traces.txt](results/demo/traces.txt).
 
 ### Decision rules
 
-- **Safe route exists and is below the risk threshold:** recommend the lowest-cost unit-and-route pair.
-- **New closure affects the current route:** replan from the unit's current position and present the revised recommendation.
-- **No finite-cost route, cost above threshold, unsnappable location, or conflicting reports:** abstain and refer with a reason.
-- **Human rejects or overrides:** log the decision; do not send an alert without confirmation.
+- **Safe route exists and is below threshold:** recommend the lowest-cost unit-and-route pair (ties: lower travel time, then lower unit ID).
+- **New relevant closure affects the current route:** P2 replans from the unit's current position and presents the revised recommendation for confirmation.
+- **No available unit, no finite-cost route, cost above threshold, unsnappable location, or conflicting reports:** abstain and refer with a reason, evidence and recommended human action. No alert is drafted.
+- **Human rejects:** log the decision; do not execute or send an alert.
+- **Human overrides initial unit choice:** recompute a route for the chosen available unit, log the override and draft a simulated alert only after that decision.
+- **Human rejects a replan:** halt at the current node, log the rejection and draft no replan alert.
 
 ## 7. System architecture
 
-The architecture separates **hidden ground truth** from the **agent's information**. The synthetic generator produces both a true closure timeline and a stream of noisy reports. The agent sees only the reports. The outcome simulator sees the truth.
+The architecture separates **hidden ground truth** from the **agent's information**. The synthetic generator produces both a true closure timeline and a stream of noisy reports. The agent sees only reports. The outcome simulator alone sees the truth.
 
 ```mermaid
 flowchart LR
-    subgraph Sources["Data sources"]
-        OSM["OpenStreetMap extract"]
-        Units["Simulated unit positions<br/>and availability"]
-        Gen["Synthetic flood generator"]
+    subgraph Sources["Data sources (offline local files)"]
+        Graph["Road graph JSON<br/>(synthetic fixture now)"]
+        Units["Unit list JSON<br/>(synthetic fixture now)"]
+        Config["Versioned configs"]
+        Gen["Synthetic flood generator<br/>seeded RNG"]
     end
 
     subgraph Agent["FloodRoute agent"]
-        Parse["Report parser and<br/>location snapping"]
+        Parse["Report parser and<br/>location snapper"]
         Risk["Risk estimator"]
-        Search["A* search<br/>from each available unit"]
-        Select["Unit and route<br/>selection"]
-        Abstain{"Abstention<br/>check"}
-        Replan["Replanning on<br/>new closure report"]
+        Search["Search from each<br/>available unit"]
+        Select["Unit/route selection<br/>and abstention"]
+        Replan["P2 replanning on<br/>relevant new report"]
     end
 
     subgraph Human["Human in the loop"]
@@ -160,44 +204,61 @@ flowchart LR
     end
 
     subgraph Verification["Verification and storage"]
+        Engine["Trip execution engine"]
         Outcome["Outcome simulator"]
+        Stats["Metrics and statistics"]
         Log["JSONL decision log"]
     end
 
-    OSM --> Parse
+    Graph --> Parse
     Units --> Search
-    Gen -. "noisy reports only" .-> Parse
+    Config --> Risk
+    Config --> Search
+    Gen -. "reports only" .-> Parse
     Parse --> Risk
     Risk --> Search
     Search --> Select
-    Select --> Abstain
-    Abstain -- "safe route" --> Dispatch
-    Abstain -- "no safe route" --> Dispatch
-    Dispatch -- "confirm or reject" --> Outcome
+    Select --> Dispatch
+    Select --> Engine
+    Dispatch -- "confirm / reject / override" --> Engine
+    Engine -- "reports at node arrival" --> Replan
     Replan --> Search
+    Gen -. "hidden ground truth only" .-> Outcome
+    Engine -- "traversals" --> Outcome
+    Outcome --> Stats
+    Engine --> Log
     Outcome --> Log
-    Gen -. "hidden ground truth" .-> Outcome
+    Stats --> Log
 ```
 
-| Layer | Component | Responsibility |
+| Layer | Components in code | Responsibility |
 |---|---|---|
-| Data sources | OSM extract, station/hospital list, synthetic generator | Provide the graph, unit locations, and simulated closures. |
-| Perception and input | Report parser, location snapper, closure-report filter | Validate reports and map locations to the graph. |
-| Policy and algorithm | Cost model, A* per unit, unit selection, replanning, abstention | Decide what to recommend. |
-| Action and output | Ranked recommendation, drafted simulated alert | Present the decision to the dispatcher. |
-| Verification and feedback | Dispatcher confirm/reject, outcome simulator | Check the route against hidden ground truth. |
-| Storage and logs | JSONL decision log | Support tracing and error analysis. |
+| Data sources | `configs/`, `data/fixtures/`, `generator.py` | Versioned local inputs, synthetic graph/units, simulated closures and reports. |
+| Perception and input | `reports.py`, `graph/model.py`, `graph/loader.py` | Validate reports and graph, snap incident to a node. |
+| Policy and algorithm | `risk.py`, `search.py`, `units.py`, `agent.py` | Estimate risk, run B0/B1/P1/P2, rank units, abstain/refer, replan. |
+| Action and output | `agent.py`, `human.py`, `engine.py` | Present recommendation or referral; require human decision; draft simulated alert only after confirmation. |
+| Verification and feedback | `engine.py`, `simulator.py`, `evaluation.py` | Execute simulated trip, check truth-based outcome, compute paired metrics. |
+| Storage and logs | `decision_log.py` | Append-only JSONL records with schema version, reproducibility metadata, human decisions and labels; no secrets/personal data. |
+
+**Data boundary and leakage controls (implemented and tested):**
+
+- The agent boundary (`AgentInput`) accepts only the distress report, available closure reports, decision time, static graph, unit list, config and method. It never accepts generator seeds/parameters, ground truth or outcome results.
+- Generator output is split: `reports_for_agent(...)` exposes reports only; `ground_truth_for_evaluation(...)` is used only by the outcome simulator and evaluation-side truth helpers.
+- Reports with timestamps after a decision time are ignored; post-departure reports become visible only at the next simulated node arrival for P2.
+- Baseline methods B0/B1 never read closure reports and never replan.
+- Decision-log validation rejects forbidden key names, and truth-derived evaluation fields are kept out of the decision log.
+- Development and test manifests are rejected if their seeds overlap; the frozen 200-case test set has not yet been created.
 
 ## 8. Search algorithms
 
-The project compares four methods. The design changes one factor at a time so that differences can be attributed to a specific mechanism.
+Four methods are implemented and compared with a one-factor-at-a-time ablation:
 
 | ID | Method | Risk-aware cost | Heuristic | Replanning | Status |
 |---|---|---|---|---|---|
-| **B0** | Uniform-cost search on distance | No | None | No | Planned |
-| **B1** | A* on distance | No | Straight-line distance divided by maximum speed | No | Planned |
-| **P1** | A* with risk-aware cost | Yes | Same | No | Planned |
-| **P2** | A* with risk-aware cost and replanning (FloodRoute) | Yes | Same | Yes, on a new closure report | Planned |
+| **B0** | Uniform-cost search on travel time | No | None | No | Implemented |
+| **B1** | A* on travel time | No | Straight-line distance / `v_max` | No | Implemented |
+| **P1** | A* with risk-aware cost | Yes | Same | No | Implemented, untuned |
+| **P2** | A* with risk-aware cost and replanning (FloodRoute) | Yes | Same | Yes, on relevant new reports | Implemented, untuned |
 
 - **B0 → B1** isolates the heuristic.
 - **B1 → P1** isolates risk-aware costs.
@@ -206,11 +267,17 @@ The project compares four methods. The design changes one factor at a time so th
 
 ### Uniform-cost search
 
-Uniform-cost search (Dijkstra's algorithm for a single start–goal query) expands the lowest accumulated cost first. With non-negative edge costs, the first time the goal is expanded, the path is optimal. It is the baseline because it represents a conventional shortest-path tool and uses no flood-risk information.
+Uniform-cost search (Dijkstra's algorithm for a single start–goal query) expands the lowest accumulated cost first, using `(g, node_id)` ordering. With non-negative edge costs, the first time the goal is expanded, the path is optimal. It ignores flood reports.
 
 ### A* search
 
-A* orders the frontier by `f(n) = g(n) + h(n)`. With an admissible heuristic, it is optimal on a fixed graph. The heuristic is straight-line distance divided by the maximum assumed speed. Because risk only increases edge costs, the heuristic remains admissible for the risk-aware cost.
+A* orders the frontier by `f(n) = g(n) + h(n)`, with deterministic tie-breaking `(f, h, node_id)`. The heuristic is:
+
+```text
+h(n) = haversine(n, goal) / v_max
+```
+
+With an admissible heuristic, A* is optimal on a fixed graph. Because risk only increases edge costs and travel time already obeys the straight-line bound, the heuristic remains admissible and consistent for the risk-aware cost. The code includes the length plausibility validation and randomized graph tests for admissibility/consistency.
 
 ### Risk-aware route planning
 
@@ -218,68 +285,66 @@ The risk-aware edge cost is:
 
 ```text
 c(e) = t(e) × (1 + λ × r(e))
+t(e) = length_m / speed_mps(road_class)
 ```
 
-where `t(e)` is travel time, `r(e)` is a report-based risk estimate in `[0, 1]`, and `λ ≥ 0` is a risk-aversion weight tuned on the development set only. A road reported closed costs infinity. The risk value is a **cost penalty**, not a calibrated probability of flooding.
+where `r(e)` is a report-based risk estimate in `[0, 1]` and `λ ≥ 0` is a risk-aversion weight. A road segment reported freshly closed has infinite cost. `r(e)` is a **cost penalty**, not a calibrated flood probability.
+
+Risk estimation (`risk.py`) uses recency- and reliability-weighted noisy-OR (`w_i = reliability_i × exp(-age/τ)`), treats stale reports (older than `report_stale_after_s`) and future reports as ignored, keeps closures beyond the hard window as finite residual risk, discounts prior closure evidence after a reopening report, and treats opposing reports within `conflict_window_s` as an unresolved conflict that triggers abstention. Both directions of a physical segment share the same closure/risk state.
+
+`λ` (currently 4.0, an **untuned default**) and thresholds must be tuned on the development set only. No tuning has been done yet.
 
 ### Dynamic replanning
 
-When a new closure report affects the current route, the agent updates the risk estimates and runs A* again from the unit's current position. It presents a revised recommendation; the dispatcher confirms. D* Lite is an optional extension, not a core requirement.
+Only P2 acts on new reports after departure. When a fresh closure report (or a reopening report that conflicts with an active closure report) affects a remaining segment of the current route, P2 updates risk with the full available report set and runs A* again from the current node. It does not silently switch routes: the dispatcher must confirm the revised route before a simulated replan alert is drafted. Up to `max_replans` (3, untuned) are allowed; exceeding the limit, finding no finite route, a route above threshold, or an active conflict causes abstention/referral. Report relevance, observation timing, human rejection and replan-limit behaviour are covered by tests.
 
 ### Abstention and human referral
 
-The agent abstains and refers when:
+The implemented referral reason codes are:
 
-- No finite-cost route exists.
-- The best route cost exceeds a threshold.
-- The incident location cannot be snapped within a set distance.
-- Reports conflict.
+- `malformed_distress_report`
+- `snap_distance_exceeded`
+- `conflicting_reports`
+- `no_available_units`
+- `no_route`
+- `cost_threshold_exceeded`
+- `replan_limit_reached`
+- `replan_no_route`
+- `replan_cost_threshold_exceeded`
 
-An abstention includes the reason, the evidence considered, and a recommended human action. No simulated alert is sent without human confirmation.
+Every referral includes the reason code, human-readable message, evidence mapping, optional best-available candidate and a recommended human action. An abstention produces no human confirmation prompt and drafts no alert.
 
 ## 9. Technology stack
 
-The stack below is **proposed**. No dependency has been added to the repository yet, and there is no runnable pipeline.
-
-| Layer | Proposed technology | Purpose |
+| Layer | Technology used | Purpose / status |
 |---|---|---|
-| Language | Python 3.11+ | Core implementation and experiments |
-| Road-network data | OSMnx | Download, construct, and analyse OpenStreetMap graphs |
-| Graph algorithms | NetworkX | Graph representation, traversal, and baselines |
-| Geospatial data | GeoPandas, Shapely | Geometry handling and spatial operations |
-| Tabular data | pandas | Scenario tables, metrics, and logs |
-| Visualisation | matplotlib or folium | Static or interactive maps for the report and demo |
-| Testing | pytest | Unit, property, integration, and end-to-end tests |
-| Interface | Command-line or Jupyter notebook | Demonstration only; no production web or mobile app |
-| Logging | JSON Lines | Append-only decision log |
-| Version control | Git and GitHub | Source control and collaboration |
+| Language | Python 3.11+ (standard library only for runtime) | Implemented; tested on Python 3.13 |
+| Core graph/search/risk | Custom code in `src/floodroute/` | Implemented offline; no NetworkX needed |
+| Tests | pytest | 210 automated tests on synthetic fixtures |
+| Interface | Command-line interface (`python -m floodroute`) | Implemented (`validate-graph`, `demo`, `evaluate`) |
+| Logging | JSON Lines, schema `floodroute-decision-log/1.0` | Append-only with fsync and validation |
+| Statistics | Standard-library implementations | Bootstrap CI, exact McNemar, Wilcoxon signed-rank with ties, Holm–Bonferroni |
+| Data format | Local JSON graph, unit, susceptibility and manifest files | Synthetic fixtures only today |
+| OSM preprocessing | Not yet built/run | Needed for real study area; must be offline/local, no runtime OSMnx download helpers |
+| Git and GitHub | Local Git repo on branch `feat/agent-core`; upstream has `docs/milestone-2` | No feature push/PR yet |
 
-No large language model, paid API, or production cloud service is part of the design.
+No large language model, paid API, or production cloud service is part of the decision loop. No external service is contacted at runtime.
 
 ## 10. Data sources
 
-| Data | Source | Licence | Use | Status |
-|---|---|---|---|---|
-| Road network | OpenStreetMap extract, driveable roads | ODbL 1.0 | Routing graph | To be downloaded and validated |
-| Stations and hospitals | OpenStreetMap points of interest, with documented manual gaps | ODbL 1.0 | Unit start locations | To be checked |
-| Travel speeds | Assumed by road class | Project assumption | Edge travel time | To be documented |
-| Flood conditions | Synthetic generator | Project-generated | Closures and noisy reports | To be implemented |
+| Data | Planned source | Licence | Current status |
+|---|---|---|---|
+| Road network | OpenStreetMap extract, driveable roads | ODbL 1.0 | **Not yet obtained.** Only a synthetic 5 × 6 grid fixture exists. |
+| Stations and hospitals | OSM points of interest with documented gaps, or documented synthetic units | ODbL 1.0 / synthetic | **Not yet compiled.** Fixture uses 4 synthetic units (one unavailable). |
+| Travel speeds | Assumed by road class | Project assumption | Config contains initial assumptions; **not measured**, untuned, ±20% sensitivity planned. |
+| Flood closures and reports | Synthetic generator | Project-generated | Implemented (`floodgen-0.1.0`), parameters untuned. |
+| Susceptibility proxy | Distance to global drains/waterways or documented synthetic proxy | To be documented | Fixture uses a synthetic drain polyline; real proxy outstanding. |
 
-**Study area.** A small area within the Open Cities Accra neighbourhoods of Alogboshie, Nima, Akweteman, and Alajo. The final area will be selected after a road-completeness check. The exact OSM download date, node count, and edge count are **not yet available** and must be recorded as data-access evidence.
+**Study area.** A small area within the Open Cities Accra neighbourhoods of Alogboshie, Nima, Akweteman, and Alajo is proposed. The final area will be selected after a road-completeness check. The exact OSM download date, node count, edge count, study-area extent and data-access evidence are **not yet available** and must be recorded.
 
-**OpenStreetMap attribution.** © OpenStreetMap contributors. OpenStreetMap data are available under the [Open Database License (ODbL) 1.0](https://www.openstreetmap.org/copyright). Any shared derived database is intended to be released under the same licence, subject to confirmation of the share-alike interpretation.
+**OpenStreetMap attribution.** © OpenStreetMap contributors. OpenStreetMap data are available under the [Open Database License (ODbL) 1.0](https://www.openstreetmap.org/copyright). Any shared derived database is intended to be released under the same licence, subject to confirmation. The current synthetic fixtures are **not** OSM data and are labelled as synthetic everywhere.
 
 ## 11. Project boundaries and limitations
-
-**In scope**
-
-- Flood emergencies only.
-- A small Accra study area with driveable OpenStreetMap roads.
-- Simulated incidents, units, closures, and reports.
-- Single-incident, single-unit recommendation.
-- Route and unit recommendation, replanning, abstention, and human referral.
-- A command-line or notebook demonstration.
-- Evaluation on a frozen synthetic test set.
 
 **Out of scope**
 
@@ -287,11 +352,9 @@ No large language model, paid API, or production cloud service is part of the de
 - Real alerts, messages, or emergency notifications.
 - Real-time weather or flood monitoring.
 - Hydrodynamic flood modelling.
-- All-hazard routing.
-- Multi-incident fleet assignment.
-- A production web or mobile front end.
+- All-hazard routing; multi-incident fleet assignment; production web/mobile front end.
 - Autonomous dispatch or replacement of responder judgement.
-- Personal data, interviews, or human-subject research at Milestone 2; any later feedback will follow approved procedures.
+- Personal data, interviews, or human-subject research without approved procedures.
 - Large language models or paid APIs in the decision loop.
 
 **Key limitations**
@@ -303,45 +366,64 @@ No large language model, paid API, or production cloud service is part of the de
 - Safe arrival is a proxy for operational safety, not a guarantee.
 - The project makes no claim about current dispatch practice.
 - The prototype is not production-ready and must not be used operationally.
+- The current implementation has disclosed simplifications (conservative conflict abstention, replan-alert timing at node arrivals, no mid-trip unit reassignment); see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
-## 12. Proposed repository structure
-
-Only the documentation files exist today. Directories marked **planned** have not been created.
+## 12. Repository structure
 
 ```text
 FloodRoute/
 ├── README.md
 ├── ai_use_log.md
+├── pyproject.toml
+├── requirements.txt
+├── configs/
+│   ├── model.json               # untuned model/risk/threshold defaults
+│   ├── speeds.json              # assumed speeds by road class
+│   └── generator.json           # seeded generator and S1-S5 profile parameters
+├── data/fixtures/               # SYNTHETIC fixture only (not OSM data)
+│   ├── fixture_graph.json
+│   ├── fixture_units.json
+│   ├── fixture_susceptibility.json
+│   └── fixture_manifest.json
 ├── docs/
 │   ├── DCIT313_Milestone_2_Proposal.md
 │   ├── FloodRoute_Project_Pitch.md
-│   └── MILESTONE_2_SUBMISSION_CHECKLIST.md
-├── src/floodroute/              # planned
-│   ├── graph/                   # OSM loading and preprocessing
-│   ├── search/                  # UCS, A*, replanning
-│   ├── risk/                    # report filtering and risk estimation
-│   ├── simulation/              # scenario generator and outcome simulator
-│   └── cli/                     # command-line demo
-├── tests/                       # planned
-├── data/                        # planned; raw-data handling to be decided
-├── notebooks/                   # planned
-└── scripts/                     # planned; data-access evidence scripts
+│   ├── MILESTONE_2_SUBMISSION_CHECKLIST.md
+│   ├── ARCHITECTURE.md
+│   ├── DATASHEET_DRAFT.md
+│   ├── TESTING_AND_EVALUATION.md
+│   └── IMPLEMENTATION_STATUS.md
+├── results/                     # synthetic smoke/demo artifacts only
+│   ├── README.md
+│   ├── demo/
+│   └── fixture_smoke/
+├── scripts/
+│   ├── make_fixture_graph.py    # builds synthetic fixture graph/units/manifest
+│   └── run_fixture_smoke.py     # regenerates labelled smoke/demo artifacts
+├── src/floodroute/
+│   ├── graph/                   # model, loader, validation
+│   ├── config.py, reports.py, risk.py, search.py, units.py
+│   ├── generator.py, simulator.py, cases.py
+│   ├── agent.py, engine.py, human.py
+│   ├── decision_log.py, stats.py, evaluation.py
+│   └── demo.py, cli.py, __main__.py
+└── tests/                       # 210 pytest tests on synthetic fixtures
 ```
 
-There are **no installation or run instructions yet** because there is no runnable pipeline. Setup instructions will be added when implementation begins.
+There are no notebooks or real OSM data files yet.
 
-## 13. Development roadmap
+## 13. Development roadmap and status
 
-| Period | Deliverable |
-|---|---|
-| Thursday, 26 November 2026 | Milestone 2: proposal, repository, evidence of data access |
-| 27 November – 3 December 2026 | Final OSM area; generator v1; uniform-cost search and A* implemented; first unit tests |
-| 4 – 10 December 2026 | Development and test cases generated and frozen; B0 and B1 runs; datasheet draft; leakage checks |
-| By Thursday, 17 December 2026 | Milestone 3: baseline code, datasheet, frozen case list, first results, at least five logged failures |
-| 18 December 2026 – 1 January 2027 | P1 and P2, ablations, abstention logic |
-| By Friday, 8 January 2027 | Milestone 4: working prototype, demo recording, at least five passing tests, feedback log, safety and abstention demo (no in-person session on 7 January) |
-| 9 – 13 January 2027 | Report, system card, datasheet, contribution and AI-use log, viva rehearsal |
-| 14 – 15 January 2027 | Final demonstration and individual viva |
+| Period | Planned deliverable | Status as of 23 December 2026 |
+|---|---|---|
+| 26 November 2026 | Milestone 2: proposal, repository, evidence of data access | Documentation drafted; **data-access evidence still outstanding**. |
+| 27 November – 3 December 2026 | Final OSM area; generator v1; B0/B1 implemented; first unit tests | Generator, B0/B1, tests done on synthetic fixtures; **final OSM area not done**. |
+| 4 – 10 December 2026 | Dev/test cases generated and frozen; B0/B1 runs; datasheet draft; leakage checks | Leakage checks and datasheet draft done; **dev/test real cases and runs not done**. |
+| By 17 December 2026 | Milestone 3: baseline code, datasheet, frozen case list, first results, logged failures | Code/tests exist on synthetic fixture; **real frozen cases, first real-data results and M3 package outstanding**. |
+| 18 December 2026 – 1 January 2027 | P1/P2, ablations, abstention logic | P1/P2/abstention implemented and tested on synthetic fixtures; tuning/final ablation runs pending. |
+| By 8 January 2027 | Milestone 4: working prototype, demo recording, passing tests, safety/abstention demo | Core prototype and tests exist; recorded demo, final integration and feedback requirements pending. |
+| 9 – 13 January 2027 | Report, system card, datasheet, contribution and AI-use log, viva rehearsal | Not started / drafts incomplete. |
+| 14 – 15 January 2027 | Final demonstration and individual viva | Future. |
 
 ## 14. Team members and responsibilities
 
@@ -357,54 +439,69 @@ Roles are proposed and remain subject to confirmation by the team. Every member 
 
 ## 15. Testing and evaluation strategy
 
+See [docs/TESTING_AND_EVALUATION.md](docs/TESTING_AND_EVALUATION.md) for the full T1–T14 mapping and evaluation details.
+
 ### Evaluation design
 
-- **Test set:** 200 cases (40 incident locations × 5 flood scenarios).
-- **Development set:** 100 cases with different seeds, used for tuning.
-- **Frozen test set:** case IDs and seeds recorded before the final runs.
+- **Test set (planned/final):** 200 cases (40 incident locations × 5 flood scenarios S1–S5).
+- **Development set (planned/final):** 100 cases with different seeds, used for tuning.
+- **Frozen test set:** case IDs and seeds recorded before final runs; never tuned on. Builders/checkers exist; **real manifests not yet created**.
 - **Primary comparison:** P2 against B0, paired across cases.
 - **Ablation chain:** B0 → B1 → P1 → P2.
-- **Sensitivity:** assumed speeds ±20%; several report-noise levels; risk-weight sensitivity.
+- **Sensitivity (planned):** assumed speeds ±20%; report-noise and risk-weight sensitivity.
 
 ### Metrics
 
 | Metric | Definition | Role |
 |---|---|---|
-| Safe-arrival rate | Proportion of cases where the route reaches the incident without entering a truly closed road. | Primary |
-| Mean travel time of safe arrivals | Average travel time among safe arrivals. | Secondary |
-| Nodes expanded | Number of graph nodes expanded by the search. | Secondary |
+| Safe-arrival rate | Proportion of cases where the route reaches the incident without entering a truly closed road. Abstentions and rejections count as not safe-arrived. | Primary |
+| Mean travel time of safe arrivals | Average travel time among safe arrivals (reported in minutes). | Secondary |
+| Nodes expanded | Number of graph nodes expanded across searches for the case. | Secondary |
 | Replans per trip | Number of replans triggered during a trip. | Secondary |
-| Abstention rate | Proportion of all cases in which the agent abstains. | Secondary |
-| Correct-abstention rate | Among cases with no passable route, the proportion in which the agent abstains. | Secondary |
+| Abstention rate | Proportion of all cases in which the agent abstains (initial or mid-trip). | Secondary |
+| Correct-abstention rate | Among cases with no truth-passable route at dispatch, proportion in which the agent abstains. | Secondary |
 | Runtime | Wall-clock time per case. | Secondary |
 
 ### Statistical analysis
 
-The plan is to report means with 95% bootstrap confidence intervals, use a paired test for the primary binary outcome (McNemar's test as the proposed default), use Wilcoxon signed-rank tests for continuous secondary metrics where appropriate, report effect sizes, and apply a Holm–Bonferroni correction to the secondary metric family. The significance level is 0.05. No results are available yet.
+The harness reports means with 95% bootstrap confidence intervals (fixed bootstrap seed, default 2000 resamples), paired risk difference with bootstrap CI and exact McNemar test for safe arrival, Wilcoxon signed-rank tests with rank-biserial effect size for continuous secondary metrics, and Holm–Bonferroni correction across the secondary metric family at α = 0.05. Pairing requires identical case IDs. Runtime does not have deterministic equality across runs.
 
 ### Automated tests
 
-The plan includes at least the following tests:
+The suite now has **210 passing tests** on synthetic fixtures, covering the proposal's T1–T14 requirements:
 
-1. The graph loads with the expected node and edge counts.
-2. Uniform-cost search and A* return equal cost on a static graph.
-3. A* expands no more nodes than uniform-cost search with an admissible heuristic.
-4. A closed road never appears in a route.
-5. No passable route produces abstention.
-6. A location outside the map produces referral.
-7. The same seed gives identical results.
+1. Graph loads with expected fixture counts (T1) and validation checks (T13).
+2. UCS and A* return equal cost on a static graph (T2).
+3. A* expands no more nodes than UCS with an admissible heuristic (T3).
+4. A closed road never appears in a route (T4).
+5. Finite safe routes produce recommendations and unpassable cases produce referral/abstention (T5–T6).
+6. The same seed gives identical scenario, trip and outcome (T7).
+7. Non-negative costs (T8); heuristic admissibility and consistency on random small graphs (T9).
+8. Replanning triggers only on relevant reports (T10).
+9. Unit selection is deterministic with documented tie-breaks (T11).
+10. The JSONL decision log matches the versioned schema (T12).
+11. Performance smoke test stays within the documented 15 s fixture budget (T14).
 
-Additional planned tests cover non-negative costs, heuristic admissibility and consistency, replanning triggers, deterministic unit selection, log schema, graph validation, and a performance smoke test. No test has been implemented yet.
-
-### Test classes
+Additional tests cover risk semantics, the human confirmation/alert gate, generator invariants, leakage boundaries and CLI behaviour. Test classes:
 
 - **Normal:** clear incident, passable route.
 - **Ambiguous:** noisy location, conflicting reports.
-- **Failure:** all routes blocked, location outside the map, likely false report.
+- **Failure:** all routes blocked, location outside the map, likely false report, malformed input.
+
+### Traced cases (synthetic demos)
+
+Five labelled traces are committed under [results/demo/traces.txt](results/demo/traces.txt): `normal` (clear route), `replan` (sudden-onset closure, mid-trip P2 replan and confirmation), `ambiguous` (conflicting reports, abstention), `failure` (unsnappable location) and `blocked` (no finite route). Run them with:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m floodroute demo all --no-log
+```
+
+**No final experimental results exist yet.**
 
 ## 16. Research references
 
-All references were supplied in the team brief. The team must verify each against its original source before submission.
+All references below were supplied in the team brief. The team must verify each entry against its original source before final submission.
 
 Balstrøm, T., Hasholt, B., Allotey, A. N. M., & Gyekye, P. M. (2024). The identification of flood-prone areas in Accra, Ghana using a hydrological screening method. *GeoHazards, 5*(3), 755–779. https://doi.org/10.3390/geohazards5030038
 
@@ -424,50 +521,56 @@ Yiran, G. A. B., Oteng Ababio, M., Allotey, A. N. M., Kofie, R. Y., & Møller-Je
 
 ## 17. AI-use declaration
 
-The team brief records that brainstorming, structuring, and drafting of the proposal were assisted by Claude (Anthropic). This Markdown edition of the documentation was prepared with OpenCode using a DeepSeek model for restructuring, consistency checking, link checking, and quality assurance. The tool worked from the team's supplied brief; it did not generate experimental results, invent citations, or produce implementation code.
+The Milestone 2 documentation pass recorded in the proposal and AI-use log was assisted by Claude (Anthropic, via the team brief) and OpenCode with a DeepSeek model for restructuring, consistency/link checking and drafting. That documentation pass did not generate experimental results or invent citations.
 
-The team remains responsible for every claim, citation, and placeholder. Every reference must be checked against its original source, and the final AI-use declaration must match the course policy. See [ai_use_log.md](ai_use_log.md) for details.
+**Implementation pass (23 December 2026):** OpenCode with DeepSeek V4.1 Flash Free also assisted in writing the Python package, configuration files, synthetic fixture script, synthetic fixture data, automated tests, smoke script, sample fixture artifacts and draft implementation documentation under the user's direction. It did not obtain or invent real OSM data, data-access evidence, ethics approval, citations, human decisions or final experimental results. All smoke/demo outputs are explicitly labelled synthetic and non-final. The team remains responsible for reviewing, understanding, testing and approving every line of code, parameter choice, test and document, and for updating the AI-use declaration to match course policy. See [ai_use_log.md](ai_use_log.md).
 
 ## 18. Current development status
 
 | Area | Status |
 |---|---|
-| Milestone 2 documentation | Complete draft; team review required |
-| Repository | Local Git repository on branch `docs/milestone-2`; initial documentation commit created; no remote and no push yet |
-| Search algorithms (B0, B1, P1, P2) | Not implemented |
-| Flood scenario generator | Not implemented |
-| Outcome simulator | Not implemented |
-| Unit selection and abstention | Not implemented |
-| Application or demo | Not implemented |
-| OSM data access evidence | **Outstanding** — screenshot/output, download date, node/edge counts required |
+| Milestone 2 documentation | Drafted; team review, citation verification and placeholders outstanding |
+| Repository | Local branch `feat/agent-core` from `docs/milestone-2`; work committed locally only; **not pushed** to GitHub; upstream repo has only `docs/milestone-2` |
+| Search algorithms (B0, B1, P1, P2) | Implemented and tested on synthetic fixtures; P1/P2 parameters untuned |
+| Flood scenario generator | Implemented (`floodgen-0.1.0`) on synthetic fixtures; parameters untuned |
+| Outcome simulator | Implemented and tested |
+| Unit selection and abstention | Implemented and tested on synthetic fixtures |
+| Human confirmation gate and simulated alert drafts | Implemented and tested; no real alerts |
+| Decision log | Implemented schema `1.0`; sample fixture logs committed; no secrets/personal data |
+| Evaluation harness and statistics | Implemented; fixture smoke run only (11 cases × 4 methods) |
+| Automated tests | **210 passing** on synthetic fixtures |
+| OSM data, final study area and data-access evidence | **Outstanding** |
+| Dev tuning and frozen 200-case test set | **Not started** |
+| Final experimental results | **None** |
 | Ethics confirmation | **Outstanding** — lecturer confirmation required |
 | Citation verification | **Outstanding** — every reference must be checked |
-| Experimental results | None |
 | Team ID and repository URL | **Placeholders** |
+| Final report deliverables (`01_Final_Report` … `08_Research_Summary`) | **Not produced** |
 
 ### What exists today
 
-- The Milestone 2 proposal and design report.
-- This README.
-- The project pitch.
-- The submission checklist.
-- The AI-use log.
+- The Milestone 2 proposal, pitch, historical checklist, this README and AI-use log.
+- Architecture, datasheet draft, testing/evaluation notes and implementation status docs.
+- A working offline Python package on a synthetic fixture graph, generator, outcome simulator, agent, human gate, decision log, statistics, evaluation harness and CLI.
+- 210 automated tests, all passing on synthetic fixtures.
+- Five labelled traced demos and a labelled fixture smoke evaluation in `results/`.
 
 ### What does not exist yet
 
-- Any Python package, graph loader, search algorithm, flood generator, or test.
-- Any experimental result.
-- Any data-access screenshot or OSM graph statistics.
+- Any real OSM extract, real Accra graph statistics, study area freeze or data-access evidence.
+- Any development-set tuning or frozen 200-case test set.
+- Any final experimental result, sensitivity analysis or error analysis on real data.
 - Any ethics confirmation or lecturer approval.
-- Any GitHub remote, release, or deployment.
+- Any recorded final demo, handbook final report package, system card, or team sign-off.
+- Any push of the implementation branch to GitHub.
 
-**Submission readiness:** not yet ready. The documentation is drafted, but the outstanding evidence and confirmations listed in the [submission checklist](docs/MILESTONE_2_SUBMISSION_CHECKLIST.md) must be completed first.
+**Submission readiness:** not yet ready. The core software and draft documentation exist, but the final experiment and course deliverables depend on the outstanding data, ethics and team items listed in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Licence and attribution
 
-- **OpenStreetMap data:** © OpenStreetMap contributors, licensed under the [Open Database License (ODbL) 1.0](https://www.openstreetmap.org/copyright). Any shared derived database is intended to be released under the same licence, subject to confirmation.
+- **OpenStreetMap data (when added):** © OpenStreetMap contributors, licensed under the [Open Database License (ODbL) 1.0](https://www.openstreetmap.org/copyright). Any shared derived database is intended to be released under the same licence, subject to confirmation.
 - **Project code:** licence to be confirmed by the team. No licence file has been added yet.
-- **Synthetic scenarios and documentation:** project-generated; cite the project if reused.
+- **Synthetic scenarios, fixture data and documentation:** project-generated; cite the project if reused. Synthetic fixtures are not OSM data.
 
 ## Contact
 
