@@ -1,6 +1,6 @@
 # FLOODROUTE — Research and Decision Register
 
-> **Status:** Decision-register updated on 2026-12-24 to record the R-02 draft and clarified concept proposals. No research report has been accepted and no project decision has been approved. All final-decision and approval fields remain pending; R-02 entries are proposals/recommendations only.
+> **Status:** Decision-register updated on 2026-12-24 to record R-02 draft/clarification proposals; updated on 2026-12-26 to record R-03 draft. No research report has been accepted and no project decision has been approved. All final-decision and approval fields remain pending; R-02/R-03 entries are proposals/recommendations only.
 
 ## A. Project Information
 
@@ -17,7 +17,7 @@
 |---|---:|---|---|---|---|---|---|
 | R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | NOT STARTED | NOT STARTED | NOT STARTED | #1, #3, #5, #8, #10 |
 | R-02 | [#28](https://github.com/NANAOBENG1234/FloodRoute/issues/28) | Research FloodRoute Ethics, AI-Use, Privacy, Data Governance and Licensing Requirements | Nana Obeng Agyeman — Group Leader | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #2, #25 |
-| R-03 | [#29](https://github.com/NANAOBENG1234/FloodRoute/issues/29) | Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute | Eugene Eduful — Data/Evaluation Lead | NOT STARTED | NOT STARTED | NOT STARTED | #1, #3, #4, #24 |
+| R-03 | [#29](https://github.com/NANAOBENG1234/FloodRoute/issues/29) | Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute | Eugene Eduful — Data/Evaluation Lead | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #1, #3, #4, #24 |
 | R-04 | [#30](https://github.com/NANAOBENG1234/FloodRoute/issues/30) | Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling | Henry Jagoi — Software/Testing Lead | NOT STARTED | NOT STARTED | NOT STARTED | #4, #5, #6, #7, #8 |
 | R-05 | [#31](https://github.com/NANAOBENG1234/FloodRoute/issues/31) | Research Uniform-Cost Search, A* and Heuristic Correctness for FloodRoute | Akuffo Samuel — Agent/System Lead | NOT STARTED | NOT STARTED | NOT STARTED | #6, #7, #8, #9, #12 |
 | R-06 | [#32](https://github.com/NANAOBENG1234/FloodRoute/issues/32) | Research Synthetic Flood, Road-Closure, Incident and Responder Simulation | Eugene Eduful — Data/Evaluation Lead | NOT STARTED | NOT STARTED | NOT STARTED | #8, #10, #17, #18, #19 |
@@ -75,15 +75,15 @@ The following entries are blank templates: one for each research package. Do not
 ### DR-03 — Static OSM Data Sources and Acquisition (R-03 / #29)
 
 - **Decision ID:** DR-03
-- **Related research issue:** R-03 — [#29 Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute](https://github.com/NANAOBENG1234/FloodRoute/issues/29)
+- **Related research issue:** R-03 — [#29 Research Static OSM Data Sources, Acquisition and Licensing for FloodRoute](https://github.com/NANAOBENG1234/FloodRoute/issues/29)
 - **Decision question:** Which credible static OSM extract source, local file format, boundary/buffer application, acquisition/provenance procedure, integrity checks and storage/licensing approach should FloodRoute use without runtime network dependence?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
+- **Researcher recommendation (draft, not approved):** See `research/submissions/R-03_Static_OSM_Data_Sources_Acquisition_and_Licensing.md` (draft 2026-12-25; consistency note added 2026-12-26). Summary (proposed, pending review/approval): use Geofabrik Ghana `.osm.pbf` as primary source; keep BBBike custom extract as fallback/cross-check; avoid Planet dataset as primary. Preserve raw source unchanged (URL/date/acquisition timestamp/SHA-256/size); extract approved buffered study-area polygon locally with Osmium (complete-ways default/explicit); build local graph with OSMnx 2.2.0 in Python 3.12+/3.13; retain disconnected components during initial validation; keep raw/derived extracts outside tracked source unless separately approved; apply ODbL attribution and assess derived-database/produced-work obligations (including any 3D/model-derived outputs). No runtime downloads/API calls.
+- **Supporting evidence:** R-03 report sections 1-13 and references [1]-[12] (Geofabrik, BBBike, OSMF copyright/attribution, PBF format, Osmium docs, OSMnx 2.2.0 docs, OSM extracts wiki, Boeing 2025). Repo-checked against `docs/PROJECT_SPECIFICATION.md`, `docs/DATA_AND_SIMULATION.md`, `docs/ALGORITHMS.md`, `docs/ARCHITECTURE.md`, `docs/DCIT313_Milestone_2_Proposal.md`, `pyproject.toml`, `uv.lock`, Issues #27/#28/#29.
+- **Alternatives considered:** Geofabrik Ghana PBF (preferred), BBBike custom extract (fallback/cross-check), OSM planet dataset (not justified for small area).
 - **Group discussion:** _Pending._
 - **Final approved decision:** _Pending — no decision recorded._
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** R-01 study-area boundary not approved; no extract downloaded/inspected; no road counts/completeness measured; buffer distance not evidence-selected; OSM completeness not guaranteed; network-filter suitability (drive/service roads) untested; ODbL implications for derived 3D/model/graph outputs need review; clarified 3D Alajo concept (DR-02, proposed/not approved) conflicts with static-OSM-road-graph framing and must be reconciled before acquisition.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#1](https://github.com/NANAOBENG1234/FloodRoute/issues/1), [#3](https://github.com/NANAOBENG1234/FloodRoute/issues/3), [#4](https://github.com/NANAOBENG1234/FloodRoute/issues/4), [#24](https://github.com/NANAOBENG1234/FloodRoute/issues/24).
