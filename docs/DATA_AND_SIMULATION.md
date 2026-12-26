@@ -1,11 +1,13 @@
 # FloodRoute — Data and Simulation
 
-**Status:** Design only. No study area has been selected, no OpenStreetMap extract has been downloaded, and no generator exists. All counts, dates and parameters below are explicitly unresolved.  
+**Status:** Design only. Study-area direction was reported by the group leader on 26 Dec 2026 as lecturer-approved: **Alajo, Accra** (modeled 3D simulation; Phase 1 dispatch + Phase 2 evacuation; developer-operated simulated scenarios; no real public participants). **Exact Alajo boundary, buffer, OSM role, and extract remain unapproved/not acquired.** No static OpenStreetMap extract has been acquired as a local file, and no generator exists. All counts, dates and parameters below are explicitly unresolved.  
 **Last updated:** 8 December 2026  
 **Related:** [Project Specification](PROJECT_SPECIFICATION.md) · [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) · [Testing and Evaluation](TESTING_AND_EVALUATION.md) · [Proposal §17–§19](DCIT313_Milestone_2_Proposal.md#17-dataset-and-geographical-area-selection)
 
 ---
 
+
+> **Scope reconciliation note (2026-12-26):** The data/simulation design must support Phase 1 dispatch and Phase 2 evacuation as developer-operated simulations (no real public participants) while preserving the original B0/B1/P1/P2 dispatch experiment definitions unless group/lecturer explicitly changes them. Distinguish OSM-derived geography, 3D model assets, synthetic scenario inputs, agent-visible reports, and hidden evaluation truth.
 ## 1. What this document covers
 
 This document defines the data contract and simulation design for FloodRoute:
@@ -17,11 +19,11 @@ This document defines the data contract and simulation design for FloodRoute:
 - how hidden ground truth is separated from agent-visible information;
 - which data-quality checks and limitations apply.
 
-It does **not** claim that any dataset has been acquired. The final study area, download date, node count, edge count, speeds and generator parameters remain unresolved.
+It does **not** claim that any dataset has been acquired. The final study area, acquisition date, node count, edge count, speeds and generator parameters remain unresolved.
 
 ## 2. Study-area requirements
 
-The study area must be a small, contiguous part of the Open Cities Accra neighbourhoods named in the brief: **Alogboshie, Nima, Akweteman and Alajo**. The final area is not fixed.
+The lecturer-approved scope direction (reported by group leader, 26 Dec 2026) selects **Alajo, Accra** as the study-area direction for the modeled 3D simulation. The earlier brief-listed candidate neighbourhoods (Alogboshie, Nima, Akweteman, Alajo) are no longer an undecided selection set for this direction; however, the **exact Alajo boundary, core experimental area, buffer/model extent, and OSM data role remain pending** R-01 review and group approval.
 
 | Criterion | Requirement | Why it matters |
 |---|---|---|
@@ -35,11 +37,11 @@ The study area must be a small, contiguous part of the Open Cities Accra neighbo
 
 **Selection procedure (proposed):**
 
-1. Define candidate boundary polygons for the four neighbourhoods.
-2. Download driveable-road extracts for each candidate.
-3. Measure connected components, isolated fragments, missing road classes and facility coverage.
+1. Verify Alajo boundary evidence (OSM-derived lead and/or authoritative local planning source) and define a provisional candidate boundary polygon. Do not invent coordinates/IDs.
+2. After boundary approval, obtain a static local OSM extract as a local file for the approved area (for example, a `.osm.pbf`/`.osm` extract acquired outside the runtime). Do not use OSMnx online download helpers or any external routing/geocoding/weather API. OSM role (3D reference / road geometry / routing substrate / combination) must be documented before acquisition.
+3. Measure connected components, isolated fragments, missing road classes and facility coverage from the local extract.
 4. Choose the smallest area that passes the completeness criteria and contains plausible responder access.
-5. Record the boundary, query, date and statistics as data-access evidence.
+5. Record the boundary, source file, acquisition date and statistics as data-access evidence.
 6. Do not adjust the boundary after seeing test results.
 
 The final choice must be justified in the datasheet, not assumed in advance.
@@ -48,24 +50,27 @@ The final choice must be justified in the datasheet, not assumed in advance.
 
 | Item | Plan | Status |
 |---|---|---|
-| Source | OpenStreetMap, driveable roads | Not downloaded |
-| Tool | OSMnx | Installed as a project dependency; no extract has been downloaded or used yet |
+| Source | OpenStreetMap, driveable roads | Not acquired |
+| Acquisition method | Static OSM extract acquired as a local file and processed locally | Not acquired |
+| Tooling | OSMnx/NetworkX for local graph loading and analysis only (no online download helpers) | Dependency installed; no extract used yet |
 | Network type | Driveable roads, exact filter to be documented | Not fixed |
 | Boundary | Final study-area polygon | Not selected |
-| Extract date | To be recorded at download time | Not available |
+| Extract date | To be recorded at acquisition time | Not available |
 | Node and edge counts | To be computed by the loading script | Not available |
 | Projection | Metric projected graph for distance calculations | Not fixed |
 | Attribution | © OpenStreetMap contributors, ODbL 1.0 | Required |
-| Evidence | Script, output, counts, plotted map and date | Not captured |
+| Evidence | Script, output, counts, plotted map and date/source file metadata | Not captured |
 
-The acquisition script must be committed and must print or write:
+The acquisition/ingest script must be committed and must print or write:
 
-- the selected boundary or place query;
-- the download timestamp;
+- the selected boundary or source extract file identifier;
+- the acquisition timestamp or source file metadata;
 - the raw and simplified node and edge counts;
 - the number of connected components;
 - the road-class distribution;
 - a plotted map of the resulting graph.
+
+No external API, OSMnx online download helper, or live network lookup is permitted in the acquisition or graph-loading workflow.
 
 These values must not be estimated in advance. The brief requires evidence that the data can be accessed; the evidence format still needs lecturer confirmation.
 
@@ -85,7 +90,7 @@ The planned graph is a directed multigraph derived from the OSM extract.
 
 Preprocessing steps:
 
-1. Download the extract for the chosen boundary.
+1. Load the static OSM extract for the chosen boundary from a local file.
 2. Project the graph to a metric coordinate reference system.
 3. Retain driveable roads and remove unsupported highway classes; document the filter.
 4. Build the directed graph with length, class and travel time.
@@ -228,7 +233,7 @@ These checks test internal consistency, not hydrological realism.
 
 | Decision | Current position |
 |---|---|
-| Raw downloads | Not committed by default; acquire through a reproducible script |
+| Raw extracts | Not committed by default; acquire as a static local file and process through a reproducible local script (no online download helper) |
 | Cached graph | Commit only if size and licence obligations permit; otherwise document the rebuild command |
 | Scenario data | Generated from seeds and parameters; commit the case list and manifest, not necessarily every scenario file |
 | Decision logs | Append-only JSONL; simulated case data only |
@@ -268,7 +273,7 @@ These checks test internal consistency, not hydrological realism.
 
 | Area | Status |
 |---|---|
-| Study area | Not selected |
+| Study area | Direction: Alajo (lecturer-approved direction reported 26 Dec 2026). Exact boundary/buffer pending. |
 | OSM extract | Not acquired |
 | Graph representation | Designed only |
 | Unit and facility data | Not checked |

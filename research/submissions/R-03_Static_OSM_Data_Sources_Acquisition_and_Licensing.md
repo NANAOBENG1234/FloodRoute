@@ -6,7 +6,7 @@
 **Research date:** 25 December 2026  
 **Scope:** Research and recommendations only. No OSM extract has been downloaded or acquired under this task.
 
-> **Consistency note (2026-12-26):** This R-03 draft was prepared against the currently documented FloodRoute specification (static local OSM road graph for a small Accra study area). The group leader has separately proposed a clarified concept (modeled 3D Alajo simulation environment; two-phase dispatch + evacuation guidance; developer-operated simulated scenarios) recorded in R-02/DR-02 as **proposed, not approved**. That clarified concept may affect how OSM data is used (geographical reference/model construction vs. direct routing substrate) and the final boundary (Alajo focus). R-03 does not resolve that scope conflict; boundary/source decisions remain pending R-01/group/lecturer confirmation.
+> **Consistency note (2026-12-26, reconciled):** This R-03 draft was prepared against the currently documented FloodRoute specification (static local OSM road graph for a small Accra study area). The group leader confirmed on **26 December 2026** that the lecturer approved the FloodRoute scope direction: modeled 3D Alajo environment; Phase 1 simulated emergency dispatch/unit-resource selection/route planning and replanning; Phase 2 simulated evacuation guidance toward safer destinations; developer-operated simulated scenarios; no real public participants. This is recorded as scope-direction evidence only (no lecturer name/written approval/ethics approval/technical-detail approval claimed). The approved direction requires reconciliation with the original static-graph framing. R-03 does not resolve that conflict; boundary/source/OSM-role decisions remain pending group review and explicit approval.
 
 ---
 
@@ -176,6 +176,23 @@ The exact network filter must be reviewed before implementation. In particular, 
 
 The existing `pyproject.toml` does not currently require an additional PBF parsing library for the documented Python 3.13 workflow.
 
+
+## 5A. OSM Role Options Under the Confirmed Scope Direction (requires technical review)
+
+The lecturer-approved scope direction (reported by group leader, 26 Dec 2026) makes OSM's role a technical decision, not an assumption. Possible roles:
+
+1. **Geographical reference for the 3D model** — OSM features are used as reference for locating roads, junctions, landmarks, and drainage context when building/modeling the 3D environment. OSM-derived geometry may inform but not necessarily become the runtime routing dataset.
+2. **Source of road-network geometry** — OSM ways/nodes are extracted/processed into road geometries used by the model or simulation layers (possibly transformed/simplified).
+3. **Routing graph substrate** — OSM-derived road network is converted into the traversable graph used by dispatch/evacuation routing algorithms (the original FloodRoute design).
+4. **Some combination of the above** — e.g., OSM used both as 3D reference and as routing substrate, if technically justified and provenance/licensing are handled for each derived artifact.
+
+**Different data-processing and licensing implications (must be assessed before implementation):**
+- **Reference-only use in visuals/model:** still requires OSM attribution where OSM data/information is used; provenance must record what was referenced/copied/transformed. If substantial OSM-derived geometry is embedded in distributed assets, produced-work/derived-database considerations may arise.
+- **Derived road geometry/database/graph:** filtering, clipping, transforming, or building a graph/database from OSM is likely to create a Derived Database under ODbL; distribution triggers attribution, share-alike/offer-of-source obligations as applicable. Keep raw extracts, clipped extracts, graphs, and 3D-derived artifacts separately documented.
+- **Produced works (maps/renders/screenshots):** require visible attribution; underlying database obligations remain.
+- **Original synthetic scenario data (incidents, units, flood states) and original 3D assets** are not OSM data, but they must be kept separate and must not be used to obscure OSM-derived components.
+
+**Decision pending:** The team must select and document the actual OSM role(s) before Issue #3 acquisition and before any 3D/model pipeline is treated as approved. This R-03 recommendation (Geofabrik PBF + Osmium + local OSMnx graph) remains valid for the routing-graph-substrate case and as a source/provenance workflow for OSM-derived geometry, but it is **not** an approved acquisition decision.
 ## 6. Recommended Acquisition Procedure
 
 This procedure separates one-time data acquisition from offline project operation.

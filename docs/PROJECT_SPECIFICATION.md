@@ -10,6 +10,8 @@
 
 ---
 
+
+> **Scope reconciliation note (2026-12-26):** This specification preserves the original Milestone 2 dispatch research question and B0/B1/P1/P2 evaluation design as the approved algorithmic baseline unless the group and lecturer explicitly approve a change. The group leader confirmed on 26 Dec 2026 that the lecturer approved a scope direction: modeled 3D Alajo environment + Phase 1 dispatch + Phase 2 evacuation guidance, developer-operated simulated scenarios, no real public participants. This direction is recorded as confirmed scope direction evidence only; exact boundary/buffer, OSM role, 3D pipeline, Phase 2 metrics, and technology choices remain pending review/approval. Unimplemented features are not marked implemented.
 ## 1. Purpose and product summary
 
 FloodRoute is a **decision-support prototype** for a simulated dispatch officer during flood conditions in a small Accra study area. Given a simulated distress report, it recommends a responder unit and a route over an OpenStreetMap road graph, accounts for noisy road-closure reports, replans when a closure affects the route, and abstains when it cannot justify a safe recommendation.
@@ -157,9 +159,13 @@ The following are release-blocking, regardless of metric results:
 
 ## 11. Scope and exclusions
 
-**In scope:** incident snapping; report filtering; risk estimation; B0/B1/P1/P2 search; unit selection; replanning; abstention; human confirmation; outcome simulation; decision logging; evaluation; command-line or notebook demonstration.
+**Confirmed scope direction (reported by group leader, 26 Dec 2026; technical details pending):** Alajo, Accra modeled 3D simulation environment; Phase 1 simulated emergency dispatch (incident -> unit/resource selection -> route planning/replanning -> human review/logging); Phase 2 simulated evacuation guidance toward safer destinations; developer-operated simulated scenarios; no real public participants. OSM may support geographical representation and/or road-network construction subject to licensing/attribution and technical review.
 
-**Out of scope:** live dispatch; integration with 112 or NADMO; real alerts; real-time monitoring; hydrodynamic modelling; all-hazard routing; multi-incident fleet assignment; production UI; autonomous dispatch; human-subject research at this stage.
+**In scope (original dispatch-algorithm experiment, still required unless explicitly changed by group/lecturer):** incident snapping; report filtering; risk estimation; B0/B1/P1/P2 search; unit selection; replanning; abstention; human confirmation; outcome simulation; decision logging; evaluation; command-line or notebook demonstration.
+
+**Proposed/pending scope extension (not approved/implemented):** Phase 2 evacuation workflow, 3D environment assets/pipeline, and any "Spark" technology role (meaning undocumented).
+
+**Out of scope:** live dispatch; integration with 112 or NADMO; real alerts/live evacuation instructions to real residents; real-time monitoring; hydrodynamic modelling; all-hazard routing; multi-incident fleet assignment; production UI; autonomous dispatch; public human-participant research at this stage.
 
 The full boundaries are in [Proposal §6](DCIT313_Milestone_2_Proposal.md#6-scope-boundaries-and-exclusions).
 
@@ -168,8 +174,8 @@ The full boundaries are in [Proposal §6](DCIT313_Milestone_2_Proposal.md#6-scop
 | Decision | Current state | Owner | Needed by |
 |---|---|---|---|
 | Team ID | `G## (insert team number)` placeholder | Team | Submission |
-| Final study area and boundary | Four candidate neighbourhoods; none selected | Data and Evaluation Lead | OSM acquisition |
-| OSM download date, node and edge counts | Not available; must not be estimated | Data and Evaluation Lead | Data-access evidence |
+| Study-area direction (confirmed direction) / final boundary (pending) | Lecturer-approved scope direction reported by group leader on 26 Dec 2026: Alajo, Accra modeled 3D simulation environment (Phase 1 dispatch, Phase 2 evacuation; developer-operated simulated scenarios; no real public participants). **Exact Alajo boundary, core-vs-buffer extent, and OSM role remain pending R-01 review/group approval.** | Group leader + Data/Evaluation Lead | Before Issue #1/#3 |
+| OSM extract acquisition date/source file, node and edge counts | Not available; must not be estimated | Data and Evaluation Lead | Data-access evidence |
 | Assumed speeds by road class | Not fixed; to be documented in datasheet | Data and Evaluation Lead | Cost model |
 | Risk weight `λ` | Not fixed; tune on development set | Agent and System Lead | P1 implementation |
 | Abstention cost threshold | Not fixed; tune on development set | Agent and System Lead | Abstention implementation |

@@ -4,11 +4,13 @@
 **Issue:** GitHub Issue #28  
 **Researcher:** Nana Obeng Agyeman (proposed researcher; GitHub assignment not independently verified)  
 **Date:** 24 December 2026  
-**Status:** Research draft for group-leader and lecturer review. Updated to reflect the group leader's clarified FloodRoute concept and integrated supplied scope-clarification document (2026-12-24). No approval, exemption, licence choice, repository change, ownership determination or legal determination is claimed.  
+**Status:** Research draft for group-leader and lecturer review. Updated to reflect the group leader's clarified FloodRoute concept and integrated supplied scope-clarification document (2026-12-24); reconciled 2026-12-26 to record lecturer-approved scope-direction evidence. No approval, exemption, licence choice, repository change, ownership determination or legal determination is claimed.  
 **Scope:** Requirements research and recommendations only. This report does not implement repository changes, contact the lecturer, change GitHub settings, acquire data, amend Issues #2 or #25, or implement the 3D environment/algorithms.
 
 ---
 
+
+> **Scope-direction evidence note (2026-12-26):** The group leader confirmed on 26 December 2026 that the lecturer approved the FloodRoute scope direction: modeled 3D Alajo environment; Phase 1 simulated emergency dispatch/unit-resource selection/route planning and replanning; Phase 2 simulated evacuation guidance toward safer destinations; developer-operated simulated scenarios; no real public participants. This report records that confirmation as reported evidence only. It does **not** record lecturer identity, written approval text, meeting minutes, ethics approval/exemption, or approval of technical details (boundary, buffer, OSM role, 3D pipeline, metrics, or "Spark").
 ## Executive finding
 
 FloodRoute's clarified concept is a bounded academic simulation for the **Alajo, Accra** study area. The intended environment is a **modeled 3D representation** of relevant roads, locations, terrain, incident locations, safe destinations and simulated emergency-response units. It is a controlled simulation environment, not a live emergency map or operational emergency-response service. The 3D environment has **not** been implemented; this report records governance requirements for the intended design.

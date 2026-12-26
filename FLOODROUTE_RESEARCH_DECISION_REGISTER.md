@@ -1,6 +1,6 @@
 # FLOODROUTE — Research and Decision Register
 
-> **Status:** Decision-register updated on 2026-12-24 to record R-02 draft/clarification proposals; updated on 2026-12-26 to record R-03 draft. No research report has been accepted and no project decision has been approved. All final-decision and approval fields remain pending; R-02/R-03 entries are proposals/recommendations only.
+> **Status:** Decision-register updated on 2026-12-24 to record R-02 draft/clarification proposals; updated on 2026-12-26 to record R-03 draft and R-01 draft plus scope-direction reconciliation note. No research report has been accepted and no project decision has been approved. All final-decision and approval fields remain pending; R-01/R-02/R-03 entries are proposals/recommendations only. Lecturer-approved scope direction is recorded only as group-leader confirmation dated 26 Dec 2026 (no lecturer identity/written approval/ethics approval claimed).
 
 ## A. Project Information
 
@@ -15,7 +15,7 @@
 
 | Research ID | GitHub issue number | Title | Proposed primary researcher | Submission status | Review status | Approval status | Related implementation issues |
 |---|---:|---|---|---|---|---|---|
-| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | NOT STARTED | NOT STARTED | NOT STARTED | #1, #3, #5, #8, #10 |
+| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #1, #3, #5, #8, #10 |
 | R-02 | [#28](https://github.com/NANAOBENG1234/FloodRoute/issues/28) | Research FloodRoute Ethics, AI-Use, Privacy, Data Governance and Licensing Requirements | Nana Obeng Agyeman — Group Leader | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #2, #25 |
 | R-03 | [#29](https://github.com/NANAOBENG1234/FloodRoute/issues/29) | Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute | Eugene Eduful — Data/Evaluation Lead | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #1, #3, #4, #24 |
 | R-04 | [#30](https://github.com/NANAOBENG1234/FloodRoute/issues/30) | Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling | Henry Jagoi — Software/Testing Lead | NOT STARTED | NOT STARTED | NOT STARTED | #4, #5, #6, #7, #8 |
@@ -33,28 +33,29 @@
 
 The following entries are blank templates: one for each research package. Do not record an approved decision until the research has been reviewed and the group has explicitly decided. `NOT STARTED` / `PENDING` values in this section are not approvals.
 
-### DR-01 — Study Area and Incident Scope (R-01 / #27)
+### DR-01 — Study Area, Boundary and Simulation Scope (R-01 / #27)
 
 - **Decision ID:** DR-01
 - **Related research issue:** R-01 — [#27 Research and Recommend the FloodRoute Study Area and Incident Scope](https://github.com/NANAOBENG1234/FloodRoute/issues/27)
-- **Decision question:** Which Accra study area, exact boundary/buffer, synthetic incident categories and simulated responder-unit scope should FloodRoute adopt?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
+- **Decision question:** Which Accra study area, boundary, buffer, incident taxonomy and responder/resource assumptions should FloodRoute adopt for the approved simulation scope?
+- **Researcher recommendation (draft, not approved):** See `research/submissions/R-01_Study_Area_Alajo_Boundary_and_Simulation_Scope.md` (draft 2026-12-26). Summary (proposed, pending review/approval): adopt Alajo (Ayawaso Central context) as study-area direction consistent with lecturer-approved scope direction reported by group leader on 26 Dec 2026; do not invent boundary coordinates/OSM IDs; verify underlying OSM Alajo boundary object (OpenAlfa lead: admin_level=9, boundary=administrative, wikidata=Q20644914) before use; separate core experimental area from buffered extraction/model extent; do not default to 500 m buffer; use synthetic incident/resource/report taxonomy for Phase 1 dispatch and Phase 2 evacuation with distinct metrics; keep B0/B1/P1/P2 definitions intact and map to applicable phase/experiment.
+- **Supporting evidence:** R-01 report sections 1-16 and references [1]-[12]. Directly accessed: Owusu & Abubakari 2019 PMC article (Alajo context/~1 km2/Odaw-Onyasia/flood exposure) and OpenAlfa Alajo page (OSM-derived tags/street listing). ACMA/MOFEP/NDPC docs for administrative context. KNUST and World Bank URLs were provided but not directly re-extracted in this run (access errors noted); no substantive claims asserted from them.
+- **Alternatives considered:** OSM-derived boundary verification workflow vs provisional manually digitized project boundary; no-buffer/modest/larger evidence-based buffer; Alajo-focused scope vs previously listed candidate neighbourhoods (candidates now superseded as undecided selection by reported lecturer-approved direction, but exact Alajo boundary remains pending).
 - **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Final approved decision:** _Pending — no decision recorded. Exact boundary, buffer, incident taxonomy and responder/resource decisions remain pending group review and explicit approval._
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** No verified Alajo polygon/OSM relation ID/closed geometry; no authoritative government GIS boundary retrieved; KNUST/World Bank PDFs not re-extracted in this run; no OSM extract downloaded; no road counts/graph metrics; no 3D model/assets; incident/resource/metric proposals unapproved; reconciliation needed with original B0/B1/P1/P2 evaluation and 3D two-phase scope.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
-- **Related implementation issues:** [#1](https://github.com/NANAOBENG1234/FloodRoute/issues/1), [#3](https://github.com/NANAOBENG1234/FloodRoute/issues/3), [#5](https://github.com/NANAOBENG1234/FloodRoute/issues/5), [#8](https://github.com/NANAOBENG1234/FloodRoute/issues/8), [#10](https://github.com/NANAOBENG1234/FloodRoute/issues/10).
+- **Related implementation issues:** [#1](https://github.com/NANAOBENG1234/FloodRoute/issues/1), [#3](https://github.com/NANAOBENG1234/FloodRoute/issues/3), [#4](https://github.com/NANAOBENG1234/FloodRoute/issues/4), [#5](https://github.com/NANAOBENG1234/FloodRoute/issues/5).
 
 ### DR-02 — Ethics, AI-Use, Privacy, Governance and Licensing (R-02 / #28)
 
 - **Decision ID:** DR-02
 - **Related research issue:** R-02 — [#28 Research FloodRoute Ethics, AI-Use, Privacy, Data Governance and Licensing Requirements](https://github.com/NANAOBENG1234/FloodRoute/issues/28)
 - **Decision question:** Which academic, ethics, AI-use, privacy/data-minimization, OSM attribution/licensing, code-licence and public-repository governance requirements and controls should FloodRoute adopt and obtain confirmation for, given the clarified FloodRoute concept?
-- **Researcher recommendation (draft, not approved):** See `research/submissions/R-02_Ethics_AI_Use_Privacy_Data_Governance_and_Licensing.md` (updated 2026-12-24 for concept clarification). Summary of proposed decisions:
+- **Scope-direction evidence (recorded, not technical approval):** Group leader confirmation dated **26 December 2026** that the lecturer approved the FloodRoute scope direction (modeled 3D Alajo environment; Phase 1 dispatch; Phase 2 evacuation guidance; developer-operated simulated scenarios; no real public participants). No lecturer name, written approval, meeting record, ethics approval/exemption, or technical-detail approval is recorded.
+- **Researcher recommendation (draft, not approved):** See `research/submissions/R-02_Ethics_AI_Use_Privacy_Data_Governance_and_Licensing.md` (updated 2026-12-24 for concept clarification; reconciled 2026-12-26). Summary of proposed decisions:
   1. **Proposed 3D modeled Alajo environment (Proposed by group leader; group acceptance pending; lecturer clarification pending).** FloodRoute is intended as a controlled simulation with a modeled 3D representation of Alajo (roads, locations, terrain, incident locations, safe destinations, simulated emergency-response units). Not a live emergency map/service; 3D environment not implemented.
   2. **Two operational phases (Proposed by group leader; group acceptance pending; lecturer clarification pending).** Phase 1: emergency response/dispatch (simulated incident -> AI evaluates simulated units -> recommends unit/resource and route -> reassess/replan on changes -> present recommendation/reasoning). Phase 2: public evacuation guidance (evaluate routes from affected locations to safer destinations; developer-operated simulation only; no real residents receive live instructions). No additional capabilities invented.
   3. **Developer-led simulation testing, no external participants (Proposed by group leader; pending lecturer/University confirmation).** No external participant recruitment, interviews, surveys, or human-subject experiments. Developers operate/test simulated scenarios with simulated data; no real callers/responders/residents. Developer-led functional testing is not human-participant research; any future external participation/real personal data triggers ethics/privacy reassessment. No formal ethics exemption claimed/granted.
@@ -67,7 +68,7 @@ The following entries are blank templates: one for each research package. Do not
 - **Group discussion:** _Pending._
 - **Final approved decision:** _Pending — no decision recorded._
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** Clarified concept conflicts with existing spec/docs that currently describe static OSM road graph as planning substrate and a single dispatch workflow; 3D environment and Phase 2 not implemented or course-scope-approved; "Spark" role undocumented (must not be assumed to mean Apache Spark); UG AI policy full text not retrieved; ethics pathway not confirmed in writing; Act 843 legal status marked unverified by DPC; UG IP policy operative status/ownership application unconfirmed; Open Cities household-layer licence unconfirmed (excluded); Issue #25 exposure review not completed.
+- **Outstanding limitations:** Scope direction (3D Alajo + two phases + developer-operated simulation, no real public participants) was reported by group leader on 26 Dec 2026 as lecturer-approved direction; no lecturer identity/written approval record is captured here and no ethics approval/exemption is claimed. Technical details remain unapproved: exact boundary/buffer, 3D asset pipeline, OSM role, Phase 2 evaluation design, and any "Spark" meaning/use. Existing spec/docs previously described static OSM road graph and single dispatch workflow; reconciliation is required. UG AI policy full text not retrieved; ethics pathway not confirmed in writing; Act 843 legal status marked unverified by DPC; UG IP policy operative status/ownership application unconfirmed; Open Cities household-layer licence unconfirmed (excluded); Issue #25 exposure review not completed.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#2](https://github.com/NANAOBENG1234/FloodRoute/issues/2), [#25](https://github.com/NANAOBENG1234/FloodRoute/issues/25).
@@ -83,7 +84,7 @@ The following entries are blank templates: one for each research package. Do not
 - **Group discussion:** _Pending._
 - **Final approved decision:** _Pending — no decision recorded._
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** R-01 study-area boundary not approved; no extract downloaded/inspected; no road counts/completeness measured; buffer distance not evidence-selected; OSM completeness not guaranteed; network-filter suitability (drive/service roads) untested; ODbL implications for derived 3D/model/graph outputs need review; clarified 3D Alajo concept (DR-02, proposed/not approved) conflicts with static-OSM-road-graph framing and must be reconciled before acquisition.
+- **Outstanding limitations:** R-01 study-area boundary not approved; no extract downloaded/inspected; no road counts/completeness measured; buffer distance not evidence-selected; OSM completeness not guaranteed; network-filter suitability (drive/service roads) untested; ODbL implications for derived 3D/model/graph outputs need review; lecturer-approved scope direction (reported by group leader 26 Dec 2026: modeled 3D Alajo environment, Phase 1 dispatch, Phase 2 evacuation, developer-operated simulated scenarios, no real public participants) requires reconciliation with static-OSM-road-graph framing; OSM's role in 3D environment and routing substrate still requires technical review before acquisition/implementation.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#1](https://github.com/NANAOBENG1234/FloodRoute/issues/1), [#3](https://github.com/NANAOBENG1234/FloodRoute/issues/3), [#4](https://github.com/NANAOBENG1234/FloodRoute/issues/4), [#24](https://github.com/NANAOBENG1234/FloodRoute/issues/24).
