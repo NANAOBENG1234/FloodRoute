@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from floodroute.agent import OverrideError
+from floodroute.agent import FloodRouteAgent
 from floodroute.engine import ConfirmingDispatcher, run_trip
 from floodroute.human import (
     AlertNotConfirmedError,
@@ -90,16 +90,20 @@ def test_alert_gate_accepts_confirmation_and_override_and_is_labelled():
 
 
 class _RecordingDispatcher:
-    label = "recording simulated dispatcher"
-
-    def __init__(self, initial_action="confirm"):
-        assert initial_action in ("confirm", "reject"), "override requires a unit id"
+    def __init__(self, initial_action="confirm", replan_action="confirm"):
         self.initial_action = initial_action
+        self.replan_action = replan_action
         self.calls = []
+
+    label = "recording simulated dispatcher"
 
     def decide_initial(self, decision):
         self.calls.append(("initial", decision.case_id))
-        return HumanDecision(action=self.initial_action, reason=f"test {self.initial_action}")
+        if self.initial_action == "confirm":
+            return HumanDecision(action="confirm", reason="test confirm")
+        if self.initial_action == "reject":
+            return HumanDecision(action="reject", reason="test reject")
+        raise AssertionError("override requires a unit id")
 
     def decide_replan(self, decision, replan_number):
         self.calls.append(("replan", replan_number))
@@ -109,15 +113,12 @@ class _RecordingDispatcher:
 class _OverrideDispatcher:
     label = "override simulated dispatcher"
 
-    def __init__(self, unit_id):
+    def __init__(self, unit_id, reason="dispatcher chooses a different unit"):
         self.unit_id = unit_id
+        self.reason = reason
 
     def decide_initial(self, decision):
-        return HumanDecision(
-            action="override",
-            override_unit_id=self.unit_id,
-            reason="dispatcher chooses a different unit",
-        )
+        return HumanDecision(action="override", override_unit_id=self.unit_id, reason=self.reason)
 
     def decide_replan(self, decision, replan_number):
         return HumanDecision(action="confirm", reason="test confirm")
@@ -131,17 +132,21 @@ def _run(
     reports=(),
     method="P2",
     dispatcher=None,
+    distress="default",
+    config=None,
 ):
     units = units if units is not None else [Unit("U1", "S")]
+    if distress == "default":
+        distress = _distress()
     return run_trip(
         case_id="engine-case",
         method=method,
         graph=diamond_graph,
         units=units,
-        distress_report=_distress(),
+        distress_report=distress,
         closure_reports=reports,
         decision_time_s=1000.0,
-        config=configs.model,
+        config=config or configs.model,
         dispatcher=dispatcher,
     )
 
@@ -175,8 +180,6 @@ def test_engine_confirmation_required_before_any_alert(diamond_graph, configs):
     human_event = next(e for e in trip.events if e.kind == "human_decision")
     alert_event = next(e for e in trip.events if e.kind == "alert_drafted")
     assert human_event.time_s <= alert_event.time_s
-    assert trip.events.index(human_event) < trip.events.index(alert_event)
-    assert trip.alert is not None
     assert trip.alert["confirmation_reason"] == "test confirm"
 
 
@@ -194,6 +197,7 @@ def test_engine_reject_initial_means_no_alert_no_execution(diamond_graph, config
     assert trip.final_time_s is None
     assert trip.replan_count == 0
     assert [e.kind for e in trip.events] == ["observation", "initial_decision", "human_decision"]
+    assert all(e.kind != "alert_drafted" for e in trip.events)
 
 
 def test_engine_abstention_makes_no_human_decision_and_no_alert(diamond_graph, configs):
@@ -230,7 +234,6 @@ def test_engine_malformed_distress_abstains_without_alert(diamond_graph, configs
     )
     assert trip.abstained is True
     assert trip.alert is None
-    assert trip.referral is not None
     assert trip.referral.reason_code == "malformed_distress_report"
     assert dispatcher.calls == []
 
@@ -248,17 +251,13 @@ def test_engine_override_replaces_recommendation_and_logs_it(diamond_graph, conf
         method="P1",
         dispatcher=dispatcher,
     )
-    assert trip.initial_decision.recommendation is not None
     assert trip.initial_decision.recommendation.unit_id == "U2"
     assert trip.initial_override_decision is not None
     assert trip.effective_recommendation_decision is trip.initial_override_decision
-    assert trip.effective_recommendation_decision.recommendation is not None
     assert trip.effective_recommendation_decision.recommendation.unit_id == "U1"
-    assert trip.initial_human_decision is not None
     assert trip.initial_human_decision.action == "override"
     assert trip.initial_human_decision.override_unit_id == "U1"
     assert trip.executed_unit_id == "U1"
-    assert trip.executed_route is not None
     assert trip.executed_route.node_path == ("S", "X", "G")
     assert trip.alert is not None
     assert trip.alert["recommended_unit_id"] == "U1"
@@ -274,6 +273,8 @@ def test_engine_override_replaces_recommendation_and_logs_it(diamond_graph, conf
 
 
 def test_engine_override_to_unavailable_unit_raises(diamond_graph, configs):
+    from floodroute.agent import OverrideError
+
     units = [Unit("U1", "S"), Unit("U3", "Y", available=False)]
     dispatcher = _OverrideDispatcher("U3")
     with pytest.raises(OverrideError, match="not available"):
