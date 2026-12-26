@@ -16,6 +16,9 @@ from floodroute.search import run_search
 from floodroute.units import Unit
 
 
+FIRST_ARRIVAL_S = 1000.0 + 230.0 / 13.9
+
+
 def _report(edge_id="G--Y", status="closed", t=1000.0, reliability=0.9, report_id="r1"):
     return ClosureReport(
         report_id=report_id,
@@ -33,8 +36,8 @@ def _distress(t=1000.0):
     )
 
 
-def _route(diamond_graph, *, start="S", goal="G", method="B1", reports=(), risk=None, config=None):
-    return run_search(method, diamond_graph, start, goal, risk=risk, config=config)
+def _route(diamond_graph, *, start="S", goal="G"):
+    return run_search("B1", diamond_graph, start, goal)
 
 
 def _request(
@@ -70,23 +73,22 @@ def _request(
     )
 
 
-# ---------------------------------------------------------------------------
-# Agent-level replan policy
-# ---------------------------------------------------------------------------
+def _replan(diamond_graph, configs, reports, *, triggers=None, **kwargs):
+    """Run one replan; every report is a trigger unless ``triggers`` is given."""
+    request = _request(
+        diamond_graph,
+        configs,
+        reports=reports,
+        triggers=reports if triggers is None else triggers,
+        **kwargs,
+    )
+    return FloodRouteAgent().replan(request)
 
 
 def test_non_p2_methods_never_replan(diamond_graph, configs):
     report = _report(t=995.0)
     for method in ("B0", "B1", "P1"):
-        result = FloodRouteAgent().replan(
-            _request(
-                diamond_graph,
-                configs,
-                method=method,
-                reports=[report],
-                triggers=[report],
-            )
-        )
+        result = _replan(diamond_graph, configs, [report], method=method)
         assert result.triggered is False
         assert result.action == "no_change"
         assert result.decision is None
@@ -103,15 +105,7 @@ def test_replan_requires_current_node_on_route(diamond_graph, configs):
 
 def test_relevant_closure_triggers_replan_from_current_node(diamond_graph, configs):
     closure = _report(edge_id="G--Y", t=995.0, report_id="closure-1")
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            current_node="Y",
-            reports=[closure],
-            triggers=[closure],
-        )
-    )
+    result = _replan(diamond_graph, configs, [closure], current_node="Y")
     assert result.triggered is True
     assert result.action == "replan_recommend"
     assert result.trigger_report_ids == ("closure-1",)
@@ -134,29 +128,19 @@ def test_relevant_closure_with_reversed_endpoint_order_triggers_replan(diamond_g
     # Graph segment ids are canonical ("G--Y"); a report written as "Y--G"
     # refers to the same physical road and must still trigger replanning.
     closure = _report(edge_id="Y--G", t=995.0, report_id="reversed-closure")
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            current_node="Y",
-            reports=[closure],
-            triggers=[closure],
-        )
-    )
+    result = _replan(diamond_graph, configs, [closure], current_node="Y")
     assert result.triggered is True
     assert result.action == "replan_recommend"
     assert result.trigger_report_ids == ("reversed-closure",)
+    assert result.decision is not None
     rec = result.decision.recommendation
     assert rec is not None
     assert "G--Y" not in rec.route.segment_path
-    assert all(seg != "G--Y" for seg in rec.route.segment_path)
 
 
 def test_replan_at_start_replaces_whole_route(diamond_graph, configs):
     closure = _report(edge_id="S--Y", t=995.0)
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=[closure], triggers=[closure])
-    )
+    result = _replan(diamond_graph, configs, [closure])
     assert result.action == "replan_recommend"
     assert result.decision is not None and result.decision.recommendation is not None
     assert result.decision.recommendation.route.node_path == ("S", "X", "G")
@@ -170,24 +154,14 @@ def test_replan_at_start_replaces_whole_route(diamond_graph, configs):
     ],
 )
 def test_closure_off_current_remaining_route_is_ignored(diamond_graph, configs, trigger):
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=[trigger], triggers=[trigger])
-    )
+    result = _replan(diamond_graph, configs, [trigger])
     assert result.triggered is False
     assert result.action == "no_change"
 
 
 def test_closure_on_already_traversed_segment_is_ignored(diamond_graph, configs):
     closure = _report(edge_id="S--Y", t=995.0)
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            current_node="Y",
-            reports=[closure],
-            triggers=[closure],
-        )
-    )
+    result = _replan(diamond_graph, configs, [closure], current_node="Y")
     assert result.triggered is False
     assert result.action == "no_change"
     assert result.old_route.node_path == ("S", "Y", "G")
@@ -195,25 +169,19 @@ def test_closure_on_already_traversed_segment_is_ignored(diamond_graph, configs)
 
 def test_future_report_is_not_a_replan_trigger(diamond_graph, configs):
     future = _report(edge_id="G--Y", t=1000.5)
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=[future], triggers=[future])
-    )
+    result = _replan(diamond_graph, configs, [future])
     assert result.triggered is False
 
 
 def test_stale_report_is_not_a_replan_trigger(diamond_graph, configs):
     stale = _report(edge_id="G--Y", t=99.0)  # age 901 > 900
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=[stale], triggers=[stale])
-    )
+    result = _replan(diamond_graph, configs, [stale])
     assert result.triggered is False
 
 
 def test_reopened_report_alone_is_not_a_trigger(diamond_graph, configs):
     reopened = _report(edge_id="G--Y", status="reopened", t=995.0, report_id="o1")
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=[reopened], triggers=[reopened])
-    )
+    result = _replan(diamond_graph, configs, [reopened])
     assert result.triggered is False
 
 
@@ -225,14 +193,12 @@ def test_reopened_report_conflicting_only_with_stale_closure_is_not_a_trigger(
     # strength of a stale opposing report.
     stale_closure = _report(edge_id="G--Y", status="closed", t=10.0, report_id="stale-c")
     reopened = _report(edge_id="G--Y", status="reopened", t=150.0, report_id="fresh-o")
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            current_node="Y",
-            reports=[stale_closure, reopened],
-            triggers=[reopened],
-        )
+    result = _replan(
+        diamond_graph,
+        configs,
+        [stale_closure, reopened],
+        triggers=[reopened],
+        current_node="Y",
     )
     assert result.triggered is False
     assert result.action == "no_change"
@@ -243,14 +209,12 @@ def test_reopened_report_conflicting_with_closure_triggers_abstention(
 ):
     closure = _report(edge_id="G--Y", status="closed", t=950.0, report_id="c1")
     reopened = _report(edge_id="G--Y", status="reopened", t=1000.0, report_id="o1")
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            current_node="Y",
-            reports=[closure, reopened],
-            triggers=[reopened],
-        )
+    result = _replan(
+        diamond_graph,
+        configs,
+        [closure, reopened],
+        triggers=[reopened],
+        current_node="Y",
     )
     assert result.triggered is True
     assert result.action == "abstain"
@@ -262,14 +226,11 @@ def test_reopened_report_conflicting_with_closure_triggers_abstention(
 
 def test_replan_limit_reached_produces_referral(diamond_graph, configs):
     closure = _report(edge_id="G--Y", t=995.0)
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            reports=[closure],
-            triggers=[closure],
-            replan_count=configs.model.max_replans,
-        )
+    result = _replan(
+        diamond_graph,
+        configs,
+        [closure],
+        replan_count=configs.model.max_replans,
     )
     assert result.triggered is True
     assert result.action == "abstain"
@@ -287,8 +248,12 @@ def test_replan_no_route_referral(diamond_graph, configs):
         _report(edge_id="G--Y", t=995.0, report_id="trigger"),
         _report(edge_id="S--X", t=995.0, report_id="block-detour"),
     ]
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, current_node="Y", reports=reports, triggers=reports[:1])
+    result = _replan(
+        diamond_graph,
+        configs,
+        reports,
+        triggers=reports[:1],
+        current_node="Y",
     )
     # Check geometry: at Y with G--Y closed and S--X closed there is no way to X/G.
     assert result.triggered is True
@@ -303,15 +268,7 @@ def test_replan_cost_threshold_exceeded_referral(
 ):
     strict = make_model_config(cost_threshold_s=5.0)
     closure = _report(edge_id="G--Y", t=995.0)
-    result = FloodRouteAgent().replan(
-        _request(
-            diamond_graph,
-            configs,
-            reports=[closure],
-            triggers=[closure],
-            config=strict,
-        )
-    )
+    result = _replan(diamond_graph, configs, [closure], config=strict)
     assert result.action == "abstain"
     assert result.decision is not None and result.decision.referral is not None
     assert result.decision.referral.reason_code == "replan_cost_threshold_exceeded"
@@ -327,17 +284,14 @@ def test_conflict_anywhere_in_active_reports_abstains_on_triggered_replan(
         _report(edge_id="S--X", status="closed", t=996.0, report_id="x-closed"),
         _report(edge_id="S--X", status="reopened", t=997.0, report_id="x-open"),
     ]
-    result = FloodRouteAgent().replan(
-        _request(diamond_graph, configs, reports=reports, triggers=[reports[0]])
-    )
+    result = _replan(diamond_graph, configs, reports, triggers=[reports[0]])
     assert result.action == "abstain"
+    assert result.decision is not None and result.decision.referral is not None
     assert result.decision.referral.reason_code == "conflicting_reports"
 
 
-# ---------------------------------------------------------------------------
-# Engine-level P2 replanning during a simulated trip
-# ---------------------------------------------------------------------------
 
+# Engine-level P2 replanning during a simulated trip
 
 def _trip(
     diamond_graph,
@@ -380,7 +334,7 @@ def test_engine_p2_replans_mid_trip_on_new_closure(diamond_graph, configs):
     assert record.new_route is not None
     assert record.new_route.node_path == ("Y", "S", "X", "G")
     # Trigger time is the node arrival time, never the earlier report time.
-    assert record.triggered_at_s == pytest.approx(1000.0 + 230.0 / 13.9)
+    assert record.triggered_at_s == pytest.approx(FIRST_ARRIVAL_S)
     assert record.triggered_at_s > closure.report_time_s
     assert record.human_action_effective == "confirmed"
     assert record.alert_drafted is not None
@@ -441,7 +395,7 @@ def test_engine_mid_trip_conflict_abstains(diamond_graph, configs):
     assert record.alert_drafted is None
     # Unit stopped at Y; did not continue on the uncertified route.
     assert [t.segment_id for t in trip.traversals] == ["S--Y"]
-    assert trip.final_time_s == pytest.approx(1000.0 + 230.0 / 13.9)
+    assert trip.final_time_s == pytest.approx(FIRST_ARRIVAL_S)
 
 
 def test_engine_mid_trip_replan_limit_abstains(diamond_graph, configs, make_model_config):
@@ -479,7 +433,7 @@ def test_engine_human_rejection_of_replan_halts_trip_without_alert(diamond_graph
     assert trip.abstained is False
     assert trip.arrived is False
     assert trip.referral is None
-    assert trip.final_time_s == pytest.approx(1000.0 + 230.0 / 13.9)
+    assert trip.final_time_s == pytest.approx(FIRST_ARRIVAL_S)
     assert len(trip.replans) == 1
     record = trip.replans[0]
     assert record.action == "replan_recommend"
@@ -508,7 +462,7 @@ def test_engine_reports_never_visible_before_node_arrival(diamond_graph, configs
     closure = _report(edge_id="S--X", t=1001.0, report_id="early-1")
     trip = _trip(diamond_graph, configs, [closure], method="P2")
     observed_event = next(e for e in trip.events if e.kind == "reports_observed")
-    assert observed_event.time_s == pytest.approx(1000.0 + 230.0 / 13.9)
+    assert observed_event.time_s == pytest.approx(FIRST_ARRIVAL_S)
     # Not relevant to route, so no replan.
     assert trip.replan_count == 0
     assert trip.reports_seen_after_decision == ("early-1",)
