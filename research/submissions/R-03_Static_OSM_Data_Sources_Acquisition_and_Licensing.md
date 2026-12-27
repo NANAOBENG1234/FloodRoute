@@ -568,3 +568,22 @@ The R-01 report is now available in the repository and was reviewed for this upd
 - Issue #24 — Add offline no-network enforcement checks.
 
 R-03 does not complete or replace these implementation tasks.
+
+
+---
+
+## 14. R-03 Research Completion Status (27 December 2026)
+
+The research deliverable is prepared for group-leader review. It provides the required source comparison, recommended source and format, local-only acquisition procedure, boundary/buffer interface, provenance template, integrity checks, ODbL/attribution analysis, limitations and references.
+
+The following are deliberately **not** claimed as completed or approved:
+
+- No OSM data has been downloaded or acquired.
+- No Alajo boundary polygon, OSM relation ID, core extent or buffer distance has been approved.
+- No OSM role (3D reference, road-geometry source, routing-graph substrate or combination) has been selected by the group.
+- No final network filter or Python runtime support decision has been adopted.
+- No raw extract or derived graph storage/distribution decision has been made.
+
+**Recommended next decisions:** review and approve the R-01 boundary and buffer; choose the OSM role(s) for the 3D simulation; approve the dated Geofabrik PBF + Osmium local extraction + OSMnx local loading approach; and resolve Python 3.11 versus 3.12+ support before Issue #3/#4 implementation. The actual download and evidence capture belong to Issue #3, not R-03.
+
+Submission of this research package means the research recommendation is ready for review. It does not authorise acquisition, approve a project-wide data decision, or close the dependent implementation issues.
