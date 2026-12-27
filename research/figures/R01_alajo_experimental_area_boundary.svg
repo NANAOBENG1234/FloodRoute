@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="856" viewBox="0 0 1240 856" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-01 — Alajo Core and Extraction Boundary Concept</title>
+  <desc id="desc">Explicitly schematic conceptual diagram of the proposed Alajo core simulation boundary and larger extraction boundary. Not a map, verified geometry, scale drawing, official boundary or approval record. No coordinates, area, perimeter or buffer distance are depicted.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5B6B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .head { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 13px; font-weight: 700; }
+      .body { font-size: 11.5px; fill: #2E3F4F; }
+      .small { font-size: 10.5px; fill: #4A5B6B; }
+      .footer { font-size: 10px; fill: #4A5B6B; }
+      .panel { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.2; rx: 8; }
+      .tag { font-size: 11px; font-weight: 600; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="856" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="40" class="title">FloodRoute R-01 — Alajo Core &amp; Extraction Boundary Concept</text>
+  <text x="36" y="61" class="subtitle">SCHEMATIC CONCEPT ONLY (27 Dec 2026) · Not a map, verified geometry, scale drawing or official boundary · No coordinates, area, perimeter or buffer distance asserted</text>
+  <line x1="36" y1="75" x2="1204" y2="75" stroke="#D3DEE8" stroke-width="1"/>
+
+  <rect x="36" y="88" width="296" height="32" rx="6" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1.2"/>
+  <text x="46" y="109" class="body" fill="#1F5D3A" font-weight="600">Direction: Alajo, Accra confirmed (27 Dec 2026)</text>
+  <rect x="342" y="88" width="392" height="32" rx="6" fill="#FDF3EB" stroke="#D9822B" stroke-width="1.2"/>
+  <text x="352" y="109" class="body" fill="#8A4B12" font-weight="600">Boundary: researcher recommendation only — NOT APPROVED</text>
+  <rect x="744" y="88" width="460" height="32" rx="6" fill="#FCEDEC" stroke="#C0392B" stroke-width="1.2"/>
+  <text x="754" y="109" class="body" fill="#8F2A20" font-weight="600">Geometry: NOT downloaded or validated · schematic shapes only · no scale</text>
+
+  <!-- Left panel: conceptual boundary roles -->
+  <rect x="36" y="136" width="588" height="640" class="panel"/>
+  <rect x="36" y="136" width="588" height="34" rx="8" fill="#1E5B8C"/>
+  <text x="50" y="158" class="head">A · Boundary roles (conceptual — shapes are NOT geography)</text>
+
+  <!-- Extraction boundary -->
+  <rect x="72" y="202" width="516" height="424" rx="18" fill="#EDF7F1" stroke="#2E7D52" stroke-width="2"/>
+  <text x="92" y="230" class="cardtitle" fill="#1F5D3A">EXTRACTION BOUNDARY (model / context extent)</text>
+  <text x="92" y="248" class="small" fill="#1F5D3A">Core + evidence-fitted buffer; exact distance TBD</text>
+  <text x="92" y="263" class="small" fill="#1F5D3A">Extraction margin is NOT a flood-risk zone</text>
+
+  <!-- Core boundary -->
+  <rect x="120" y="282" width="420" height="300" rx="14" fill="#F2F7FB" stroke="#1E5B8C" stroke-width="2"/>
+  <text x="138" y="310" class="cardtitle" fill="#174A73">CORE SIMULATION BOUNDARY — recommended source</text>
+  <text x="138" y="329" class="body">OSM relation 20423074 &quot;Alajo&quot; v1 · admin_level=9</text>
+  <text x="138" y="347" class="small">Smaller selected experimental area relative to the original</text>
+  <text x="138" y="362" class="small">four-neighbourhood candidate scope and whole-municipality context</text>
+
+  <rect x="142" y="386" width="168" height="36" rx="7" fill="#FFFFFF" stroke="#9BB4CA" stroke-width="1"/>
+  <text x="154" y="409" class="body">synthetic incidents</text>
+  <rect x="326" y="386" width="188" height="36" rx="7" fill="#FFFFFF" stroke="#9BB4CA" stroke-width="1"/>
+  <text x="338" y="409" class="body">synthetic origins</text>
+  <rect x="142" y="432" width="168" height="36" rx="7" fill="#FFFFFF" stroke="#9BB4CA" stroke-width="1"/>
+  <text x="154" y="455" class="body">safe destinations</text>
+  <rect x="326" y="432" width="188" height="36" rx="7" fill="#FFFFFF" stroke="#9BB4CA" stroke-width="1"/>
+  <text x="338" y="455" class="body">simulated unit routes</text>
+
+  <text x="142" y="500" class="small">Experimental use is confined to the core boundary; the</text>
+  <text x="142" y="516" class="small">extraction boundary adds surrounding road / access context only.</text>
+  <text x="142" y="544" class="small" font-weight="600">If &quot;smaller experimental area&quot; means a strict sub-polygon</text>
+  <text x="142" y="559" class="small" font-weight="600">inside Alajo: no verified sub-polygon exists — see §5.</text>
+
+  <!-- margin callout -->
+  <line x1="88" y1="620" x2="130" y2="598" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="140" y="630" class="small">Green margin: road/access continuity buffer only; numeric distance unresolved.</text>
+
+  <!-- Legend / notes -->
+  <rect x="72" y="662" width="516" height="96" rx="8" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="88" y="684" class="cardtitle">Legend &amp; reading rules</text>
+  <text x="88" y="704" class="small">Blue outline = core simulation boundary (experimental area candidates).</text>
+  <text x="88" y="720" class="small">Green outline = extraction boundary / model context (core + buffer).</text>
+  <text x="88" y="740" class="small">These rounded rectangles are symbolic containers, not a polygon, map or legal boundary.</text>
+
+  <!-- Right panel: evidence -->
+  <rect x="648" y="136" width="556" height="640" class="panel"/>
+  <rect x="648" y="136" width="556" height="34" rx="8" fill="#0F8B8D"/>
+  <text x="662" y="158" class="head">B · Object evidence &amp; alternatives (accessed 27 Dec 2026)</text>
+
+  <rect x="668" y="184" width="516" height="190" rx="8" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1.2"/>
+  <text x="684" y="207" class="cardtitle" fill="#174A73">Verified OSM metadata — core candidate (metadata level only)</text>
+  <text x="684" y="229" class="body">Relation 20423074 &quot;Alajo&quot; · version 1</text>
+  <text x="684" y="247" class="body">Tags: boundary=administrative · admin_level=9 · type=boundary</text>
+  <text x="684" y="265" class="body">Members: 6 outer ways + label node 132405342 (label is not the ring)</text>
+  <text x="684" y="283" class="small">Outer ways: 1497643164, 1497643159, 1497643158,</text>
+  <text x="684" y="298" class="small">1495874161, 947353314, 1497455546</text>
+  <text x="684" y="316" class="small">Changeset 181042765 · source tag: Esri World Imagery; AMA</text>
+  <text x="684" y="334" class="small">Label node: place=suburb; wikidata=Q20644914 (node tag, not relation tag)</text>
+  <text x="684" y="356" class="small" fill="#8F2A20" font-weight="600">Closure, area, perimeter and self-intersections: NOT verified</text>
+
+  <rect x="668" y="390" width="516" height="228" rx="8" fill="#FDF3EB" stroke="#D9822B" stroke-width="1.2"/>
+  <text x="684" y="413" class="cardtitle" fill="#8A4B12">Boundary options compared (details in R-01 §5)</text>
+  <text x="684" y="435" class="small" font-weight="600">• OSM relation 20423074 &quot;Alajo&quot; v1 — RECOMMENDED core source</text>
+  <text x="696" y="451" class="small">subject to geometry validation and explicit group approval.</text>
+  <text x="684" y="472" class="small" font-weight="600">• OSM relation 20423073 &quot;Alajo North&quot; v2 — smaller adjacent community</text>
+  <text x="696" y="488" class="small">OpenAlfa bbox extends north/east beyond Alajo bbox; not shown nested → rejected as core.</text>
+  <text x="684" y="509" class="small" font-weight="600">• Alajo Central (node 12806209012) &amp; Quaye Mensah (node 12806209013)</text>
+  <text x="696" y="525" class="small">point labels only; no polygon found; node-radius would be arbitrary → rejected.</text>
+  <text x="684" y="546" class="small" font-weight="600">• Manual polygon / road corridor — fallback only</text>
+  <text x="696" y="562" class="small">if relation validation fails; evidence and group approval required.</text>
+  <text x="684" y="588" class="small" fill="#8F2A20">Third-party OpenAlfa bbox for Alajo spans ~1.5 km E–W × 1.8 km N–S;</text>
+  <text x="684" y="603" class="small" fill="#8F2A20">it is a bounding extent, not measured polygon area or perimeter.</text>
+
+  <rect x="668" y="634" width="516" height="126" rx="8" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1.2"/>
+  <text x="684" y="657" class="cardtitle" fill="#1F5D3A">Validation &amp; approval gates (not yet met)</text>
+  <text x="684" y="677" class="small">1 · Approve boundary source in DR-01 / Issue #1.</text>
+  <text x="684" y="693" class="small">2 · In Issue #3 dated snapshot, assemble outer ring and record way versions.</text>
+  <text x="684" y="709" class="small">3 · Validate closure, contiguous ring, no self-intersection; save GeoJSON + SHA-256.</text>
+  <text x="684" y="725" class="small">4 · Then compute evidence-fitted buffer in a projected metric CRS; freeze before tests.</text>
+  <text x="684" y="746" class="small" fill="#8F2A20" font-weight="600">No OSM extract or boundary geometry was downloaded for R-01.</text>
+
+  <text x="36" y="798" class="footer">Sources: OpenStreetMap relation 20423074, relation 20423073, relation 12759089, node 132405342 and changeset 181042765 pages (accessed 27 Dec 2026).</text>
+  <text x="36" y="814" class="footer">OpenAlfa page metadata for Alajo and Alajo North (bbox only); Owusu &amp; Abubakari (2019); HOT Open Cities Accra. All sources accessed 27 Dec 2026.</text>
+  <text x="36" y="830" class="footer">© OpenStreetMap contributors — ODbL · Editable schematic design concept (R-01, 27 Dec 2026) · NOT a verified map, screenshot, official boundary or approval record. No geometry, coordinates, area, perimeter or scale depicted.</text>
+</svg>

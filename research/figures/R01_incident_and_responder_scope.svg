@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="982" viewBox="0 0 1240 982" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-01 — Synthetic Incident and Multi-Agency Responder Scope</title>
+  <desc id="desc">Editable conceptual diagram of proposed synthetic incident categories, workflow A and B guidance cases, separate event layers, and simulated multi-agency resource concepts. Not a real incident record, service inventory, map or approval. No real incidence frequencies, facilities, counts, weights, radii or speeds are depicted.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5B6B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .head { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 13px; font-weight: 700; }
+      .body { font-size: 11.5px; fill: #2E3F4F; }
+      .small { font-size: 10.5px; fill: #4A5B6B; }
+      .footer { font-size: 10px; fill: #4A5B6B; }
+      .panel { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.2; rx: 8; }
+      .badge { font-size: 9.5px; font-weight: 700; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="982" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="40" class="title">FloodRoute R-01 — Synthetic Incident &amp; Responder Scope</text>
+  <text x="36" y="61" class="subtitle">Illustrative design concept (27 Dec 2026) · Synthetic scenarios only · Not a real incident record, emergency register, map or approval · No real frequencies, facilities, counts, weights, radii or speeds</text>
+  <line x1="36" y1="75" x2="1204" y2="75" stroke="#D3DEE8" stroke-width="1"/>
+
+  <rect x="36" y="88" width="1168" height="36" rx="6" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1.2"/>
+  <text x="50" y="111" class="body" fill="#1F5D3A" font-weight="600">Confirmed direction (27 Dec 2026): NADMO across all incident types · Fire Service for fire · medical/ambulance where medical need exists (incl. floods) · mixed flood/fire may need all three</text>
+
+  <!-- Left panel: incident taxonomy -->
+  <rect x="36" y="140" width="754" height="660" class="panel"/>
+  <rect x="36" y="140" width="754" height="34" rx="8" fill="#1E5B8C"/>
+  <text x="50" y="162" class="head">A · Proposed incident &amp; guidance scope (synthetic, bounded, NOT approved)</text>
+
+  <text x="56" y="196" class="cardtitle" fill="#174A73">Dispatch incident categories — one incident per case; mixed flood/fire is one multi-hazard incident</text>
+
+  <!-- INC-01 -->
+  <rect x="56" y="208" width="714" height="64" rx="7" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1.1"/>
+  <rect x="56" y="208" width="6" height="64" rx="2" fill="#1E5B8C"/>
+  <text x="74" y="229" class="cardtitle">INC-01 · Flood-threatened / affected people</text>
+  <rect x="652" y="216" width="102" height="20" rx="5" fill="#1E5B8C"/>
+  <text x="662" y="230" class="badge">FLOOD</text>
+  <text x="74" y="246" class="small">Workflows A + C · NADMO · medical resource if medical_need=true</text>
+  <text x="74" y="262" class="small">Capability tags: flood_response, evacuation_support · synthetic persons/groups only</text>
+
+  <!-- INC-02 -->
+  <rect x="56" y="280" width="714" height="64" rx="7" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1.1"/>
+  <rect x="56" y="280" width="6" height="64" rx="2" fill="#0F8B8D"/>
+  <text x="74" y="301" class="cardtitle">INC-02 · Flood-related medical emergency</text>
+  <rect x="652" y="288" width="102" height="20" rx="5" fill="#0F8B8D"/>
+  <text x="662" y="302" class="badge">FLOOD</text>
+  <text x="74" y="318" class="small">Workflow C · NADMO + medical/ambulance resources (medical_need=true)</text>
+  <text x="74" y="334" class="small">Capability tags: medical_care, patient_transport · no diagnosis or clinical model</text>
+
+  <!-- INC-03 -->
+  <rect x="56" y="352" width="714" height="64" rx="7" fill="#FDF3EB" stroke="#D9822B" stroke-width="1.1"/>
+  <rect x="56" y="352" width="6" height="64" rx="2" fill="#D9822B"/>
+  <text x="74" y="373" class="cardtitle">INC-03 · Fire emergency</text>
+  <rect x="652" y="360" width="102" height="20" rx="5" fill="#D9822B"/>
+  <text x="662" y="374" class="badge">FIRE</text>
+  <text x="74" y="390" class="small">Workflow C (A/B if evacuation also needed) · Fire Service + NADMO; medical if medical_need=true</text>
+  <text x="74" y="406" class="small">Capability tags: fire_response, disaster_coordination · no fire-spread or combustion model</text>
+
+  <!-- INC-04 -->
+  <rect x="56" y="424" width="714" height="64" rx="7" fill="#FCEDEC" stroke="#C0392B" stroke-width="1.1"/>
+  <rect x="56" y="424" width="6" height="64" rx="2" fill="#C0392B"/>
+  <text x="74" y="445" class="cardtitle">INC-04 · Mixed flood/fire emergency</text>
+  <rect x="620" y="432" width="134" height="20" rx="5" fill="#C0392B"/>
+  <text x="630" y="446" class="badge">FLOOD + FIRE</text>
+  <text x="74" y="462" class="small">Workflows A/B/C · NADMO + Fire Service + medical resource when medical_need=true</text>
+  <text x="74" y="478" class="small">May require all three agencies together · capabilities applied per hazard; one incident, two hazards</text>
+
+  <!-- INC-05 -->
+  <rect x="56" y="496" width="714" height="64" rx="7" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1.1"/>
+  <rect x="56" y="496" width="6" height="64" rx="2" fill="#4A5B6B"/>
+  <text x="74" y="517" class="cardtitle">INC-05 · Stranded vehicle / occupants in flood</text>
+  <rect x="652" y="504" width="102" height="20" rx="5" fill="#4A5B6B"/>
+  <text x="662" y="518" class="badge">FLOOD</text>
+  <text x="74" y="534" class="small">Workflows C + A · NADMO · medical resource if medical_need=true</text>
+  <text x="74" y="550" class="small">Capability tag: flood_response · no towing/winch/vehicle-recovery capability invented</text>
+
+  <text x="56" y="590" class="cardtitle" fill="#8A4B12">Workflow A / B guidance cases — route guidance, NOT dispatch incidents</text>
+
+  <rect x="56" y="602" width="714" height="42" rx="7" fill="#FDF5EE" stroke="#D9822B" stroke-width="1.1"/>
+  <text x="74" y="620" class="body" font-weight="600">GUID-01 · Evacuate away from hazard (Workflow A)</text>
+  <text x="74" y="637" class="small">Person/group origin + incident/unsafe area + nearby roads/closures/risks → safe destination outside unsafe area; no unit dispatched.</text>
+
+  <rect x="56" y="652" width="714" height="42" rx="7" fill="#F1F9F8" stroke="#0F8B8D" stroke-width="1.1"/>
+  <text x="74" y="670" class="body" font-weight="600">GUID-02 · Travel to a selected destination (Workflow B)</text>
+  <text x="74" y="687" class="small">Origin + destination under flood/fire/heavy rain; distinguish closed vs passable-hazardous; replan on events; abstain or offer alternative if unsafe.</text>
+
+  <rect x="56" y="710" width="714" height="70" rx="7" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="72" y="730" class="small" font-weight="600">Scope: developer-operated synthetic inputs only · no real victims, callers, responders, facilities or residents · no real incidence rates claimed.</text>
+  <text x="72" y="747" class="small">Hazard types: flood · fire · heavy rain (heavy rain is a forcing/event condition, not an incident by itself).</text>
+  <text x="72" y="764" class="small">Incident severity values, case counts, probabilities, timings and distances are unresolved and must not be invented in R-01.</text>
+
+  <!-- Right panel: concepts and agency scope -->
+  <rect x="810" y="140" width="394" height="660" class="panel"/>
+  <rect x="810" y="140" width="394" height="34" rx="8" fill="#0F8B8D"/>
+  <text x="824" y="162" class="head">B · Responder concepts &amp; agency scope (simulated)</text>
+
+  <text x="826" y="196" class="cardtitle" fill="#175E60">Keep five concepts distinct</text>
+
+  <rect x="826" y="208" width="362" height="52" rx="6" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="838" y="227" class="body" font-weight="700">Agency</text>
+  <text x="838" y="244" class="small">Not a place or vehicle: NADMO, Fire Service, medical service.</text>
+
+  <rect x="826" y="268" width="362" height="52" rx="6" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="838" y="287" class="body" font-weight="700">Facility</text>
+  <text x="838" y="304" class="small">Fixed site: hospital, fire station or base. A hospital is not a traveling unit.</text>
+
+  <rect x="826" y="328" width="362" height="52" rx="6" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="838" y="347" class="body" font-weight="700">Unit / base</text>
+  <text x="838" y="364" class="small">Assigned simulated unit, origin/staging node, availability and base.</text>
+
+  <rect x="826" y="388" width="362" height="58" rx="6" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1"/>
+  <text x="838" y="407" class="body" font-weight="700">Mobile response resource</text>
+  <text x="838" y="424" class="small">Vehicle/personnel team that travels: ambulance, medical personnel,</text>
+  <text x="838" y="439" class="small">fire appliance/team or simulated NADMO response team.</text>
+
+  <rect x="826" y="454" width="362" height="64" rx="6" fill="#FDF5EE" stroke="#D9822B" stroke-width="1"/>
+  <text x="838" y="473" class="body" font-weight="700">Capability requirement</text>
+  <text x="838" y="490" class="small">Incident-derived qualitative tag: flood_response, fire_response,</text>
+  <text x="838" y="505" class="small">medical_care, patient_transport, disaster_coordination,</text>
+  <text x="838" y="518" class="small">evacuation_support. No numeric capacity, radius or weight.</text>
+
+  <text x="826" y="548" class="cardtitle" fill="#175E60">Agency relevance (group-leader confirmed)</text>
+
+  <rect x="826" y="560" width="362" height="38" rx="6" fill="#F2F7FB" stroke="#1E5B8C" stroke-width="1"/>
+  <text x="838" y="577" class="body" font-weight="700">NADMO</text>
+  <text x="838" y="591" class="small">Across all incident types (flood, fire, mixed, heavy-rain events).</text>
+
+  <rect x="826" y="604" width="362" height="38" rx="6" fill="#FDF3EB" stroke="#D9822B" stroke-width="1"/>
+  <text x="838" y="621" class="body" font-weight="700">Fire Service</text>
+  <text x="838" y="635" class="small">Fire and mixed flood/fire incidents.</text>
+
+  <rect x="826" y="648" width="362" height="52" rx="6" fill="#F1F9F8" stroke="#0F8B8D" stroke-width="1"/>
+  <text x="838" y="665" class="body" font-weight="700">Ambulance / medical personnel</text>
+  <text x="838" y="681" class="small">Where medical_need exists, including relevant floods and mixed</text>
+  <text x="838" y="695" class="small">incidents. Hospital = fixed facility; ambulance/team = mobile.</text>
+
+  <rect x="826" y="712" width="362" height="74" rx="6" fill="#FCEDEC" stroke="#C0392B" stroke-width="1"/>
+  <text x="838" y="731" class="small" font-weight="700" fill="#8F2A20">NOT specified or invented here</text>
+  <text x="838" y="747" class="small">Real facility/station/NADMO-base locations or counts; unit roster;</text>
+  <text x="838" y="762" class="small">speeds; eligibility ranking; dispatch weights; radii; response thresholds;</text>
+  <text x="838" y="777" class="small">real alerts or emergency-service integration.</text>
+
+  <!-- Bottom event layer and conflicts -->
+  <rect x="36" y="816" width="1168" height="102" rx="8" fill="#FFFFFF" stroke="#CBD8E4" stroke-width="1.2"/>
+  <rect x="36" y="816" width="6" height="102" rx="2" fill="#4A5B6B"/>
+  <text x="56" y="839" class="cardtitle">C · Event / condition layer — separate from incidents, drives routing and replanning</text>
+  <text x="56" y="858" class="small">Heavy-rain forcing · flood/fire hazard areas · road state: closed / passable-hazardous / unaffected · reopening · missed, delayed, false or conflicting report updates</text>
+  <text x="56" y="878" class="small" fill="#8F2A20" font-weight="600">Conflicts flagged (not edited by R-01): docs/ALGORITHMS.md §7, docs/DATA_AND_SIMULATION.md §5 and docs/ARCHITECTURE.md §12 assume homogeneous units;</text>
+  <text x="56" y="894" class="small" fill="#8F2A20" font-weight="600">docs/PROJECT_SPECIFICATION.md §10.1 limits cases to flood-only, single incident and single unit. Both conflict with the 27 Dec 2026 confirmed fire/mixed/multi-agency scope.</text>
+  <text x="56" y="910" class="small">Resolution requires an explicit group decision; until then no capability-matching or multi-agency dispatch implementation may be claimed.</text>
+
+  <text x="36" y="938" class="footer">Sources: group-leader-confirmed direction recorded 27 Dec 2026 (R-03 §12.1/§12.5; DR-03); FloodRoute docs PROJECT_SPECIFICATION §10–§11, DATA_AND_SIMULATION §5,</text>
+  <text x="36" y="953" class="footer">ALGORITHMS §7, ARCHITECTURE §12; R-01 §7–§8. Design inputs only — not incident data or service inventories.</text>
+  <text x="36" y="968" class="footer">© OpenStreetMap contributors — ODbL (only where OSM-derived context is referenced) · Editable schematic design concept (R-01, 27 Dec 2026) · No real incidents, maps, coordinates, counts or results.</text>
+</svg>

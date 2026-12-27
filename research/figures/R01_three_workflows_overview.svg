@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1000" viewBox="0 0 1240 1000" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-01 — Three Workflows, Shared Methods and Route Objectives</title>
+  <desc id="desc">Editable conceptual diagram comparing Workflow A evacuate away from a hazard, Workflow B travel to a selected destination, and Workflow C emergency-response dispatch, alongside the preserved B0/B1/P1/P2 algorithmic baseline and three distinct route objectives. Schematic only; not a map, route, screenshot, workflow implementation, numeric parameter set or approval record.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .head { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 13px; font-weight: 700; }
+      .body { font-size: 11.5px; fill: #2E3F4F; }
+      .small { font-size: 10.5px; fill: #4A5B6B; }
+      .footer { font-size: 10px; fill: #4A5B6B; }
+      .panel { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.2; rx: 8; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="1000" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="40" class="title">FloodRoute R-01 — Three Workflows, Shared Methods &amp; Route Objectives</text>
+  <text x="36" y="61" class="subtitle">Editable schematic concept (27 Dec 2026) · Workflows vs preserved algorithms B0/B1/P1/P2 · Not a map, route, screenshot or approval · No weights, radii, thresholds, speeds or margins</text>
+  <line x1="36" y1="75" x2="1204" y2="75" stroke="#D3DEE8" stroke-width="1"/>
+
+  <rect x="36" y="88" width="1168" height="44" rx="6" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1.2"/>
+  <text x="50" y="105" class="body" fill="#1F5D3A" font-weight="600">Confirmed direction (27 Dec 2026): workflows A/B/C are operational use cases · B0/B1/P1/P2 remain the four algorithmic methods</text>
+  <text x="50" y="122" class="body" fill="#1F5D3A" font-weight="600">Not all four methods are risk-aware · shortest distance, fastest estimated travel time and lowest-risk feasible route stay distinct</text>
+
+  <!-- Workflow columns -->
+  <rect x="36" y="140" width="372" height="380" class="panel"/>
+  <rect x="36" y="140" width="372" height="34" rx="8" fill="#1E5B8C"/>
+  <text x="50" y="162" class="head">A · Evacuate away from hazard</text>
+  <text x="56" y="194" class="cardtitle" fill="#174A73">Person/group evacuation guidance (simulated)</text>
+  <text x="56" y="214" class="small">Use case: move people out of an unsafe area</text>
+  <text x="56" y="240" class="small" font-weight="700" fill="#174A73">Inputs</text>
+  <text x="56" y="259" class="small">• Origin: simulated person or group position</text>
+  <text x="56" y="275" class="small">• Incident / unsafe hazard area and state</text>
+  <text x="56" y="291" class="small">• Nearby roads, closures, passable-hazardous links</text>
+  <text x="56" y="307" class="small">• Candidate safe destinations outside unsafe area</text>
+  <text x="56" y="323" class="small">• New events and report updates</text>
+  <text x="56" y="350" class="small" font-weight="700" fill="#174A73">Objective &amp; decision</text>
+  <text x="56" y="369" class="small">Fast safe route away toward a safe destination;</text>
+  <text x="56" y="385" class="small">consider alternatives if the first is unsafe or</text>
+  <text x="56" y="401" class="small">unreachable.</text>
+  <text x="56" y="428" class="small" font-weight="700" fill="#174A73">Fallback &amp; scope boundary</text>
+  <text x="56" y="447" class="small">Abstain or refer with reason when no safe</text>
+  <text x="56" y="463" class="small">destination is reachable; never force traversal</text>
+  <text x="56" y="479" class="small">of closed or unsafe roads; no real residents.</text>
+  <text x="56" y="504" class="small" font-style="italic">Route guidance — not a dispatch incident.</text>
+
+  <rect x="434" y="140" width="372" height="380" class="panel"/>
+  <rect x="434" y="140" width="372" height="34" rx="8" fill="#0F8B8D"/>
+  <text x="448" y="162" class="head">B · Travel to selected destination</text>
+  <text x="454" y="194" class="cardtitle" fill="#175E60">Origin to chosen destination (simulated guidance)</text>
+  <text x="454" y="214" class="small">Use case: travel under flood, fire or heavy rain</text>
+  <text x="454" y="240" class="small" font-weight="700" fill="#175E60">Inputs</text>
+  <text x="454" y="259" class="small">• Origin and selected destination</text>
+  <text x="454" y="275" class="small">• Current road / hazard state from reports</text>
+  <text x="454" y="291" class="small">• Closed vs passable-hazardous vs unaffected</text>
+  <text x="454" y="307" class="small">• Time-varying events and report reliability</text>
+  <text x="454" y="350" class="small" font-weight="700" fill="#175E60">Objective &amp; decision</text>
+  <text x="454" y="369" class="small">Exclude impassable roads; add extra risk/travel</text>
+  <text x="454" y="385" class="small">cost for passable-hazardous links; choose safest</text>
+  <text x="454" y="401" class="small">practical route; replan when new events appear.</text>
+  <text x="454" y="428" class="small" font-weight="700" fill="#175E60">Fallback &amp; scope boundary</text>
+  <text x="454" y="447" class="small">If destination is unsafe/unreachable, state that</text>
+  <text x="454" y="463" class="small">and offer safe alternatives or referral — never</text>
+  <text x="454" y="479" class="small">force traversal. No live navigation or traffic data.</text>
+  <text x="454" y="504" class="small" font-style="italic">Route guidance — not a dispatch incident.</text>
+
+  <rect x="832" y="140" width="372" height="380" class="panel"/>
+  <rect x="832" y="140" width="372" height="34" rx="8" fill="#9A4A0E"/>
+  <text x="846" y="162" class="head">C · Emergency-response dispatch</text>
+  <text x="852" y="194" class="cardtitle" fill="#8A4B12">Simulated dispatch — incident to response</text>
+  <text x="852" y="214" class="small">Use case: emergency response to synthetic incident</text>
+  <text x="852" y="240" class="small" font-weight="700" fill="#8A4B12">Inputs</text>
+  <text x="852" y="259" class="small">• Incident location, category, severity (synthetic)</text>
+  <text x="852" y="275" class="small">• Road states, hazards and accessibility</text>
+  <text x="852" y="291" class="small">• Simulated facilities/bases and unit availability</text>
+  <text x="852" y="307" class="small">• Agency and capability requirements</text>
+  <text x="852" y="350" class="small" font-weight="700" fill="#8A4B12">Workflow</text>
+  <text x="852" y="369" class="small">Locate/classify → match agencies/resources →</text>
+  <text x="852" y="385" class="small">select eligible simulated units → route → simulated</text>
+  <text x="852" y="401" class="small">arrival/response → replan or abstain</text>
+  <text x="852" y="428" class="small" font-weight="700" fill="#8A4B12">Agency scope (confirmed direction)</text>
+  <text x="852" y="447" class="small">NADMO across all incidents · Fire Service for fire</text>
+  <text x="852" y="463" class="small">and mixed · medical/ambulance if medical_need</text>
+  <text x="852" y="479" class="small">· mixed flood/fire may require all three.</text>
+  <text x="852" y="504" class="small" font-style="italic">Human confirmation gates every simulated alert.</text>
+
+  <!-- Shared baseline methods -->
+  <rect x="36" y="536" width="1168" height="216" class="panel"/>
+  <text x="52" y="561" class="cardtitle">Shared algorithmic baseline — preserved methods, NOT replaced by the three workflows</text>
+  <text x="52" y="578" class="small">Group-leader-confirmed direction (27 Dec 2026) · Only P1 and P2 are risk-aware · B0/B1 non-risk-aware baselines stay intact · No numeric weights or speed values are asserted</text>
+
+  <!-- B0 -->
+  <rect x="52" y="592" width="272" height="144" rx="7" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1.2"/>
+  <rect x="52" y="592" width="272" height="4" rx="2" fill="#4A5B6B"/>
+  <text x="66" y="616" class="cardtitle">B0 · Uniform-Cost Search</text>
+  <text x="66" y="635" class="small" font-weight="700" fill="#4A5B6B">NON-RISK-AWARE BASELINE</text>
+  <text x="66" y="655" class="small">No heuristic · no replanning</text>
+  <text x="66" y="673" class="small">Single objective; distance-versus-</text>
+  <text x="66" y="691" class="small">travel-time choice remains unresolved</text>
+  <text x="66" y="714" class="small" font-style="italic">Isolates search strategy.</text>
+
+  <!-- B1 -->
+  <rect x="340" y="592" width="272" height="144" rx="7" fill="#F7F9FC" stroke="#CBD8E4" stroke-width="1.2"/>
+  <rect x="340" y="592" width="272" height="4" rx="2" fill="#4A5B6B"/>
+  <text x="354" y="616" class="cardtitle">B1 · A* with admissible heuristic</text>
+  <text x="354" y="635" class="small" font-weight="700" fill="#4A5B6B">NON-RISK-AWARE BASELINE</text>
+  <text x="354" y="655" class="small">Straight-line distance heuristic</text>
+  <text x="354" y="673" class="small">No replanning · same cost model</text>
+  <text x="354" y="691" class="small">as B0 to isolate heuristic effect</text>
+  <text x="354" y="714" class="small" font-style="italic">Not hazard-aware.</text>
+
+  <!-- P1 -->
+  <rect x="628" y="592" width="272" height="144" rx="7" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1.2"/>
+  <rect x="628" y="592" width="272" height="4" rx="2" fill="#1E5B8C"/>
+  <text x="642" y="616" class="cardtitle">P1 · Risk-aware A*</text>
+  <text x="642" y="635" class="small" font-weight="700" fill="#1E5B8C">RISK-AWARE ALGORITHM</text>
+  <text x="642" y="655" class="small">Risk-aware cost on current reports</text>
+  <text x="642" y="673" class="small">Same admissible heuristic</text>
+  <text x="642" y="691" class="small">No replanning · decision-time view</text>
+  <text x="642" y="714" class="small" font-style="italic">Applies to risk-aware A/B/C.</text>
+
+  <!-- P2 -->
+  <rect x="916" y="592" width="272" height="144" rx="7" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1.2"/>
+  <rect x="916" y="592" width="272" height="4" rx="2" fill="#2E7D52"/>
+  <text x="930" y="616" class="cardtitle">P2 · Risk-aware A* + replanning</text>
+  <text x="930" y="635" class="small" font-weight="700" fill="#1F5D3A">RISK-AWARE + REPLANNING</text>
+  <text x="930" y="655" class="small">Event-triggered replanning from</text>
+  <text x="930" y="673" class="small">current position on relevant new</text>
+  <text x="930" y="691" class="small">report · risk-aware cost</text>
+  <text x="930" y="714" class="small" font-style="italic">Applies to evolving A/B/C.</text>
+
+  <!-- Objectives and guardrails -->
+  <rect x="36" y="768" width="1168" height="168" class="panel"/>
+  <rect x="36" y="768" width="6" height="168" rx="3" fill="#1E5B8C"/>
+  <text x="56" y="794" class="cardtitle">Route objectives &amp; reporting guardrails (confirmed direction — not ordinary shortest-path navigation)</text>
+
+  <rect x="56" y="806" width="340" height="44" rx="6" fill="#F2F7FB" stroke="#9BB4CA" stroke-width="1"/>
+  <text x="70" y="825" class="body" font-weight="700">Shortest distance</text>
+  <text x="70" y="842" class="small">Minimise path length; distinct from fastest time</text>
+
+  <rect x="412" y="806" width="340" height="44" rx="6" fill="#F1F9F8" stroke="#0F8B8D" stroke-width="1"/>
+  <text x="426" y="825" class="body" font-weight="700">Fastest estimated travel time</text>
+  <text x="426" y="842" class="small">Uses assumed speeds; values unresolved</text>
+
+  <rect x="768" y="806" width="420" height="44" rx="6" fill="#EDF7F1" stroke="#2E7D52" stroke-width="1"/>
+  <text x="782" y="825" class="body" font-weight="700">Lowest-risk feasible route</text>
+  <text x="782" y="842" class="small">Risk-aware P1/P2; weights, scales and thresholds unresolved</text>
+
+  <text x="56" y="873" class="small">Keep objectives separate in reporting; no route is forced through closed or unsafe roads; where no safe route exists, abstain/refer with evidence.</text>
+  <text x="56" y="891" class="small" fill="#8F2A20" font-weight="600">Conflicts flagged (not edited by R-01): docs/ALGORITHMS.md §7, docs/DATA_AND_SIMULATION.md §5 and docs/ARCHITECTURE.md §12 assume homogeneous units;</text>
+  <text x="56" y="907" class="small" fill="#8F2A20" font-weight="600">docs/PROJECT_SPECIFICATION.md §10.1 limits cases to flood-only, single incident and single unit. Both conflict with the confirmed fire, mixed and multi-agency scope.</text>
+  <text x="56" y="925" class="small">Unresolved until group decision: agency/resource eligibility and ranking, multi-unit coordination, base/facility locations, event rules, and all numeric parameters.</text>
+
+  <text x="36" y="958" class="footer">Sources: group-leader-confirmed direction recorded 27 Dec 2026 (R-03 §12.1, §12.4, §12.5; DR-03); FloodRoute docs PROJECT_SPECIFICATION §10–§11, ALGORITHMS §1–§2/§7, DATA_AND_SIMULATION §5, ARCHITECTURE §12; R-01 §7–§8.</text>
+  <text x="36" y="973" class="footer">© OpenStreetMap contributors — ODbL (where OSM-derived context is referenced) · Editable schematic design concept (R-01, 27 Dec 2026) · Not a map, workflow implementation, screenshot or approval record.</text>
+  <text x="36" y="988" class="footer">No actual routes, simulation results, numeric weights, radii, thresholds, speeds, safety margins, responder inventories or live-service data are depicted.</text>
+</svg>
