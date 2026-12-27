@@ -1,0 +1,664 @@
+# R-04 — Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling
+
+**Project:** FloodRoute — DCIT 313, University of Ghana  
+**Related issue:** [#30 — Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling](https://github.com/NANAOBENG1234/FloodRoute/issues/30)  
+**Research status:** Submitted for group-leader review — **NOT accepted and NOT approved** (2026-12-27)  
+**Research date:** 2026-12-27  
+**Prepared by:** Henry Jagoi — Software/Testing Lead (proposed primary researcher; Issue #30 remains unassigned and assignment is not assumed)  
+**Editable figure:** [R04_graph_modelling_pipeline_and_examples.svg](../figures/R04_graph_modelling_pipeline_and_examples.svg) — illustrative design concept only (not an Alajo map, not measured geometry, not an approval record).
+
+> **Scope and non-acquisition notice (required):** This is a research-and-recommendation submission only. It does **not** download or acquire OSM extracts, DEMs, hydrological datasets or any other geographic data; it does **not** call Overpass, geocoding, routing, weather or any external geographic/runtime API; it does **not** implement the graph loader, search algorithms, tests, simulation, UI, or any source code; it does **not** edit `pyproject.toml`, `uv.lock`, `src/`, `tests/`, or existing Issues #1–#29/#31–#38. No unapproved graph policy, speed table, snapping threshold, CRS choice, or documentation change is treated as approved. Submission does **not** mean `RESEARCH ACCEPTED` or `DECISION APPROVED`.
+
+**Evidence labels used:** **[Verified evidence]** = checked against a cited primary/official source or a repository file on 2026-12-27. **[Group-leader-confirmed direction]** = recorded direction from group-leader confirmations captured in project docs/register (not technical approval). **[Research recommendation]** = proposed for review; not approved. **[Assumption]** = provisional input that must be validated/approved. **[Unresolved issue]** = requires explicit group decision.
+
+---
+
+## 1. Recommended graph structure
+
+### Recommendation (proposed, not approved)
+
+**[Research recommendation]** Use a **directed `networkx.MultiDiGraph`** as FloodRoute's canonical road-network representation for the local static OSM extract.
+
+- **Nodes** represent OSM road-network nodes/intersections/endpoints retained after filtering/simplification.
+- **Directed edges** represent traversable road segments in the direction of travel.
+- **Parallel edges** are allowed by the MultiDiGraph key `(u, v, k)` so that distinct OSM ways/segments between the same endpoints (or same-direction parallel carriageway/service segments) are not silently collapsed.
+- The graph is **immutable during a run**; dynamic flood conditions are represented as scenario/report attributes/cost overlays, not graph-topology edits (consistent with `docs/DATA_AND_SIMULATION.md` §4).
+
+**[Research recommendation]** Do **not** make an undirected `Graph`/`MultiGraph` the canonical routing graph, because FloodRoute routing must respect one-way streets, access directionality and directed travel-time costs. A `DiGraph` may be derived only as a deterministic, documented export for a specific algorithm/test if the project explicitly accepts loss of parallel-edge identity; it is not the default canonical model.
+
+### Alternatives comparison
+
+| Option | Description | Strengths | Risks / limits | R-04 position |
+|---|---|---|---|---|
+| `nx.DiGraph` | Directed, no parallel edges per `(u,v)`. | Simple; no key management; many examples. | Drops/overwrites parallel edges; loses OSM way identity when two directed segments share endpoints; awkward for one-way + parallel service/bridge cases; requires lossy collapse rule. | **Not recommended** as canonical. Acceptable only as a derived view with deterministic collapse rule. |
+| `nx.MultiDiGraph` | Directed, parallel edges keyed by `k`. | Preserves direction and parallel segments; matches OSM/OSMnx model; supports per-edge attributes/geometry/ids; safe for one-way and bidirectional representation. | Slightly more complex key handling; route reconstruction must carry edge keys; algorithms must specify tie-breaking over keys. | **Recommended** canonical structure. |
+| `nx.MultiGraph` / undirected | Undirected edges. | Simple for symmetric walking networks. | Cannot represent one-way or asymmetric travel rules/costs directly; unsafe for driveable emergency routing. | **Reject** for FloodRoute driveable routing. |
+| Non-NetworkX custom graph | Custom adjacency classes. | Could be minimal. | Breaks alignment with locked NetworkX/OSMnx stack; increases implementation/testing risk. | **Reject**. |
+
+**[Verified evidence]** NetworkX documents `DiGraph` as directed edges with arbitrary data (no parallel keyed edges in the same way) and `MultiDiGraph` as a directed graph class that allows multiple edges between node pairs; NetworkX graph classes support node/edge attribute dicts. OSMnx 2.2.0 graph construction returns a `networkx.MultiDiGraph` and models travel direction/one-way streets. [NX-DI] [NX-MD] [OSMNX-GRAPH] [OSMNX-START]
+
+**[Verified evidence / project context]** `docs/DATA_AND_SIMULATION.md` §4 already states "directed multigraph" and `docs/ARCHITECTURE.md` §10 selects NetworkX; R-04 reconciles this by making the choice explicit, adding parallel-edge/tie-break rules, and flagging that the current "nearest graph nodes" wording is a snapping-policy detail to be approved (see §9). [DATA] [ARCH]
+
+### Research Question 1 answer
+
+**Q1. Should the project use a directed NetworkX graph or a directed multigraph?**  
+**[Research recommendation]** Use a directed NetworkX **`MultiDiGraph`**. It is consistent with OSM one-way semantics, OSMnx 2.2.0 output, and FloodRoute's need for reproducible edge-level attributes. A plain `DiGraph` is acceptable only as a derived deterministic view, not the canonical stored graph.
+
+---
+
+## 2. Node and edge representation
+
+### 2.1 Nodes
+
+**[Research recommendation]** Node identity is the OSM node ID (integer) as the NetworkX node key. Node attributes:
+
+| Attribute | Type / unit | Required | Rule |
+|---|---|---:|---|
+| `osmid` / node key | int | yes | Stable OSM node identifier from the approved local extract. |
+| `y` | float, decimal degrees | yes | WGS84 latitude (EPSG:4326) for storage/interchange. |
+| `x` | float, decimal degrees | yes | WGS84 longitude (EPSG:4326) for storage/interchange. |
+| `x_proj` / `y_proj` | float, metres | conditional | Projected coordinates in the approved metric CRS (see §8); may be computed on load rather than persisted redundantly. |
+| `street_count` | int | optional | OSMnx-derived degree/connectivity aid; not authoritative at extract boundary. |
+| `elevation_m` | float, metres | no (future) | Only if a DEM is later approved; not acquired/used by R-04. |
+
+**[Verified evidence]** OSM node coordinates are latitude/longitude on WGS84; OSMnx stores graph nodes with `x`/`y` coordinates and can project graphs to metric CRS. OSMnx warns that node street-count attributes can undercount at extract boundaries. [OSM-WGS84] [OSMNX-GRAPH] [OSMNX-PBF]
+
+### 2.2 Edges
+
+**[Research recommendation]** Edge identity is `(u, v, k)` where `u`=source node, `v`=target node, `k`=MultiDiGraph key. Edge attributes:
+
+| Attribute | Type / unit | Required | Rule |
+|---|---|---:|---|
+| `u`, `v`, `key` | int | yes | Directed endpoint IDs and MultiDiGraph key. |
+| `osmid` | int or list[int] | yes | Source OSM way ID(s); list when simplified/merged. |
+| `highway` | str or list[str] | yes | OSM highway class used for inclusion/speed defaults. |
+| `oneway` | bool/string-normalised | yes | Normalised directionality decision (see §4). |
+| `length_m` | float, metres | yes | Physical edge length in metres; must be > 0. |
+| `speed_mps` | float, m/s | yes (after costing) | Resolved speed used by cost model; source recorded. |
+| `speed_kph` | float, km/h | optional | Human-readable companion value; not used in formula. |
+| `travel_time_s` | float, seconds | yes (after costing) | `length_m / speed_mps`. |
+| `maxspeed_raw` | str/number/null | optional | Raw OSM maxspeed tag if present. |
+| `speed_source` | enum | yes | `osm_maxspeed`, `class_default`, `fallback_default`, `rejected` etc. |
+| `access` / mode tags | str/null | conditional | Preserve relevant access/vehicle restrictions used by filter. |
+| `geometry` | LineString (WGS84) | recommended | Original linestring when available; simplifies snapping/plotting. |
+| `name` / `ref` | str/null | optional | Debug/reporting only; not routing-critical. |
+| `bridge`/`tunnel`/`service` | str/null | optional | Retained when present for audit/filtering. |
+| `source_extract` | str | recommended | Provenance ID/hash from R-03 manifest. |
+
+**[Verified evidence]** OSMnx stores edge geometries and length attributes (metres) and can convert graphs to/from GeoDataFrames; `add_edge_lengths` computes great-circle distance between edge endpoints on an unprojected/unsimplified graph and warns about straight-line distance after simplification when geometry is curvilinear. [OSMNX-DIST] [OSMNX-CONVERT]
+
+### 2.3 Example node/edge dictionaries (illustrative)
+
+```python
+# Illustrative only - not from an OSM extract.
+node = {
+    "osmid": 1001,
+    "y": 5.600123,      # WGS84 lat, degrees
+    "x": -0.210456,     # WGS84 lon, degrees
+    "street_count": 3,
+}
+
+edge = {
+    "u": 1001,
+    "v": 1002,
+    "key": 0,
+    "osmid": 50004567,
+    "highway": "residential",
+    "oneway": False,
+    "length_m": 150.0,
+    "maxspeed_raw": None,
+    "speed_mps": 8.3333333333,     # 30 km/h assumption - illustrative, NOT approved
+    "speed_source": "class_default",
+    "travel_time_s": 18.0,
+    "geometry": "LINESTRING (-0.210456 5.600123, -0.209900 5.600900)", # WGS84
+    "access": None,
+    "source_extract": "sha256:<approved-extract-hash>",
+}
+```
+
+**[Assumption]** The 30 km/h / 150 m values are illustrative only. No real Accra speed, road class default, or measured edge length is claimed.
+
+### Research Question 2 answer
+
+**Q2. How should one-way roads and reverse-direction travel be represented?**  
+**[Research recommendation]** Represent travel direction as directed edges in a `MultiDiGraph`: one-way roads get only the permitted direction edge(s); bidirectional roads get two directed edges (one per direction) unless a higher-fidelity per-lane model is later approved. Reverse travel is represented only when source tags/access rules permit it (see §4). Never encode forbidden reverse travel as a routable edge.
+
+---
+
+## 3. Required edge attributes
+
+The minimum required edge attributes for Issue #4 implementation and B0/B1/P1/P2 routing are:
+
+| Group | Attributes | Why required |
+|---|---|---|
+| Identity/provenance | `u,v,key,osmid,source_extract` | Stable route reconstruction, audit, reproducibility. |
+| Topology/direction | `oneway`, `highway`, access tags used | Enforces legal direction and inclusion. |
+| Distance objective | `length_m` | B0/B1 distance mode, snapping distance, sanity checks. |
+| Time objective | `speed_mps`, `speed_source`, `travel_time_s` | B0/B1 travel-time mode; comparable to A* heuristic denominated by speed. |
+| Geometry/CRS | `geometry` (or endpoint coords), graph CRS metadata | Projection, snapping, plotting, 3D reference. |
+| Validation flags | `is_valid`, `validation_notes` (or separate report) | Makes invalid/assumed values auditable; no silent repair. |
+
+**[Research recommendation]** Keep edge costs numeric and unit-explicit. Do not mix metres and seconds in one unnamed `weight` field. Use `length_m` for distance objective and `travel_time_s` for travel-time objective; record the active objective in run config.
+
+**[Verified evidence]** FloodRoute docs require edge length in metres, assumed speed, travel time `length/speed` seconds, and CRS/projection metadata. [DATA]
+
+### Research Question 3/4 partial link
+
+This section answers the "what attributes are required" part; road-class rules and length semantics are detailed in §§5–6.
+
+---
+
+## 4. Directionality rules
+
+### 4.1 OSM tag interpretation (proposed deterministic rules)
+
+| OSM condition | Proposed graph encoding | Notes |
+|---|---|---|
+| `oneway=yes` / `true` / `1` | Keep forward edge `u->v` in OSM way node order; do not add reverse `v->u`. | **[Verified evidence]** OSM `oneway=yes` means travel only in way direction. [OSM-ONEWAY] |
+| `oneway=-1` / `reverse` | Keep reverse edge only relative to stored OSM node order (or normalise to actual travel direction and record transform). | **[Verified evidence]** OSM allows reverse one-way values. [OSM-ONEWAY] |
+| `oneway=no` / `false` / `0` or absent on ordinary two-way road | Add both `u->v` and `v->u` when mode/access permits. | Two-way default for ordinary roads unless implied. |
+| `junction=roundabout` | Treat as one-way unless explicit tags indicate otherwise; preserve way direction. | **[Verified evidence]** OSM states roundabouts are oneway by default in many mapping conventions; verify per extract. [OSM-ONEWAY] |
+| `access=no/private` or mode-specific denial (e.g., motor_vehicle=no) | Exclude edge for the affected mode unless an explicit approved exception exists. | **[Verified evidence]** OSM access tags define legal access restrictions; access defaults vary by country/highway. [OSM-ACCESS] |
+| `oneway:bicycle` / bus/lane exceptions | Ignore for vehicle-routing MVP unless a vehicle mode needs them. | Record as out-of-scope for driveable emergency routing. |
+
+### 4.2 Directionality policy
+
+**[Research recommendation]**
+1. Use OSMnx/OSM way node order and OSM tags as the source of travel direction.
+2. Normalise boolean direction into an explicit `travel_direction`/edge orientation decision during load; store raw tag(s) for audit.
+3. Never silently reverse a one-way road to "fix" connectivity.
+4. If a one-way/roundabout rule creates an isolated or contradictory subgraph, report it in validation; do not auto-repair topology.
+5. For B0/B1/P1/P2, graph traversal uses directed edges only; reverse movement requires an actual reverse edge.
+
+**[Verified evidence]** OSMnx `bidirectional_network_types` defaults to walk; drive networks are not treated as fully bidirectional by default. PBF loading can force one-way handling when saving graph to OSM XML (`save_graph_xml` context in docs) and preserves direction through graph construction. [OSMNX-PBF] [OSMNX-START]
+
+### Research Question 4 answer
+
+**Q4. How should road length be represented?**  
+**[Research recommendation]** Represent physical edge length as `length_m` in **metres** (float), computed in a metric CRS/projected distance workflow (see §8), and validated as finite and `> 0`. Store `travel_time_s` separately. Do not use degrees, kilometres, or unitless lengths in routing costs.
+
+---
+
+## 5. Road inclusion/exclusion rules
+
+### 5.1 Proposed inclusion policy (driveable emergency-road baseline)
+
+**[Research recommendation]** For the FloodRoute MVP routing graph, include OSM `highway` classes that are generally driveable/publicly routable by motor vehicle, subject to access tags:
+
+| Class | Proposed default | Rationale / caution |
+|---|---|---|
+| `motorway`, `trunk`, `primary`, `secondary`, `tertiary`, `unclassified`, `residential` | Include | Core driveable network classes. [OSM-HWY] |
+| `motorway_link` ... `tertiary_link` | Include | Connectors/ramps; needed for continuity. [OSM-HWY] |
+| `living_street` | Include with caution | Low-speed driveable street; speed assumption must be conservative. [OSM-HWY] |
+| `service` | Include by default for MVP, but flag separately | Often needed for facility access/last-metre connectivity; may include parking/driveways. Can be excluded by config in sensitivity runs. [OSM-HWY] |
+| `road` / `track` | Exclude by default; allow only by explicit reviewed exception | `road` is unknown classification; `track` may be unsuitable for emergency vehicles. [OSM-HWY] |
+| `pedestrian`, `footway`, `path`, `steps`, `cycleway`, `bridleway`, `corridor`, `busway` (unless explicitly allowed) | Exclude | Not suitable for ordinary vehicle routing baseline. [OSM-HWY] |
+| `construction`, `proposed` | Exclude | Not reliably traversable existing roads. [OSM-HWY] |
+
+### 5.2 Access and mode rules
+
+**[Research recommendation]**
+- Apply `access`, `motor_vehicle`, `vehicle`, and emergency-specific tags conservatively. If `access=no/private` or relevant vehicle access is denied, exclude unless project explicitly models authorised emergency access (unresolved policy).
+- Do not assume emergency vehicles may use all restricted roads.
+- Keep the filter deterministic and versioned in config.
+- Record the selected network preset/rule set in the graph manifest (e.g., "driveable baseline v0, service included, track excluded").
+
+**[Verified evidence]** OSM access tagging is mode-specific and context-dependent; OSM highway values classify road type but do not alone prove legal routability in every case. OSMnx PBF loading supports network presets (`drive`, `drive_service`, `all`, etc.) and warns that PBF preset filtering uses default private-rule handling when `default_access` is customised. [OSM-ACCESS] [OSM-HWY] [OSMNX-PBF]
+
+### 5.3 Research Question 3 answer
+
+**Q3. Which road classes should be included or excluded?**  
+**[Research recommendation]** Include driveable `motorway`-to-`residential` classes and links; include `service` for MVP connectivity but label it explicitly; exclude non-vehicle classes (`footway/path/steps/cycleway/pedestrian/...`), `construction/proposed`, and by default `road/track` unless reviewed. Final class list requires group approval before Issue #4.
+
+---
+
+## 6. Travel-time formula and units
+
+### 6.1 Formula
+
+**[Research recommendation]** Use SI units end-to-end:
+
+- `length_m` = edge length in metres (`m`)
+- `speed_mps` = resolved travel speed in metres per second (`m/s`)
+- `travel_time_s` = travel time in seconds (`s`)
+
+```text
+speed_mps = speed_kph * 1000 / 3600
+travel_time_s = length_m / speed_mps
+```
+
+For the distance objective (if selected by B0/B1):
+
+```text
+distance_cost_m = length_m
+```
+
+For the travel-time objective (preferred for comparability in `docs/ALGORITHMS.md` §12, still not approved):
+
+```text
+time_cost_s = travel_time_s
+```
+
+### 6.2 Worked calculation (illustrative)
+
+**[Assumption / illustrative example]** A residential edge has `length_m = 150.0` and an assumed class speed of `30 km/h`:
+
+```text
+speed_mps = 30 * 1000 / 3600 = 8.333...
+travel_time_s = 150.0 / 8.333... = 18.0 seconds
+```
+
+Another example: `length_m = 84 m`, assumed `50 km/h` (`13.888... m/s`) gives `84 / 13.888... = 6.048 s`.
+
+**Unit check:** `m / (m/s) = s`.
+
+### 6.3 Consistency rule
+
+**[Research recommendation]** B0/B1/P1/P2 must not compare mixed units. If B0/B1 use distance, they use `length_m`. If they use travel time, they use `travel_time_s` and the A* heuristic must use the same time units (`h(n)=distance_to_goal_m / v_max_mps`, as in `docs/ALGORITHMS.md` §2). The B0/B1 objective choice remains an unresolved decision (see §13).
+
+**[Verified evidence]** Project docs define travel time as `length / speed`, in seconds, and define `h(n)=haversine(n,goal)/v_max`. [ALGO] [DATA]
+
+### Research Question 5 answer
+
+**Q5. How should travel time be calculated?**  
+`travel_time_s = length_m / speed_mps`, with `speed_mps` derived from a validated speed source. This is deterministic, unit-consistent, and compatible with the existing FloodRoute A* heuristic.
+
+---
+
+## 7. Missing-speed policy
+
+### 7.1 Deterministic speed-source precedence (proposed)
+
+**[Research recommendation]** Resolve `speed_mps` in this order:
+
+1. **Parsed OSM `maxspeed`** when present, parseable, and within configured plausible bounds for the mode/context.
+2. **Approved road-class default table** (from R-04/Issue #5 decision) keyed by `highway` class.
+3. **Conservative fallback default** only if class is unknown/missing and the edge is intentionally retained; mark `speed_source=fallback_default` and emit validation warning.
+4. **Reject/fail edge** if no defensible speed can be assigned under the approved policy.
+
+No value is silently invented as a measured local speed.
+
+### 7.2 Invalid/implausible speed handling
+
+**[Research recommendation]** Treat as invalid and do not use directly:
+- missing/unparseable maxspeed (`""`, `"none"`, unknown text token not mapped);
+- zero or negative speeds;
+- speeds above a configured hard cap (cap value requires approval);
+- speeds below a configured minimum plausibility floor when clearly erroneous;
+- contradictory multi-value tags that cannot be deterministically parsed.
+
+Policy:
+- record raw value (`maxspeed_raw`), parse status, and reason;
+- replace with class default or reject per approved rule;
+- never coerce invalid values into a guessed "reasonable" number without logging.
+
+**[Verified evidence]** OSM `maxspeed` values may use `km/h` (default on many roads), `mph`, or special values such as `walk`; parsing must handle unit/tag conventions explicitly. [OSM-MAXSPEED]
+
+### 7.3 Missing-speed default table status
+
+**[Unresolved issue]** No speed-by-road-class table is approved in the repo. `docs/DATA_AND_SIMULATION.md` §12 and `docs/ALGORITHMS.md` §12 list assumed speeds as unresolved; R-04 provides the policy/units, not the approved numeric defaults.
+
+### Research Questions 6 and 7 answer
+
+**Q6. How should missing speed information be handled?** Use a deterministic precedence: valid parsed OSM maxspeed -> approved class default -> explicit conservative fallback or reject. Always record `speed_source`.
+
+**Q7. How should invalid or implausible speed values be handled?** Flag as invalid, do not use raw value, apply deterministic fallback/rejection rule, and emit a validation record. No silent coercion.
+
+---
+
+## 8. CRS recommendations
+
+### 8.1 Recommendation
+
+**[Research recommendation]** Use a dual-CRS policy:
+
+| Operation | CRS | Why |
+|---|---|---|
+| Source storage / interchange | **EPSG:4326 (WGS 84 lon/lat)** | Matches OSM coordinates and GeoJSON/OSMnx default storage. |
+| Distance, length checks, snapping, buffering, geometric nearest-edge calculations | **EPSG:32630 (WGS 84 / UTM zone 30N)** | Metric CRS in metres covering Accra/Ghana area of use; suitable for local projected Euclidean calculations. |
+| Long geodesic reference checks (optional) | WGS84 geodesic (haversine/pyproj.Geod) | Useful for sanity checks; not the primary projected snapping CRS. |
+
+**[Verified evidence]** EPSG:32630 (WGS 84 / UTM zone 30N) is a projected CRS with metre units; its area of use includes Ghana and the 6°W–0°W northern-hemisphere zone. OSM coordinates are WGS84 latitude/longitude. OSMnx supports projected graphs and nearest-node/edge operations in projected graphs for accurate results. [EPSG-32630] [OSM-WGS84] [OSMNX-DIST] [OSMNX-CONVERT]
+
+### 8.2 CRS rules
+
+**[Research recommendation]**
+- Persist the graph CRS metadata (`graph.graph["crs"]`) and the projection used for metric calculations.
+- Do not compute metric lengths/snapping thresholds in raw degrees.
+- Project inputs (incident/unit points) from EPSG:4326 to EPSG:32630 before Euclidean nearest-node/edge search.
+- If a projected CRS is changed, record it in manifest and re-run validation.
+
+### Research Question 8 answer
+
+**Q8. Which coordinate reference systems are required?** EPSG:4326 for source coordinates/storage; EPSG:32630 for metre-based length/snapping/buffering in the Accra area; optional WGS84 geodesic checks for diagnostics.
+
+---
+
+## 9. Snapping policy and threshold justification
+
+### 9.1 Recommendation
+
+**[Research recommendation]** Default to **nearest-node snapping** for FloodRoute MVP routing, with an optional **nearest-edge snapping** mode documented for future point-on-edge routing. This keeps implementation aligned with current docs (`docs/DATA_AND_SIMULATION.md` §4, `docs/PROJECT_SPECIFICATION.md` §4/FR-02) while making the trade-off explicit.
+
+| Option | Use | Pros | Cons | R-04 position |
+|---|---|---|---|---|
+| Nearest node | Snap incident/unit point to nearest routable node. | Simple; compatible with node-based Dijkstra/A*; deterministic; matches existing docs. | Can misplace point to intersection/end of segment; may add small detour. | **Default for MVP (proposed).** |
+| Nearest edge/point-on-edge | Snap to nearest point on edge geometry, then insert/split virtual node or start at edge offset. | Better geometric fidelity; useful for mid-block incidents. | Requires edge splitting/virtual-node policy, key/ID management, and route reconstruction rules. | **Future/optional**; not default until approved and tested. |
+
+### 9.2 Deterministic snapping procedure (proposed)
+
+1. Validate input point is in EPSG:4326/WGS84 and within expected study-area bounds (or reject as invalid input).
+2. Project graph and point to EPSG:32630.
+3. Compute candidate nearest node/edge distance in metres using Euclidean distance in projected CRS.
+4. Apply maximum snapping distance `D_max_m` (parameter; unresolved).
+5. If no candidate within `D_max_m`, return `UNSNAPPABLE` and trigger abstention/referral (no arbitrary snap).
+6. Tie-break deterministically:
+   - smallest distance (rounded/compared at fixed precision, e.g. millimetre or 1e-6 m);
+   - then smallest node id (nearest-node mode), or smallest `(u,v,k,offset_m)` (nearest-edge mode);
+   - then stable lexical order of candidate source.
+7. Log original coordinates, CRS, snapped target, distance, and rule version.
+
+**[Verified evidence]** OSMnx provides `nearest_nodes` and `nearest_edges` with projected CRS guidance: nearest-node uses k-d tree for projected graphs / ball tree for unprojected; nearest-edge uses an R-tree and Euclidean distance and is most accurate with projected graph and projected points. [OSMNX-DIST]
+
+### 9.3 Threshold justification
+
+**[Research recommendation]** `D_max_m` must be a **configurable validation parameter**, not a hard-coded guessed constant. Justification basis:
+- must be small enough to avoid snapping an incident to an unrelated road;
+- must be large enough to tolerate minor GPS/coordinate digitisation error and road-segment offset;
+- must be selected on the approved Alajo-core extract by measuring snap-distance distributions and unsnappable-case rates in development scenarios.
+
+**[Unresolved issue]** No numeric `D_max_m` is approved. `docs/PROJECT_SPECIFICATION.md` §12 and `docs/ALGORITHMS.md` §10 list snap distance as unresolved/tuned on dev set. R-04 does **not** invent a default threshold.
+
+### 9.4 Unsnappable handling
+
+**[Research recommendation]** If unsnappable (outside `D_max_m`, invalid coordinates, CRS mismatch, or no routable candidate): do not snap; return a structured error/referral reason `unsnappable_location` with original coordinates and nearest-candidate distance if computed. This matches the abstention rule in `docs/ALGORITHMS.md` §8.
+
+### Research Questions 9 and 10 answer
+
+**Q9. How should incident and unit coordinates be snapped to graph nodes or edges?** Default to nearest-node in projected EPSG:32630 for MVP; nearest-edge is an optional higher-fidelity mode requiring virtual-node/edge-split rules. Both require deterministic tie-breaks and logging.
+
+**Q10. What snapping-distance limit is defensible?** A parameterised `D_max_m` selected after approved extract validation; no fixed value is defensible before evidence. Any candidate must be justified by snap-distance/error analysis and unsnappable-rate review.
+
+---
+
+## 10. Invalid/disconnected graph handling
+
+### 10.1 Invalid edges/nodes
+
+**[Research recommendation]** Classify issues as hard errors or warnings:
+
+| Issue | Handling |
+|---|---|
+| Missing/invalid coordinates | Hard error for affected node/edge. |
+| Non-finite or `length_m <= 0` | Hard error; exclude edge and report. |
+| Missing required `highway` or disallowed class | Exclude by filter rule; report count. |
+| Missing/invalid speed after fallback policy | Hard error unless approved fallback applied; never silent. |
+| Duplicate edge identity collision | Preserve MultiDiGraph key or emit deterministic dedupe rule. |
+| Self-loop | Exclude by default unless explicitly justified; report. |
+| Disconnected component | Report all components; apply approved retain/prune policy. |
+| CRS missing/mismatched | Hard error before metric calculations. |
+
+No silent repair for geometry/topology/costs. Any normalisation (tag parsing, speed fallback) must be logged.
+
+### 10.2 Disconnected components
+
+**[Research recommendation]**
+- Compute weakly connected components for directed graph diagnostics and strongly/weakly as needed for routing feasibility analysis.
+- Always report component count, node/edge counts per component, and which component contains critical facilities/incidents when those are known.
+- Default loading policy for MVP routing experiments: **retain the largest weakly connected component** only when documented in manifest and after confirming excluded fragments are reported; alternatively retain all components but mark routability failures explicitly. Either choice must be approved.
+- Never drop a component silently.
+
+**[Verified evidence]** OSMnx `graph_from_pbf`/graph builders can retain only the largest weakly connected component when `retain_all=False` and can simplify topology; this is convenient but must be made explicit in FloodRoute's validation manifest because pruning affects reachability. [OSMNX-PBF]
+
+### 10.3 Research Question 11 answer
+
+**Q11. How should disconnected components and invalid edges be handled?** Detect and report them explicitly; reject/fix-by-rule only through deterministic, logged policies; never silently prune. Keep largest weakly connected component only as an explicitly documented, approved option with a component report.
+
+---
+
+## 11. Graph validation checklist
+
+**[Research recommendation]** Issue #4 should pass this checklist before a graph is used in routing tests/experiments:
+
+- [ ] **Provenance:** source extract path/URL/date/hash recorded (R-03 manifest fields present).
+- [ ] **CRS:** graph CRS is EPSG:4326; projected CRS used for metrics is recorded (EPSG:32630 proposed).
+- [ ] **Schema:** required node/edge attributes present; types/units valid.
+- [ ] **Geometry:** node coordinates finite and in expected bounds; edge geometries valid if present.
+- [ ] **Lengths:** `length_m` finite and `> 0`; no zero/negative/NaN lengths.
+- [ ] **Directionality:** oneway/access tags parsed deterministically; no forbidden reverse edge emitted.
+- [ ] **Road classes:** only approved highway classes retained; excluded classes counted/reported.
+- [ ] **Speeds:** `speed_mps > 0`, source recorded; invalid/missing raw speeds handled by policy.
+- [ ] **Travel time:** `travel_time_s = length_m / speed_mps` within floating tolerance.
+- [ ] **Duplicates/self-loops:** duplicates resolved by key/policy; self-loops excluded or justified.
+- [ ] **Connectivity:** component counts/sizes reported; selected component policy recorded.
+- [ ] **Snapping readiness:** nearest-node/edge index buildable in projected CRS; unsnappable cases return structured refusal.
+- [ ] **Determinism:** same input extract + config => same graph summary/hash (within documented ordering rules).
+- [ ] **Isolation:** no runtime download/API call occurred; graph is static during runs.
+
+**[Verified evidence]** OSMnx exposes `validate_graph` and graph-to-gdfs conversion utilities that can support structural checks; FloodRoute still needs domain-specific checks (units, speed policy, component policy, snapping). [OSMNX-CONVERT] [DATA] [TEST]
+
+### Research Question 12 answer
+
+**Q12. What graph-integrity checks are required?** The checklist above: provenance, CRS, schema, geometry, lengths, directionality, class filter, speed/travel-time validity, duplicates/self-loops, connectivity, snapping readiness, determinism, and offline isolation.
+
+---
+
+## 12. Example data structures
+
+### 12.1 Graph metadata (illustrative)
+
+```python
+graph_attrs = {
+    "name": "floodroute_alajo_core_candidate_v0",  # illustrative name only
+    "crs": "EPSG:4326",
+    "metric_crs": "EPSG:32630",
+    "source_extract_sha256": "<sha256>",
+    "extract_date": "YYYY-MM-DD",
+    "boundary_id": "<approved R-01 boundary id>",
+    "network_filter": "driveable_mvp_v0",
+    "speed_policy_version": "r04-proposed-v0",
+    "snap_max_m": "PARAMETER_UNAPPROVED",
+    "component_policy": "report_all; retain_largest_weakly_connected=PROPOSED_NOT_APPROVED",
+}
+```
+
+### 12.2 Edge table row (illustrative)
+
+```python
+edge_row = {
+    "u": 1002, "v": 1003, "key": 0,
+    "osmid": 50004568,
+    "highway": "primary",
+    "oneway": True,
+    "length_m": 84.0,
+    "speed_mps": 13.8888888889,   # 50 km/h illustrative
+    "speed_source": "class_default",
+    "travel_time_s": 6.048,
+    "geometry_wkt": "LINESTRING(-0.209900 5.600900, -0.209300 5.601300)",
+    "is_valid": True,
+    "validation_notes": []
+}
+```
+
+### 12.3 Validation report object (illustrative)
+
+```python
+validation_report = {
+    "node_count": 4,
+    "edge_count": 5,
+    "invalid_edge_count": 0,
+    "component_count": 2,
+    "largest_weakly_component_nodes": 4,
+    "excluded_components": [{"nodes": 2, "edges": 1, "reason": "disconnected"}],
+    "unsnappable_inputs": [],
+    "crs": "EPSG:4326",
+    "metric_crs": "EPSG:32630",
+    "status": "PASS_WITH_WARNINGS"
+}
+```
+
+### 12.4 Worked mini-example (illustrative)
+
+Small directed network (matches the figure):
+
+| Edge | Direction | oneway | length_m | speed (illustrative) | travel_time_s |
+|---|---|---:|---:|---:|---:|
+| N1-N2 (A) | N1->N2 | no | 120 | 30 km/h = 8.333 m/s | 14.4 |
+| N1-N2 (A rev) | N2->N1 | no | 120 | 30 km/h = 8.333 m/s | 14.4 |
+| N2-N3 | N2->N3 | yes | 90 | 40 km/h = 11.111 m/s | 8.1 |
+| N3-N4 k=0 | N3->N4 | no | 150 | 30 km/h = 8.333 m/s | 18.0 |
+| N3-N4 k=1 | N3->N4 | no | 160 | 20 km/h = 5.556 m/s | 28.8 |
+| N4-N1 | N4->N1 | no | 140 | 30 km/h = 8.333 m/s | 16.8 |
+| N5-N6 | N5->N6 | no | 70 | 20 km/h = 5.556 m/s | 12.6 |
+
+Interpretation:
+- N2->N3 exists but N3->N2 does not (one-way).
+- N3->N4 has two parallel directed edges (`k=0`, `k=1`); a deterministic travel-time-minimising collapse would keep `k=0`.
+- N5-N6 is disconnected from the main component and must be reported.
+
+---
+
+## 13. References
+
+### Official / primary technical sources (verified 2026-12-27)
+
+- [NX-DI] NetworkX Developers. *DiGraph — NetworkX 3.5 documentation*. https://networkx.org/documentation/stable/reference/classes/digraph.html (accessed 2026-12-27).
+- [NX-MD] NetworkX Developers. *MultiDiGraph — NetworkX 3.5 documentation*. https://networkx.org/documentation/stable/reference/classes/multidigraph.html (accessed 2026-12-27).
+- [OSMNX-DOC] Boeing, G. / OSMnx contributors. *OSMnx 2.2.0 User Reference*. https://osmnx.readthedocs.io/en/stable/user-reference.html (accessed 2026-12-27).
+- [OSMNX-GRAPH] OSMnx contributors. *osmnx.graph module / graph_from_pbf (v2.2.0 source & docs)*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.graph and https://github.com/gboeing/osmnx/blob/v2.2.0/osmnx/graph.py (accessed 2026-12-27).
+- [OSMNX-DIST] OSMnx contributors. *osmnx.distance module (nearest_nodes, nearest_edges, add_edge_lengths)*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.distance (accessed 2026-12-27).
+- [OSMNX-CONVERT] OSMnx contributors. *osmnx.convert module (graph_to_gdfs, validate_graph)*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.convert (accessed 2026-12-27).
+- [OSMNX-PBF] OSMnx contributors. *graph_from_pbf implementation (v2.2.0)*. https://github.com/gboeing/osmnx/blob/main/osmnx/_osm_pbf.py and PR #1420 (accessed 2026-12-27).
+- [OSMNX-START] Boeing, G. / OSMnx contributors. *Getting Started — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/getting-started.html (accessed 2026-12-27).
+- [OSM-HWY] OpenStreetMap Wiki. *Key:highway*. https://wiki.openstreetmap.org/wiki/Key:highway (accessed 2026-12-27).
+- [OSM-ACCESS] OpenStreetMap Wiki. *Key:access*. https://wiki.openstreetmap.org/wiki/Key:access (accessed 2026-12-27).
+- [OSM-ONEWAY] OpenStreetMap Wiki. *Key:oneway*. https://wiki.openstreetmap.org/wiki/Key:oneway (accessed 2026-12-27).
+- [OSM-MAXSPEED] OpenStreetMap Wiki. *Key:maxspeed*. https://wiki.openstreetmap.org/wiki/Key:maxspeed (accessed 2026-12-27).
+- [OSM-PBF] OpenStreetMap Wiki. *PBF Format*. https://wiki.openstreetmap.org/wiki/PBF_Format (accessed 2026-12-27).
+- [OSM-WGS84] OpenStreetMap Wiki. *Converting to WGS84 / coordinate reference information* and OSM node coordinate conventions. https://wiki.openstreetmap.org/wiki/Converting_to_WGS84 (accessed 2026-12-27).
+- [EPSG-32630] MapTiler / EPSG.io. *EPSG:32630 — WGS 84 / UTM zone 30N*. https://epsg.io/32630 (accessed 2026-12-27).
+- [PYPROJ] Pyproj developers. *Transformer / CRS documentation*. https://pyproj4.github.io/pyproj/stable/api/transformer.html (accessed 2026-12-27, used for CRS transform recommendation context).
+- [SHAPELY] Shapely developers. *shapely.ops.nearest_points and linear referencing docs*. https://shapely.readthedocs.io/en/stable/manual.html (accessed 2026-12-27, nearest-edge geometric concept reference).
+
+### Peer-reviewed / academic sources
+
+- [BOEING-2025] Boeing, G. (2025). *Modeling and Analyzing Urban Networks and Amenities with OSMnx*. Geographical Analysis, 57(4), 567–577. https://doi.org/10.1111/gean.70009 (peer-reviewed; used in R-03 and relevant to OSM graph modelling).
+
+### Project sources (repository, verified 2026-12-27)
+
+- [SPEC] `docs/PROJECT_SPECIFICATION.md` — FR-02 snapping, abstention, unresolved snap distance/speeds. 
+- [DATA] `docs/DATA_AND_SIMULATION.md` — §4 graph representation, §9.1 graph checks, §12 unresolved items.
+- [ALGO] `docs/ALGORITHMS.md` — §2 cost/heuristic/units, §8 abstention, §10 sensitivity, §12 distance-vs-time unresolved.
+- [ARCH] `docs/ARCHITECTURE.md` — Python 3.12+/OSMnx/NetworkX local offline stack.
+- [TEST] `docs/TESTING_AND_EVALUATION.md` — fixtures, reproducibility, failure cases.
+- [R01] `research/submissions/R-01_Study_Area_Alajo_Boundary_and_Simulation_Scope.md` — Alajo locality, provisional boundary rule, unresolved geometry.
+- [R03] `research/submissions/R-03_Static_OSM_Data_Sources_Acquisition_and_Licensing.md` — local PBF/Osmium/OSMnx workflow, provenance, no runtime downloads.
+- [REG] `FLOODROUTE_RESEARCH_DECISION_REGISTER.md` — DR-04 pending; R-01/R-02/R-03 status constraints.
+
+---
+
+## Executive summary
+
+FloodRoute needs a reproducible, offline, directed road graph with explicit units and validation rules before Issues #4–#8 can be implemented. This R-04 package recommends a **`networkx.MultiDiGraph`** canonical graph (EPSG:4326 storage, EPSG:32630 metric calculations), driveable-road filtering with explicit one-way/access handling, `travel_time_s = length_m / speed_mps` as the unit-consistent time formula, deterministic missing/invalid-speed policy, projected nearest-node snapping as the MVP default with a parameterised `D_max_m`, and a validation checklist that fails or flags bad inputs instead of silently repairing them.
+
+**Key findings:** (1) MultiDiGraph is the best fit for OSM one-way/parallel-edge semantics and OSMnx 2.2.0; (2) current docs already imply this but leave speed/snap/objective decisions unresolved; (3) nearest-node is the lowest-risk MVP snap mode because FR-02/loader docs already assume node snapping, but nearest-edge is geometrically better if point-on-edge insertion is later approved; (4) speed defaults and `D_max_m` cannot be responsibly fixed without approved extract evidence.
+
+**Recommendation:** Adopt the MultiDiGraph + SI-unit + projected-CRS + deterministic-validation rules as the R-04 specification candidate; keep numeric speeds, `D_max_m`, and B0/B1 distance-vs-time objective as explicit group decisions.
+
+**Status:** Submitted for review — not accepted; decision pending.
+
+## Research methodology
+
+This report used repository-first analysis and primary technical-source verification. I inspected the Issue #30 requirements, FloodRoute docs (`SPEC/DATA/ALGO/ARCH/TEST`), R-01/R-03 submissions, and the decision register to extract existing constraints and conflicts. I then verified current official OSM Wiki pages for highway/access/oneway/maxspeed/PBF semantics; NetworkX 3.5 DiGraph/MultiDiGraph docs; OSMnx 2.2.0 user reference and graph/graph_from_pbf implementation notes; EPSG:32630 definition; and pyproj/shapely documentation context for CRS/nearest-point operations. I compared alternatives against FloodRoute constraints (offline local extract, deterministic behaviour, Python 3.12+/NetworkX/OSMnx stack, human-review gate, no data acquisition). Worked examples are illustrative only and were hand-calculated (unit checks included). No OSM extract was downloaded, no graph was built, and no external geographic API was called.
+
+## Alternatives comparison
+
+The main alternatives are summarised in §§1, 5, 8, and 9. The key trade-off is **fidelity vs implementation risk**: MultiDiGraph + nearest-edge snapping is most geometrically faithful but adds edge-splitting complexity; MultiDiGraph + nearest-node snapping preserves directionality/parallel edges while keeping MVP routing simple and consistent with existing FR-02/spec text. R-04 recommends the latter as default and documents the former as an optional upgrade.
+
+## Worked calculations
+
+1. **Travel-time conversion:** 30 km/h = 30 × 1000 / 3600 = 8.333... m/s.  
+2. **Travel time:** 150 m / 8.333... m/s = 18.0 s.  
+3. **Second example:** 84 m at 50 km/h (13.888... m/s) = 6.048 s.  
+4. **Snapping example:** point P projects to a location 55 m from nearest road edge in EPSG:32630 => accepted if `D_max_m >= 55`; point Q is 360 m away => rejected as `unsnappable_location` when `D_max_m < 360`.  
+5. **Parallel-edge deterministic collapse example:** choose edge with minimum `travel_time_s` (18.0 s over 28.8 s), tie-break by `length_m`, then key.
+
+## Technical recommendations
+
+- Use `networkx.MultiDiGraph` canonical graph; no undirected canonical graph.
+- Store WGS84/EPSG:4326; compute metrics in EPSG:32630.
+- Use SI units (`m`, `m/s`, `s`) and separate `length_m` / `travel_time_s`.
+- Apply deterministic road-class inclusion and one-way/access rules.
+- Resolve speeds by validated maxspeed -> approved class default -> explicit fallback/reject; log `speed_source`.
+- Default to projected nearest-node snapping with parameterised `D_max_m`; reject unsnappable inputs.
+- Require graph validation report before routing experiments.
+- Keep all numeric speed defaults, `D_max_m`, and B0/B1 objective as group-approved decisions.
+
+## Evidence vs assumptions
+
+| Item | Status | Notes |
+|---|---|---|
+| MultiDiGraph/DiGraph behaviour; OSMnx returns MultiDiGraph | [Verified evidence] | NetworkX/OSMnx docs. |
+| OSM oneway/access/maxspeed/highway semantics | [Verified evidence] | OSM Wiki pages. |
+| EPSG:32630 suitability for Ghana/Accra metric calculations | [Verified evidence] | EPSG.io/authority metadata. |
+| Existing FloodRoute graph/cost fields and unresolved snap/speed/objective | [Verified evidence] | `docs/*` and R-03. |
+| 30/40/50 km/h worked values, 150 m/84 m examples | [Assumption] | Illustrative only; not defaults or measurements. |
+| `D_max_m` value | [Unresolved issue] | Must be selected after approved extract validation. |
+| B0/B1 uses distance or travel time | [Unresolved issue] | `docs/ALGORITHMS.md` §12 unresolved; travel time preferred but not approved. |
+| Nearest-node vs nearest-edge final policy | [Research recommendation] | Nearest-node default for MVP; nearest-edge optional. |
+| Service roads included/excluded | [Research recommendation] | Include for connectivity but configurable; needs approval. |
+
+## Limitations
+
+- No Alajo OSM extract was acquired/inspected; no local road counts, tag completeness, speed-tag coverage, or connectivity metrics are known.
+- OSM tags can be missing or inconsistent (oneway/access/maxspeed/service roads), so loader rules must be defensive and audited.
+- EPSG:32630 is appropriate for Ghana/Accra but any future area outside UTM 30N would require CRS review.
+- Nearest-node snapping can introduce endpoint bias; nearest-edge requires additional implementation complexity.
+- No approved class-speed table or `D_max_m` exists; this report cannot safely supply final numbers.
+- The handbook was not locally available in this pass; no handbook requirement is asserted.
+
+## Outstanding group-leader decisions
+
+1. Approve canonical graph structure (`MultiDiGraph` recommended) and whether derived `DiGraph` exports are allowed.
+2. Approve road inclusion/exclusion list (especially `service`, `track`, `road`, restricted-access roads).
+3. Approve B0/B1 objective for comparability (distance `length_m` or travel time `travel_time_s`).
+4. Approve speed-source precedence and numeric class-default speed table (Issue #5 dependency).
+5. Approve invalid-speed hard-cap/fallback/reject thresholds.
+6. Approve snapping mode (nearest-node default vs nearest-edge) and `D_max_m` after extract validation.
+7. Approve disconnected-component policy (retain largest weakly connected component vs retain all with unreachable handling).
+8. Approve whether emergency-vehicle access exceptions are modeled or treated as ordinary vehicle access.
+
+## Implementation handoff to Issue #4
+
+Issue #4 may implement, after group decision where required:
+- a local-only loader that reads an approved local `.osm.pbf`/supported local extract and builds a `MultiDiGraph` with the schema in §2/§12;
+- deterministic filter, direction, speed, and validation pipelines with manifest output;
+- projected CRS handling (EPSG:4326 storage, EPSG:32630 metric calculations);
+- snapping utility returning node/edge candidate + distance + unsnappable reason (no snap beyond `D_max_m`);
+- tests/fixtures for one-way, parallel edges, missing/invalid speeds, disconnected components, and unsnappable points.
+
+Issue #4 must not download data, call external APIs, invent defaults, or change approved scope.
+
+## Reproducibility considerations
+
+- Pin and record tool/runtime versions (Python, OSMnx, NetworkX, pyproj, shapely/geopandas/osmium as used).
+- Record extract provenance (source URL/date/hash/size/boundary) per R-03.
+- Version-control the graph-building config (filters, speed table version, CRS, `D_max_m`, component policy).
+- Make loading deterministic: stable sort/order rules where applicable, fixed tie-breaks, no network calls.
+- Emit a validation manifest (counts, CRS, component report, invalid rows, parameter values).
+- Keep raw extract immutable; derive graph artifacts reproducibly.
+
+## Research Questions (Issue #30) — direct answers
+
+1. **Directed graph or directed multigraph?** Directed multigraph (`MultiDiGraph`) recommended.  
+2. **One-way/reverse travel?** Directed edges only where permitted; no forbidden reverse edge.  
+3. **Road classes included/excluded?** Driveable classes + links; service conditional; exclude non-vehicle/proposed/construction; `road/track` excluded by default.  
+4. **Road length representation?** `length_m` in metres, positive finite.  
+5. **Travel-time calculation?** `travel_time_s = length_m / speed_mps`.  
+6. **Missing speed info?** Deterministic precedence + `speed_source`; no invented measured speed.  
+7. **Invalid/implausible speeds?** Flag, reject/fallback by rule, log; no silent coercion.  
+8. **CRS required?** EPSG:4326 storage; EPSG:32630 metric calculations.  
+9. **Snapping coordinates?** Nearest-node default (MVP), nearest-edge optional; projected CRS; deterministic tie-breaks.  
+10. **Defensible snapping-distance limit?** Parameterised `D_max_m`, evidence-fitted after approved extract; none invented now.  
+11. **Disconnected components/invalid edges?** Report explicitly; deterministic prune/reject policy; no silent drops.  
+12. **Graph-integrity checks required?** See §11 checklist.
