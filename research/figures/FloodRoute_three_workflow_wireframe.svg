@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="910" viewBox="0 0 1240 910" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-03 — Three Workflow Wireframe</title>
+  <desc id="desc">Illustrative design concept of the shared modeled 3D Alajo view and three simulated workflows: evacuate away from an incident, travel towards a selected destination under hazards, and emergency-response dispatch. Schematic only; no real map, screenshot, coordinates, boundaries, feature counts or numeric parameters.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5B6B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .head { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 11px; fill: #2E3F4F; }
+      .small { font-size: 10.3px; fill: #4A5B6B; }
+      .step { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.2; rx: 7; }
+      .laneA { fill: #F2F8FC; stroke: #1E5B8C; stroke-width: 1.2; rx: 8; }
+      .laneB { fill: #F1F9F8; stroke: #0F8B8D; stroke-width: 1.2; rx: 8; }
+      .laneC { fill: #FDF5EE; stroke: #D9822B; stroke-width: 1.2; rx: 8; }
+      .fallback { fill: #FCEDEC; stroke: #C0392B; stroke-width: 1.2; rx: 7; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="900" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="42" class="title">FloodRoute R-03 — Three-Workflow Wireframe</text>
+  <text x="36" y="64" class="subtitle">Illustrative design concept (27 Dec 2026) · Not a screenshot, verified map or simulation result · Schematic only: no real roads, boundaries, coordinates, counts, weights, radii or speeds</text>
+  <line x1="36" y1="78" x2="1204" y2="78" stroke="#D3DEE8" stroke-width="1"/>
+
+  <!-- Shared 3D map wireframe panel -->
+  <rect x="36" y="92" width="1168" height="222" rx="8" fill="#FFFFFF" stroke="#CBD8E4" stroke-width="1.2"/>
+  <rect x="36" y="92" width="1168" height="30" rx="8" fill="#14293D"/>
+  <text x="50" y="112" class="head">SHARED MODELED 3D VIEW (CONCEPT) · Alajo, Accra locality direction; exact core/extraction boundary and 3D pipeline unapproved</text>
+
+  <!-- Abstract schematic road network (not real geography) -->
+  <g stroke="#B8C8D6" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M 80 175 L 420 175 L 650 140 L 920 140 L 1160 180"/>
+    <path d="M 70 255 L 300 255 L 540 225 L 780 225 L 1150 245"/>
+    <path d="M 120 140 L 120 275"/>
+    <path d="M 300 140 L 300 275"/>
+    <path d="M 540 135 L 540 275"/>
+    <path d="M 780 135 L 780 275"/>
+    <path d="M 1010 135 L 1010 275"/>
+  </g>
+  <g fill="#1E5B8C">
+    <circle cx="120" cy="175" r="4"/><circle cx="300" cy="175" r="4"/><circle cx="540" cy="225" r="4"/>
+    <circle cx="780" cy="225" r="4"/><circle cx="1010" cy="140" r="4"/>
+  </g>
+  <!-- Abstract building footprints -->
+  <g fill="#E6EEF5" stroke="#C3D2DF" stroke-width="1">
+    <rect x="155" y="185" width="34" height="24"/><rect x="210" y="190" width="26" height="20"/>
+    <rect x="340" y="185" width="40" height="26"/><rect x="590" y="155" width="30" height="24"/>
+    <rect x="835" y="155" width="36" height="24"/><rect x="880" y="245" width="30" height="22"/>
+  </g>
+  <!-- Hazard / unsafe concept zones (schematic, non-geographic) -->
+  <path d="M 415 150 L 520 130 L 610 175 L 590 255 L 470 270 L 400 225 Z" fill="#C0392B" fill-opacity="0.09" stroke="#C0392B" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text x="418" y="160" class="small" fill="#A93226">incident / unsafe area (concept)</text>
+  <circle cx="530" cy="200" r="18" fill="#C0392B" fill-opacity="0.18" stroke="#C0392B" stroke-width="1.5"/>
+  <text x="492" y="228" class="small" fill="#A93226">incident</text>
+  <!-- Exemplary schematic edge states -->
+  <path d="M 300 175 L 420 175" stroke="#C0392B" stroke-width="4" stroke-dasharray="6 4"/>
+  <text x="312" y="166" class="small" fill="#A93226">closed</text>
+  <path d="M 540 225 L 780 225" stroke="#D9822B" stroke-width="4"/>
+  <text x="610" y="216" class="small" fill="#A35D18">passable-hazardous</text>
+  <!-- Actors / resources / destination (schematic symbols only) -->
+  <circle cx="240" cy="255" r="8" fill="#1E5B8C" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="176" y="278" class="small">person / unit position</text>
+  <rect x="852" y="152" width="20" height="20" fill="#1E5B8C" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="830" y="190" class="small">mapped emergency facility</text>
+  <path d="M 1080 235 L 1095 250 L 1080 265 L 1065 250 Z" fill="#2E7D52" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="1030" y="282" class="small">safe destination</text>
+  <!-- Schematic context features -->
+  <path d="M 660 268 C 720 250, 760 272, 830 262" stroke="#0F8B8D" stroke-width="3" fill="none"/>
+  <text x="660" y="285" class="small">river / waterway / drain (concept)</text>
+
+  <text x="52" y="288" class="small">Legend: solid grey = unaffected road · red dashed = closed · amber = passable-hazardous · dashed red area = unsafe/incident zone · blue square = facility · green diamond = safe destination.</text>
+  <text x="52" y="303" class="small">Terrain/elevation, selected buildings and landmarks are contextual 3D layers; no calibrated inundation polygon, hydraulic model or numeric risk score is shown.</text>
+
+  <!-- Workflow A -->
+  <rect x="36" y="328" width="1168" height="146" class="laneA"/>
+  <rect x="36" y="328" width="230" height="30" rx="6" fill="#1E5B8C"/>
+  <text x="50" y="348" class="head">WORKFLOW A · Evacuate away</text>
+  <text x="278" y="348" class="small">Group-leader-confirmed use case · developer-operated simulated scenario · no real evacuation instructions</text>
+
+  <rect x="52" y="370" width="205" height="62" class="step"/>
+  <text x="64" y="389" class="cardtitle">1 · Situation input</text>
+  <text x="64" y="406" class="body">Person position, incident / affected</text>
+  <text x="64" y="421" class="body">area, unsafe zone / buffer</text>
+  <line x1="257" y1="401" x2="279" y2="401" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="283" y="370" width="205" height="62" class="step"/>
+  <text x="295" y="389" class="cardtitle">2 · Nearby road state</text>
+  <text x="295" y="406" class="body">Roads, closures, passable-hazardous</text>
+  <text x="295" y="421" class="body">edges, time-dependent risks</text>
+  <line x1="488" y1="401" x2="510" y2="401" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="514" y="370" width="205" height="62" class="step"/>
+  <text x="526" y="389" class="cardtitle">3 · Route away</text>
+  <text x="526" y="406" class="body">Fast safe route away from incident;</text>
+  <text x="526" y="421" class="body">exclude impassable, avoid hazard</text>
+  <line x1="719" y1="401" x2="741" y2="401" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="745" y="370" width="215" height="62" class="step"/>
+  <text x="757" y="389" class="cardtitle">4 · Safe destination check</text>
+  <text x="757" y="406" class="body">Destination outside unsafe area /</text>
+  <text x="757" y="421" class="body">buffer; verify reachability</text>
+  <line x1="960" y1="401" x2="982" y2="401" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="986" y="370" width="202" height="62" class="fallback"/>
+  <text x="998" y="389" class="cardtitle">Fallback / referral</text>
+  <text x="998" y="406" class="body">Try alternative safe destination or</text>
+  <text x="998" y="421" class="body">abstain &amp; refer with reason</text>
+  <text x="52" y="457" class="small">Objectives during selection: fastest estimated travel time and lowest-risk feasible route are distinct; exact risk penalties, radii and thresholds are UNRESOLVED (not invented here).</text>
+
+  <!-- Workflow B -->
+  <rect x="36" y="486" width="1168" height="146" class="laneB"/>
+  <rect x="36" y="486" width="230" height="30" rx="6" fill="#0F8B8D"/>
+  <text x="50" y="506" class="head">WORKFLOW B · Travel to destination</text>
+  <text x="278" y="506" class="small">Under simulated flood / fire / heavy rain · closed vs passable-hazardous distinguished · replan on new events</text>
+
+  <rect x="52" y="528" width="205" height="62" class="step"/>
+  <text x="64" y="547" class="cardtitle">1 · Selected destination</text>
+  <text x="64" y="564" class="body">Origin, destination, active</text>
+  <text x="64" y="579" class="body">flood / fire / heavy-rain state</text>
+  <line x1="257" y1="559" x2="279" y2="559" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="283" y="528" width="205" height="62" class="step"/>
+  <text x="295" y="547" class="cardtitle">2 · Classify edges</text>
+  <text x="295" y="564" class="body">Closed / impassable vs passable-</text>
+  <text x="295" y="579" class="body">hazardous vs unaffected</text>
+  <line x1="488" y1="559" x2="510" y2="559" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="514" y="528" width="205" height="62" class="step"/>
+  <text x="526" y="547" class="cardtitle">3 · Safest practical route</text>
+  <text x="526" y="564" class="body">Exclude impassable; add extra risk /</text>
+  <text x="526" y="579" class="body">travel cost for hazardous edges</text>
+  <line x1="719" y1="559" x2="741" y2="559" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="745" y="528" width="215" height="62" class="step"/>
+  <text x="757" y="547" class="cardtitle">4 · Event-triggered replan</text>
+  <text x="757" y="564" class="body">Re-run from current position when a</text>
+  <text x="757" y="579" class="body">relevant new event is reported</text>
+  <line x1="960" y1="559" x2="982" y2="559" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="986" y="528" width="202" height="62" class="fallback"/>
+  <text x="998" y="547" class="cardtitle">Fallback / referral</text>
+  <text x="998" y="564" class="body">If destination unsafe or unreachable:</text>
+  <text x="998" y="579" class="body">state condition, offer alternatives</text>
+  <text x="52" y="615" class="small">Not ordinary shortest-path navigation: shortest distance, fastest estimated travel time and lowest-risk feasible route are separate objectives; no numeric weights or speeds are fixed.</text>
+
+  <!-- Workflow C -->
+  <rect x="36" y="644" width="1168" height="146" class="laneC"/>
+  <rect x="36" y="644" width="230" height="30" rx="6" fill="#D9822B"/>
+  <text x="50" y="664" class="head">WORKFLOW C · Emergency response</text>
+  <text x="278" y="664" class="small">Phase 1 simulated dispatch · multi-agency resources · human confirmation before any simulated alert</text>
+
+  <rect x="52" y="686" width="205" height="62" class="step"/>
+  <text x="64" y="705" class="cardtitle">1 · Locate &amp; classify</text>
+  <text x="64" y="722" class="body">Simulated incident type,</text>
+  <text x="64" y="737" class="body">severity and location</text>
+  <line x1="257" y1="717" x2="279" y2="717" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="283" y="686" width="205" height="62" class="step"/>
+  <text x="295" y="705" class="cardtitle">2 · Agencies &amp; resources</text>
+  <text x="295" y="722" class="body">NADMO (all) · Fire Service (fire)</text>
+  <text x="295" y="737" class="body">Ambulances / medical personnel</text>
+  <line x1="488" y1="717" x2="510" y2="717" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="514" y="686" width="205" height="62" class="step"/>
+  <text x="526" y="705" class="cardtitle">3 · Bases &amp; eligible units</text>
+  <text x="526" y="722" class="body">Facility / base vs mobile resource</text>
+  <text x="526" y="737" class="body">(hospital = facility; ambulance = unit)</text>
+  <line x1="719" y1="717" x2="741" y2="717" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="745" y="686" width="215" height="62" class="step"/>
+  <text x="757" y="705" class="cardtitle">4 · Select units &amp; routes</text>
+  <text x="757" y="722" class="body">Eligibility, availability, feasible</text>
+  <text x="757" y="737" class="body">routes; replan/abstain as needed</text>
+  <line x1="960" y1="717" x2="982" y2="717" stroke="#4A5B6B" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="986" y="686" width="202" height="62" class="fallback"/>
+  <text x="998" y="705" class="cardtitle">5 · Simulated response</text>
+  <text x="998" y="722" class="body">Simulated arrival &amp; response;</text>
+  <text x="998" y="737" class="body">dispatcher confirm / override</text>
+  <text x="52" y="773" class="small">Mixed flood/fire may require all three agencies. Homogeneous-units statement in docs/ALGORITHMS.md §7 conflicts with this confirmed multi-agency requirement; eligibility and ranking rules remain UNRESOLVED.</text>
+
+  <!-- Method band -->
+  <rect x="36" y="802" width="1168" height="104" rx="8" fill="#FFFFFF" stroke="#D3DEE8" stroke-width="1.2"/>
+  <text x="52" y="823" class="cardtitle">Preserved algorithmic baseline (group-leader-confirmed; workflows are use cases, not replacements)</text>
+  <text x="52" y="842" class="body">B0 Uniform-Cost Search (no risk, no heuristic, no replan) · B1 A* admissible heuristic (no risk, no replan) · P1 Risk-aware A* (risk-aware, no replan) · P2 Risk-aware A* + event-triggered replanning.</text>
+  <text x="52" y="860" class="small">Do not claim all four methods are risk-aware. Exact risk formula, lambda weight, hazard radii, thresholds, speeds and safety margins are unresolved and deliberately absent.</text>
+  <text x="52" y="890" class="footer">Illustrative design concept only · Map/data attribution: &quot;OpenStreetMap&quot; / &quot;&#169; OpenStreetMap contributors&quot; — ODbL 1.0 · https://www.openstreetmap.org/copyright · No real participants, services, coordinates, boundaries or live alerts.</text>
+</svg>

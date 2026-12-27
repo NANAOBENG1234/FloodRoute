@@ -2,9 +2,9 @@
 
 **Project:** FloodRoute — DCIT 313, University of Ghana  
 **Related issue:** [#29 — R-03 Research Assignment](https://github.com/NANAOBENG1234/FloodRoute/issues/29)  
-**Research status:** Revised research package for group-leader review  
+**Research status:** Finalised research package for group-leader review (27 December 2026)  
 **Research date:** 25–27 December 2026  
-**Scope:** Research and recommendations only. No OSM extract has been downloaded or acquired under this task.
+**Scope:** Research and recommendations only. No OSM extract, elevation raster, hydrological dataset or other geographic data has been downloaded or acquired under this task; no graph loader, 3D environment, routing or dispatch component has been implemented.
 
 > **Consistency note (2026-12-26, reconciled):** This R-03 draft was prepared against the currently documented FloodRoute specification (static local OSM road graph for a small Accra study area). The group leader confirmed on **26 December 2026** that the lecturer approved the FloodRoute scope direction: modeled 3D Alajo environment; Phase 1 simulated emergency dispatch/unit-resource selection/route planning and replanning; Phase 2 simulated evacuation guidance toward safer destinations; developer-operated simulated scenarios; no real public participants. This is recorded as scope-direction evidence only (no lecturer name/written approval/ethics approval/technical-detail approval claimed). The approved direction requires reconciliation with the original static-graph framing. R-03 does not resolve that conflict; boundary/source/OSM-role decisions remain pending group review and explicit approval.
 
@@ -32,7 +32,17 @@ The project already uses OSMnx and NetworkX. OSMnx 2.2.0 exposes `osmnx.graph.gr
 
 The lecturer-approved study-area direction is Alajo, but the exact Alajo project polygon, core experimental boundary and extraction buffer remain unapproved under R-01/#27. The repository's earlier four-area candidate list is superseded as a study-area direction, not as a boundary definition. No final extraction geometry or acquisition is authorised by this report.
 
-**Recommended decision:** adopt Geofabrik Ghana PBF as the preferred source, Osmium for local boundary extraction, PBF as the retained raw format, and OSMnx for local graph construction, subject to approval of the R-01 boundary and the acquisition procedure.
+**Recommended decision:** adopt Geofabrik Ghana PBF as the preferred source, Osmium for local boundary extraction, PBF as the retained raw format, and OSMnx for local graph construction, subject to approval of the R-01 boundary and the acquisition procedure. This remains a **researcher recommendation**, not a group-approved acquisition decision.
+
+### Extended 27 December 2026 research scope
+
+Following additional group-leader confirmations on 27 December 2026, this report now integrates the geographic, terrain, hazard, workflow, multi-agency resource, storage and runtime dimensions of the modelled 3D Alajo environment. These additions are in [§12](#12-extended-geographic-hazard-workflow-resource-storage-and-runtime-analysis-27-december-2026) and include three editable design-concept SVG diagrams in `research/figures/`:
+
+- [Geographic data and offline pipeline](../figures/R03_geographic_data_and_offline_pipeline.svg)
+- [FloodRoute three-workflow wireframe](../figures/FloodRoute_three_workflow_wireframe.svg)
+- [Hybrid data storage architecture](../figures/R03_hybrid_data_storage_architecture.svg)
+
+Every claim in this report is labelled using the evidence legend in [§12.1](#121-evidence-status-legend-and-group-leader-confirmed-decisions): **verified fact** (checked against an official/reachable primary source), **researcher recommendation**, **group-leader-confirmed decision** (reported by the group leader, with no invented lecturer or technical approval), **unverified assumption**, or **unresolved question**. The DCIT313 Semester Project Handbook (2026/2027) could not be accessed locally in this environment; no handbook page, clause or quotation is asserted from it ([§12.9](#129-handbook-accessibility-and-evidence-limits)).
 
 ## 2. Candidate Data Sources
 
@@ -193,6 +203,17 @@ The lecturer-approved scope direction (reported by group leader, 26 Dec 2026) ma
 - **Original synthetic scenario data (incidents, units, flood states) and original 3D assets** are not OSM data, but they must be kept separate and must not be used to obscure OSM-derived components.
 
 **Decision pending:** The team must select and document the actual OSM role(s) before Issue #3 acquisition and before any 3D/model pipeline is treated as approved. This R-03 recommendation (Geofabrik PBF + Osmium + local OSMnx graph) remains valid for the routing-graph-substrate case and as a source/provenance workflow for OSM-derived geometry, but it is **not** an approved acquisition decision.
+
+### 5A.1 Group-leader confirmation on 27 December 2026 (recorded, not technically approved)
+
+The group leader confirmed on **27 December 2026** that OSM has **three combined roles** in the modelled environment:
+
+1. **Geographical reference for the modelled 3D Alajo environment** (location context for roads, junctions, landmarks and drainage features);
+2. **Source of real road geometry** (road centreline/geometry for the 3D model and simulation layers);
+3. **Routing-graph substrate** (traversable graph for dispatch and evacuation routing).
+
+The group leader also confirmed that the intended map-based 3D representation includes **roads, junctions, selected buildings, landmarks, terrain/elevation, rivers, drains, waterways, incident/hazard areas, emergency facilities and safe destinations**, and that the study locality is **Alajo, Accra** with a **smaller selected experimental area nested inside a core simulation boundary and a larger extraction boundary/buffer**. The exact polygon, OSM relation ID, core extent, buffer distance and 3D asset/geometry pipeline remain **unapproved**. These are group-leader-confirmed direction statements, not verified OSM completeness, not lecturer technical approval, and not permission to acquire data. See [§12.1](#121-evidence-status-legend-and-group-leader-confirmed-decisions) and [§12.2](#122-geographic-layer-source-matrix).
+
 ## 6. Recommended Acquisition Procedure
 
 This procedure separates one-time data acquisition from offline project operation.
@@ -468,7 +489,7 @@ Recommended arrangement:
 - Store a derived graph separately and assess its size and licensing before deciding whether to distribute it.
 - Include the required OSM attribution and licence information.
 
-This is consistent with R-02's data-governance recommendations.
+This is consistent with R-02's data-governance recommendations. The detailed hybrid storage matrix, GitHub file/LFS limits, practical offline-to-archive workflow and attribution placement for the 3D simulation are in [§12.6](#126-practical-hybrid-storage-github-limits-and-offline-workflow) and [§12.8](#128-enhanced-osm-licensing-and-attribution).
 
 ## 11. Limitations, Unresolved Questions and Recommended Decision
 
@@ -518,7 +539,187 @@ The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 pe
 
 ---
 
-## 12. References
+## 12. Extended Geographic, Hazard, Workflow, Resource, Storage and Runtime Analysis (27 December 2026)
+
+> **Scope boundary:** This section integrates the additional 27 December 2026 scope direction confirmed by the group leader with verified provider/documentation evidence. It is research analysis only: **no geographic data has been acquired, no boundary or numeric parameter has been invented, no code or documentation outside this report has been changed, and no project-wide technical decision is marked approved.** Illustrative design concepts are provided as editable SVGs in `research/figures/`; they are **not** screenshots, verified maps, real boundaries, real coordinates or simulation results.
+
+### 12.1 Evidence status legend and group-leader-confirmed decisions
+
+Every substantive statement in this extended analysis carries one of the following labels so that evidence, direction and assumption are never conflated:
+
+| Label | Meaning |
+|---|---|
+| **Verified fact** | Checked against a reachable official/primary source or the repository file as of 27 December 2026; citation placed beside the claim. |
+| **Group-leader-confirmed decision** | Reported as confirmed by the group leader (including the lecturer-approved scope direction reported on 26 December 2026). No lecturer identity, written approval, ethics approval/exemption or technical-detail approval is claimed. |
+| **Researcher recommendation** | Proposed by this R-03 research package; requires explicit group approval before downstream implementation. |
+| **Unverified assumption** | Plausible design input that cannot be confirmed until data acquisition, technical review or owner confirmation. |
+| **Unresolved question** | Requires an explicit group/lecturer/owner decision; must not be filled with an invented value. |
+
+**Group-leader-confirmed decisions recorded on 27 December 2026** (all labelled *group-leader-confirmed decision*, not approved technical specifications):
+
+1. **Study locality and extent:** Alajo, Accra, with a smaller selected experimental area; a **core simulation boundary** plus a **larger extraction boundary/buffer**. Exact polygon, OSM relation ID, core extent and buffer distance are **unresolved** ([§7](#7-boundary-and-buffer-requirements), [§11.2](#112-outstanding-decisions)).
+2. **OSM roles:** three combined roles — geographical reference for the modelled 3D environment, real road geometry, and routing-graph substrate ([§5A.1](#5a1-group-leader-confirmation-on-27-december-2026-recorded-not-technically-approved)).
+3. **Map-based 3D representation:** roads, junctions, selected buildings, landmarks, terrain/elevation, rivers, drains, waterways, incident/hazard areas, emergency facilities and safe destinations.
+4. **Three workflows:** Workflow A ("evacuate away from an incident"), Workflow B ("travel towards a selected destination" under flood/fire/heavy rain), and the emergency-response/dispatch workflow ([§12.4](#124-three-workflows-versus-b0b1p1p2)).
+5. **Route objectives:** distinguish shortest distance, fastest estimated travel time and lowest-risk feasible route; explicitly not ordinary shortest-path navigation.
+6. **Multi-agency resources:** NADMO across all incident types; Fire Service for fire; ambulances/hospitals/medical personnel where medical need exists (including relevant floods); mixed flood/fire may require all three; distinguish agency, facility, unit/base and mobile response resource ([§12.5](#125-multi-agency-resource-matrix-and-homogeneous-units-conflict)).
+7. **Algorithmic baseline:** preserve B0 Uniform-Cost Search, B1 A* with admissible heuristic, P1 Risk-aware A*, P2 Event-triggered replanning; the three workflows are **use cases**, not replacements; do not claim all four methods are risk-aware; no invented numerical weights, radii, thresholds, speeds or margins ([§12.4](#124-three-workflows-versus-b0b1p1p2)).
+8. **Runtime and storage:** Python 3.12+; Apache Spark excluded from the initial implementation (small local graph + NetworkX insufficient justification; reconsider only on measured need); hybrid storage combining ordinary Git, conditional Git LFS and a separate approved store for very large raw extracts, with provider not selected ([§12.6](#126-practical-hybrid-storage-github-limits-and-offline-workflow), [§12.7](#127-python-312-and-no-apache-spark-rationale)).
+
+The group leader explicitly authorised recording these direction decisions; **authorisation to record is not approval of the Geofabrik recommendation, any polygon, any storage provider, or any implementation change.**
+
+### 12.2 Geographic-layer source matrix
+
+The table maps the confirmed 3D map layers to candidate sources. **Verified fact** entries describe what the official documentation states; they do **not** confirm that any feature exists in Alajo or that any file has been acquired. All row statuses are *not acquired* under R-03.
+
+| Layer | Candidate source and verified facts | Intended role in modeled 3D Alajo environment | Status, qualification and evidence label |
+|---|---|---|---|
+| **Roads** | OpenStreetMap via Geofabrik Ghana dated `.osm.pbf` snapshot (`ghana-latest.osm.pbf` 113 MB reported on 27 Dec 2026; dated snapshots and MD5 sidecars; contributor usernames/user IDs/changeset IDs omitted) [13][17]. OSM PBF format is compact and tool-supported [6]. | Real road geometry for 3D model; routing-graph substrate for B0/B1/P1/P2; geographical reference for junctions. | **Researcher recommendation** (Geofabrik as source) + **group-leader-confirmed decision** (three OSM roles). Coverage, completeness, access tags and connectivity are **unverified** until the approved boundary and actual extract exist; no counts asserted. |
+| **Buildings** | OpenStreetMap building polygons and optional height/level tags: `height=*` in metres by default, `building:levels=*`, `est_height=*`, `source:height=*` [26]. | Selected buildings as 3D visual context/landmarks; not a complete building inventory. | **Unverified assumption** that selected buildings can be represented from OSM. Height coverage varies and may be absent or approximate; no building count or height values asserted. |
+| **Waterways / rivers** | OpenStreetMap linear waterway features (tags to be verified against the actual extract); institutional hydrological context from Ghana Hydrological Authority [23]. | Visual hydrological context in 3D view; candidate input to a **synthetic** susceptibility proxy (not observed flood extent). | **Unverified assumption** of local feature completeness; no authoritative Alajo hydrography verified; no river widths, depths or flow values. |
+| **Drains and culverts** | OpenStreetMap drainage features where mapped; Ghana Hydrological Authority **Drainage Unit** listed among HYDRO services [23]. | 3D drainage context; candidate synthetic proximity proxy for scenario generation. | **Unverified assumption**; OSM drain/culvert mapping is likely incomplete and no Alajo drain inventory has been obtained. HYDRO does not present a downloadable Alajo drain dataset on the inspected page [23]. |
+| **Terrain / elevation — Copernicus DEM GLO-30** | Copernicus Digital Elevation Model, GLO-30 global 30 m product derived from TanDEM-X (2011–2015), free; DOI `10.5270/ESA-c5d3d65`; notice `© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved`; documented <4 m absolute vertical and <6 m horizontal error at 90% confidence [21]. | Contextual 3D terrain relief / ground-surface base layer. | **Verified fact** (product documentation) + **researcher recommendation** (candidate terrain source). **DSM, not bare-earth DTM**: includes buildings, infrastructure and vegetation; 30 m grid cannot resolve street-scale flooding or kerb/drain micro-topography. Not acquired; licence/attribution and exact tile coverage to be re-verified at any future acquisition. |
+| **Terrain / elevation — NASA SRTM 1 arc-second Global** | ~30 m global 1 arc-second product from the 11–22 February 2000 shuttle mission, covering ~80% of land between 60°N and 56°S; void-filled; distributed openly via USGS EarthExplorer; NASA Open Data Portal lists "License not specified" [22]. | Alternative/comparison terrain layer for contextual relief. | **Verified fact** (product/portal metadata) + **researcher recommendation** (comparison candidate only). Also a **DSM-like surface**, not a hydrologically conditioned DTM; older 2000 vintage; portal licence wording is ambiguous, so re-check distribution terms before any use. Not acquired. |
+| **Ghana Hydrological Authority (HYDRO)** | HYDRO **Hydrology Unit** collects, analyses and manages hydrological data via a nationwide observation network (water levels/streamflow, FEWS); **Drainage Unit** is a separate listed service [23]. | Institutional contextual reference for flood/drainage terminology and future validation questions. | **Verified fact** (institutional role). **No Alajo gauge record, downloadable dataset or live feed is identified** on the inspected page; no live API integration is permitted under R-03/R-02, and no real hydrological claim is made. |
+| **Synthetic rainfall / scenario forcing** | Developer-operated synthetic generator; `docs/DATA_AND_SIMULATION.md` §6.1 proposes low/medium/high rainfall intensity levels but explicitly marks probabilities, timings, report noise and parameters as not fixed. | Drives synthetic closure/hazard states in developer-operated scenarios; separates hidden truth from agent-visible reports. | **Group-leader-confirmed decision** (developer-operated simulated scenarios, no real public participants) + **unresolved question** (exact intensities, distributions and seeds). Not real gauge or forecast data; no numeric rainfall thresholds asserted. |
+
+**DSM-vs-DTM and no-hydraulic-model qualification (verified fact / researcher recommendation):** Copernicus DEM GLO-30 and NASA SRTM 1 arc-second are *digital surface models* (or surface-derived elevation products) representing the top of buildings, vegetation and infrastructure, whereas a *digital terrain model* (DTM) represents bare-earth ground; the Copernicus DEM documentation explicitly contrasts DSM and DTM products [21]. For FloodRoute, elevation is **contextual 3D relief only**, not a flood-depth or flow-velocity predictor. `docs/DATA_AND_SIMULATION.md` §6 and §11 explicitly state that the synthetic generator is a **stress-testing tool, not a hydrological model**, does not model water depth, flow velocity or drainage capacity, and that daily rainfall totals cannot drive minute-level closures; the proposal likewise treats synthetic closures as non-real flood events [27]. Consequently, **terrain rasters, proximity buffers and synthetic rainfall are not combined into any calibrated inundation or hydraulic model in this research**, and no stage/depth/radius/weight values are proposed.
+
+**Illustrative design concept:** [Geographic data and offline pipeline](../figures/R03_geographic_data_and_offline_pipeline.svg) — editable SVG showing candidate geographic layers, one-time acquisition/extraction and offline runtime separation; no real boundaries, coordinates or feature counts.
+
+### 12.3 Hazard representation: buffers, polygons and edge attributes
+
+**Group-leader-confirmed decision:** incident/hazard areas, roads, junctions and safe destinations appear in the modeled 3D representation; three workflows must distinguish closed roads from passable-hazardous roads ([§12.1](#121-evidence-status-legend-and-group-leader-confirmed-decisions)). **Unresolved question:** which representation(s) carry operational meaning in the simulation.
+
+| Representation | What it is | Strengths | Limitations and R-03 position |
+|---|---|---|---|
+| **Buffer / proximity zone** | Distance margin around a waterway, drain, incident or unsafe area (e.g., synthetic exposure proxy). | Simple to compute from OSM geometry; visually clear as a planning margin. | A buffer is **not** a flood inundation polygon or a real risk zone. Existing R-03 [§7](#7-boundary-and-buffer-requirements) explicitly forbids presenting an extraction buffer as a flood-risk zone. No radii are approved or invented. **Researcher recommendation:** at most a labelled synthetic proximity proxy; never a claimed real hazard boundary. |
+| **Hazard polygon** | Area footprint representing an affected/unsafe zone (real or synthetically generated). | Intuitive in a 3D map for showing incident extent and safe-destination exclusion. | Requires an authoritative inundation source or an explicit hydraulic model; **none has been acquired or approved**. Any scenario-generated polygon must be labelled synthetic with provenance and seed. **Unresolved question:** whether modelled hazard polygons are needed for Workflow A/B and who approves their generation rules. |
+| **Edge attributes** | Time-varying status, severity/risk, confidence and report metadata attached to road edges. | Directly consumable by B0/B1/P1/P2 cost/replanning logic; supports hidden-truth vs agent-visible-report separation in `docs/DATA_AND_SIMULATION.md` §7–§8 [27]. | Requires a frozen schema; severity in `docs/ALGORITHMS.md` §2 is a **bounded cost penalty in [0, 1], not a calibrated flood probability** [27]. **Researcher recommendation:** make edge attributes the operational routing contract, with buffers/polygons as visual/proxy context only. |
+
+**Proposed qualitative road-state taxonomy (researcher recommendation / design concept, not implemented; no numeric values):**
+
+| State | Operational meaning | Routing treatment (design intent) |
+|---|---|---|
+| **Closed / impassable** | Road cannot be traversed under the scenario (true closure in hidden truth, or reported closed to the agent). | Exclude from feasible routes; reported-closed edges receive infinite cost under `docs/ALGORITHMS.md` §2 conservative rule [27]. No finite-cost route → abstain/refer. |
+| **Passable-hazardous** | Road is traversable but carries elevated, time-dependent risk (e.g., flood/fire/heavy-rain exposure). | Not excluded; apply a risk-aware cost penalty and extra travel cost where P1/P2 or lowest-risk objective applies. Exact penalty formula, severity scale and weights are **unresolved** and must not be invented here. |
+| **Unaffected** | No hazard or closure signal for the edge at decision time. | Normal travel-cost calculation; still subject to report noise and later events. |
+
+**Time dependence and report uncertainty (verified fact from repo design [27]):** hazard state is time-varying — closures have start and reopening times, and agent-visible reports can be missed, delayed, false, conflicting or stale (`docs/DATA_AND_SIMULATION.md` §7–§8). Hidden ground truth is isolated from the agent and consumed only by the outcome simulator. **Unresolved questions:** severity scale, risk formula (`λ`), reopening/conflict rules and hazard time granularity; all explicitly deferred to R-06/R-07/R-08 and group approval.
+
+### 12.4 Three workflows versus B0/B1/P1/P2
+
+**Group-leader-confirmed decision:** the three workflows are operational use cases; B0/B1/P1/P2 remain the four algorithmic methods and are **not** replaced by the workflows; **not all four methods are risk-aware**. No numeric weights, radii, thresholds, speeds or safety margins are approved.
+
+| Workflow (group-leader-confirmed direction) | Inputs and decisions | Objective and fallback behaviour | Simulated-only boundary |
+|---|---|---|---|
+| **A — Evacuate away from an incident** | Person position, incident/affected area, nearby roads, closures and risks, candidate safe destinations **outside** the unsafe area/buffer. | Fast safe route away from the incident toward a safe destination; consider alternative destinations when the first candidate is unsafe or unreachable; abstain/refer with reason if no safe destination is reachable. | Developer-operated simulated scenarios; no real evacuation instructions to residents. |
+| **B — Travel towards a selected destination** under flood, fire or heavy rain | Selected origin and destination, current road/hazard state; **closed** vs **passable-hazardous** distinguished. | Exclude impassable roads; add extra risk/travel cost for passable-hazardous roads; choose the safest practical route; replan when new events appear. If the destination itself is unsafe or unreachable, report that explicitly and offer safe alternatives or referral rather than forcing traversal. | Simulated travel guidance; not live navigation or real-time traffic/weather. |
+| **C — Emergency-response dispatch** (Phase 1 baseline) | Locate/classify incident and severity → identify relevant agencies/resources → mapped bases → select units and routes → simulated arrival/response → replan/abstain as events change. | Select eligible simulated units and feasible routes under the confirmed multi-agency constraints ([§12.5](#125-multi-agency-resource-matrix-and-homogeneous-units-conflict)); human confirmation before any simulated alert. | No real 112/NADMO/Fire/ambulance integration; no real alerts. |
+
+**Route objectives to keep distinct (group-leader-confirmed decision):** *shortest distance*, *fastest estimated travel time* and *lowest-risk feasible route* are different objectives and must not be silently treated as the same cost. FloodRoute is therefore **not ordinary shortest-path navigation**. `docs/ALGORITHMS.md` §2–§4 defines `t(e) = length / assumed speed` and `h(n) = haversine(n, goal) / v_max`, with `docs/ALGORITHMS.md` §12 noting the unresolved choice between distance and travel time for B0/B1 and travel time preferred for comparability [27]. Any extension to Phase 2 objectives or multi-objective reporting requires group/lecturer confirmation.
+
+| Method (preserved baseline, verified from `docs/ALGORITHMS.md` §1 [27]) | Risk-aware cost | Heuristic | Replanning | Relationship to three workflows |
+|---|---|---|---|---|
+| **B0** — Uniform-Cost Search | No | None | No | Conventional non-risk-aware baseline for dispatch; may be used as a non-risk-aware comparator on a single objective, but does **not** implement hazard-aware evacuation or safest-practical-route selection. |
+| **B1** — A* with admissible heuristic | No | Straight-line distance / `v_max` | No | Isolates heuristic effect on the same non-risk-aware cost model; **not** risk-aware. |
+| **P1** — Risk-aware A* | Yes | Same admissible heuristic | No | Risk-aware cost on reports available at decision time; applicable to risk-aware variants of A/B/C without replanning. |
+| **P2** — Risk-aware A* with replanning | Yes | Same admissible heuristic | Yes, on a relevant new report | Risk-aware + event-triggered replanning from current position; applicable to evolving A/B/C scenarios. |
+
+**Fallback rule for unsafe or unreachable destinations (researcher recommendation, pending approval):** no route should be forced through a closed or unsafe area; where a destination is unsafe or unreachable, the simulated output must state the condition, present verified safe alternatives if any exist, and otherwise abstain/refer with evidence — consistent with `docs/ALGORITHMS.md` §8 abstention/referral design [27]. **Illustrative design concept:** [FloodRoute three-workflow wireframe](../figures/FloodRoute_three_workflow_wireframe.svg).
+
+### 12.5 Multi-agency resource matrix and homogeneous-units conflict
+
+**Group-leader-confirmed decision:** emergency response spans NADMO (all incident types), Fire Service (fire), and ambulances/hospitals/medical personnel when medical need exists, including relevant floods; mixed flood/fire may require all three. The four concepts below must be kept distinct:
+
+- **Agency** — the organisation (e.g., NADMO, Fire Service, medical/ambulance service).
+- **Facility** — a fixed place (e.g., hospital, fire station, base); **a hospital is a facility, not a mobile response resource**.
+- **Unit / base** — the assigned simulated unit and its origin/staging location.
+- **Mobile response resource** — the personnel/vehicle that travels (e.g., an ambulance, fire appliance, medical team or NADMO response team).
+
+| Agency / simulated resource class | Incident relevance (confirmed) | Fixed facility / base (conceptual) | Mobile response resource (conceptual) | Simulated representation and caveat |
+|---|---|---|---|---|
+| **NADMO** | Across all incident types (flood, fire, heavy rain; mixed events). | Simulated coordination/response base location, if approved. | Simulated disaster-response team/unit. | **Group-leader-confirmed decision** on relevance; **no real inventory, station list, roster, eligibility weights or counts asserted**. |
+| **Fire Service** | Fire; mixed flood/fire incidents. | Simulated fire station (facility). | Simulated fire appliance / firefighting team. | **Group-leader-confirmed decision**; no real station coverage or response-time data. |
+| **Ambulance / medical personnel** | Where medical need exists, including relevant floods; mixed incidents. | **Hospital / health facility** (fixed facility). | **Ambulance and medical personnel** (mobile response resource). | **Group-leader-confirmed decision**; a hospital is not itself a travelling unit. No real hospital capacity or ambulance inventory asserted. |
+
+**Mixed flood/fire events (group-leader-confirmed decision):** may require NADMO, Fire Service and medical/ambulance resources simultaneously; any simulated multi-agency selection must be explicitly rule-based and logged. **Unresolved questions:** eligibility rules, agency/resource ranking, multi-unit coordination, base/facility locations, travel speeds and arrival/response metrics. No real emergency service is contacted or represented as an authoritative register.
+
+**Documented conflict requiring reconciliation (verified fact, repository-internal [27]):** `docs/ALGORITHMS.md` §7 states *"Units are homogeneous in the core experiment; detailed capability, fuel, crew and equipment modelling is out of scope"*; `docs/DATA_AND_SIMULATION.md` §5 specifies *"Homogeneous responder units"* and excludes capability modelling; `docs/PROJECT_SPECIFICATION.md` records *"Homogeneous units proposed"*. This **conflicts with the 27 December 2026 group-leader-confirmed multi-agency resource distinctions**. R-03 does **not** edit those documents. **Researcher recommendation:** preserve the homogeneous-unit assumption for the original B0/B1/P1/P2 dispatch comparison until the group explicitly approves an extension, and treat multi-agency eligibility/selection as a confirmed workflow requirement whose ranking rules remain pending (DR-01/DR-08 and Issue #5). Until that conflict is resolved, do not claim that unit selection implements multi-agency capability matching.
+
+### 12.6 Practical hybrid storage, GitHub limits and offline workflow
+
+**Group-leader-confirmed decision:** hybrid storage — ordinary Git for lightweight text/small artifacts, Git LFS conditionally for selected large derived geographic datasets/assets after quota/bandwidth/team-access/file-size checks, and a separate approved storage location for very large raw OSM extracts (**provider not selected; no paid service or cost assumed**). GitHub retains acquisition instructions and provenance regardless of where binaries live.
+
+| Tier | Content | Decision status and controls |
+|---|---|---|
+| **Ordinary Git (tracked)** | Source code, documentation, tests, configuration, small synthetic datasets, case manifests, provenance YAML/JSON, checksums, reproduction scripts, small SVG figures (including the three `research/figures/` design concepts). | **Group-leader-confirmed** for this tier. No secrets, personal data or large binaries; ODbL attribution in docs/figures where OSM information is used. |
+| **Git LFS (conditional)** | Selected large **derived** geographic datasets/assets (e.g., clipped study-area PBF, cached road graph, 3D terrain/building meshes) **only if** size, quota, bandwidth, team access and licensing checks pass. | **Confirmed as conditional option, not enabled or approved for specific files.** No LFS tracking configured by R-03; requires explicit approval before use. |
+| **Separate approved storage (provider NOT selected)** | Very large **raw** OSM extracts (e.g., country-level PBF) and large raw elevation rasters. | **Group-leader-confirmed** category; exact provider, costs, access controls and retention **unresolved**. Do not assume a paid or free hosted service. |
+| **GitHub repository metadata (always tracked)** | Acquisition instructions, exact source URL and snapshot identifier, source data timestamp, acquisition timestamp, file size, SHA-256 checksum, licence/attribution and reproducible processing commands. | **Researcher recommendation** consistent with [§6](#6-recommended-acquisition-procedure), [§8](#8-provenance-metadata-template) and R-02 governance. Ensures reproducibility even when the binary is external. |
+| **Local untracked scratch** | Temporary downloads/extraction intermediates during an approved acquisition run. | Operational only; never relied on as the sole reproducibility record. |
+
+**Verified GitHub limits and LFS quotas (accessed 27 December 2026; subject to change — re-check before acquisition):**
+
+- Regular Git files: **>50 MiB** produces a Git warning (push still succeeds); **100 MiB** is a hard push block; **25 MiB** maximum via browser upload; repositories should ideally stay **<1 GB** and are strongly recommended **<5 GB** [24].
+- Git LFS billing: Free/Pro/Free Organisation accounts include **10 GiB free storage and 10 GiB free bandwidth per month**; Team/Enterprise Cloud include **250 GiB**; usage above quota is metered — with a **$0 budget** LFS usage is blocked for the rest of the calendar month, whereas a deleted budget allows billed overages. Storage/bandwidth is account-level and charged to the owner [25].
+- Consequence (**researcher recommendation**): a country-level Ghana PBF (reported 113 MB on 27 Dec 2026 [13]) exceeds the 100 MiB hard block, so it **must not** be committed to ordinary Git; it belongs in the separate approved storage tier with full provenance recorded in Git. Dated snapshots, LFS eligibility or an alternative smaller permitted source must be checked at actual acquisition time.
+
+**Practical offline-to-archive workflow (researcher recommendation; stages 1–5 belong to Issue #3/#4/#24, not R-03):**
+
+| Stage | Action | Repository artefact | Runtime network use |
+|---|---|---|---|
+| 0 | Group approves boundary, OSM roles, source and storage tier. | Approved decision in `FLOODROUTE_RESEARCH_DECISION_REGISTER.md`. | None |
+| 1 | **One-time acquisition** of a dated upstream extract outside the runtime (Issue #3). | Source URL, timestamp, size, SHA-256, licence record. | One-time, approved only |
+| 2 | Local Osmium polygon extraction and OSMnx graph / 3D-derived asset build ([§6](#6-recommended-acquisition-procedure)). | Versioned commands, tool versions, boundary hash, provenance YAML. | None (local files only) |
+| 3 | Validation: PBF/format, coordinate bounds, graph checks, attribution audit ([§9](#9-integrity-and-completeness-verification)). | Validation log and statistics (no invented values). | None |
+| 4 | Store binaries per approved tier; commit only metadata, scripts, manifests and small figures; conditional LFS only after checks. | Metadata + scripts in Git; binaries in approved store/LFS. | None |
+| 5 | **Offline runtime:** frozen local extract/graph/3D assets consumed by B0/B1/P1/P2 and workflows A/B/C; offline enforcement tests (Issue #24). | Test evidence and reproduction instructions. | **Forbidden** (no OSMnx online helpers, Overpass, geocoding, weather or routing APIs) |
+
+**Illustrative design concept:** [Hybrid data storage architecture](../figures/R03_hybrid_data_storage_architecture.svg).
+
+### 12.7 Python 3.12+ and no Apache Spark rationale
+
+**Group-leader-confirmed decision (27 December 2026):** Python 3.12+ is the supported runtime; Apache Spark is **excluded from the initial implementation** because a small local graph plus NetworkX is sufficient justification-wise; revisit Spark only if measured need arises and the group explicitly approves it.
+
+**Python 3.12+ rationale (verified fact + researcher recommendation):** OSMnx 2.2.0 requires Python >=3.12 and exposes `osmnx.graph.graph_from_pbf()` for local PBF loading [15][16]; the repository's `uv.lock` resolves OSMnx 2.2.0 for Python >=3.12 and 2.1.2 below Python 3.12 [27]. Python 3.12+ therefore aligns the declared runtime with the recommended local PBF loading path and the documented Python 3.13 local development environment.
+
+**`pyproject.toml` mismatch to resolve before implementation (verified fact [27]):** `pyproject.toml` declares `requires-python = ">=3.11"` (line 6) and Ruff `target-version = "py311"` (line 31); `docs/ARCHITECTURE.md` line 232 likewise states `Python 3.11+` with local development on Python 3.13; `uv.lock` line 3 mirrors `requires-python = ">=3.11"`. These conflict with the 27 Dec **group-leader-confirmed Python 3.12+** direction. Issue #4 must update the supported runtime metadata and regenerate/validate `uv.lock` before relying on OSMnx 2.2.0's public PBF API. **R-03 does not modify `pyproject.toml`, `uv.lock` or `docs/ARCHITECTURE.md`.**
+
+**No-Spark rationale (researcher recommendation grounded in verified repo facts):** `docs/ALGORITHMS.md` §11 notes that *"The study area is deliberately small, so running a search from each available unit is feasible"* and records nodes expanded/runtime rather than assuming efficiency; `docs/ARCHITECTURE.md` specifies a local Python command-line/notebook prototype using OSMnx and NetworkX with pytest, with no server, database or external API [27]. Under those conditions, a distributed engine adds cluster/JVM deployment, serialisation and determinism/tie-breaking overhead without a demonstrated performance requirement. Excluding Spark keeps the offline prototype reproducible and testable on a single machine. This is **not** a claim that Spark is incapable; it is an evidence-based decision to defer it unless measured graph size or runtime justifies reconsideration and explicit approval. No benchmark numbers are asserted here.
+
+### 12.8 Enhanced OSM licensing and attribution
+
+**Verified fact — core obligations [4][18][19]:** OSM data is distributed under the Open Database License 1.0 (ODbL); attribution and applicable share-alike/derived-database obligations apply. OSMF's *Licence/Attribution Guidelines* (adopted 25 June 2021, page updated 10 September 2026) specify attribution to **"OpenStreetMap"** with a clear, accessible indication/link to the ODbL (`https://www.openstreetmap.org/copyright`); **"© OpenStreetMap contributors"** may also be used where suitable [18]. The guidelines cover databases, interactive maps, static images, routing engines and **computer games/simulations**, with acceptable placement including a startup splash screen, credits page, menu or within the simulation view, with detailed licence information easy to find [18]. The **<100 features / <10,000 m² static-image attribution exemption** exists in the guidelines but **FloodRoute does not rely on it**, because the 3D environment and derived road network exceed a trivial feature reference and interactive/simulation use is explicitly covered [18].
+
+**Verified fact — Produced Work vs Derived Database [19]:** OSMF's *Produced Work* guideline (endorsed 6 June 2014) notes that PNG/JPG/PDF/SVG outputs are usually Produced Works whereas database dumps usually are not, and that ODbL §4.6 underlying database obligations remain relevant. Applying a separate software licence to FloodRoute does **not** relicense OSM data.
+
+**Implications of the three confirmed OSM roles (group-leader-confirmed roles + researcher recommendation on compliance):**
+
+| OSM role | Licensing treatment to document | Practical control |
+|---|---|---|
+| Geographical reference for 3D environment | Attribution still required where OSM-derived information is used; provenance records what was referenced or transformed. | Visible attribution in simulation credits/splash and figure captions; source/provenance entry. |
+| Real road geometry in 3D model / visual layers | If substantial extractable OSM geometry is embedded in 3D assets, assess as **Derived Database**, not merely a rendered Produced Work. | Keep 3D-derived geometry separately documented from original synthetic assets; record ODbL/share-alike analysis. |
+| Routing-graph substrate | A filtered/clipped/transformed OSM road graph is likely a **Derived Database** under ODbL [19]. | Label raw PBF, clipped PBF and cached graph separately; record checksums, source date, licence and attribution; review public distribution before publishing any derived database. |
+
+**Proposed attribution placement (researcher recommendation):** visible in-application credits/startup splash and map vicinity for interactive views; caption/attribution text in every OSM-derived SVG/map figure (the three `research/figures/` concepts include `"© OpenStreetMap contributors — ODbL"` as design-concept attribution); provenance/licence entry in dataset metadata and documentation; accessible link to `https://www.openstreetmap.org/copyright`. Original synthetic incidents, hazards, units and 3D assets must be kept clearly distinguishable so they do not obscure OSM-derived components. Share-alike interpretation for publicly distributed derived databases remains an **unresolved question** for R-02/owner confirmation; this report does not provide legal advice.
+
+### 12.9 Handbook accessibility and evidence limits
+
+- **Handbook not accessible (unresolved limitation):** `DCIT313_Semester_Project_Handbook_2026_2027.docx` was **not found locally** after a repository glob (`**/*Handbook*`) and a recursive search of the user profile's Documents, Desktop, Downloads and AppData\Local for `*DCIT313*Handbook*` and `.docx` files on 27 December 2026. R-02 cites the handbook as a ChatGPT Library source, but it could not be directly inspected in this research pass. **No handbook page number, clause, quotation, mandatory diagram list or submission rule is asserted here.** Exact course handbook requirements remain to be confirmed from the original document by the group/lecturer.
+- Official provider pages were accessed on **27 December 2026** [13][18][19][21][22][23][24][25][26]; file sizes, quotas and licence notices can change and must be re-verified at any future acquisition.
+- Copernicus DEM attribution notice and NASA SRTM portal licence wording ("License not specified") are reproduced as metadata only; redistribution terms for any elevation product must be checked before use [21][22].
+
+### 12.10 Consolidated decision and acceptance status
+
+| Category | Items | Status |
+|---|---|---|
+| **Group-leader-confirmed direction (27 Dec 2026)** | Alajo + smaller experimental area; core vs extraction boundary concept; OSM's three combined roles; 3D map layers; Workflows A/B + emergency dispatch; three distinct route objectives; multi-agency NADMO/Fire/medical resources; B0/B1/P1/P2 preserved; Python 3.12+; no Spark initially; hybrid storage tiers. | Recorded as group-leader confirmation; exact technical parameters and approvals remain pending. |
+| **Researcher recommendations (not approved)** | Geofabrik dated Ghana PBF as primary source [13][17]; Osmium `complete_ways` extraction; OSMnx 2.2.0 local `graph_from_pbf()` [15][16]; Copernicus DEM GLO-30 as contextual relief candidate [21]; edge attributes as operational hazard contract; hybrid storage workflow; ODbL attribution/derived-database controls. | **Pending group approval**; Geofabrik recommendation is **not** marked fully approved. |
+| **Unresolved / blocked** | Exact Alajo polygon, OSM relation ID, core extent, buffer distance; 3D asset pipeline; hazard/risk formula, weights, radii, thresholds, speeds; multi-agency eligibility/ranking and `docs/ALGORITHMS.md` §7 homogeneous-units conflict; `pyproject.toml`/`uv.lock` Python 3.12+ update; LFS enablement and external storage provider; share-alike interpretation; handbook requirements. | Must be decided by authorised owners before dependent implementation issues proceed. |
+| **Explicit non-completion statement** | No OSM extract, DEM raster or hydrological dataset acquired; no graph loading, 3D environment, routing, dispatch or offline-guard implementation; no source code, test, `pyproject.toml`, `uv.lock` or unrelated Issue (#3/#4/#24) edited; no runtime network dependence introduced. | **Verified** by inspection of this repository working tree and R-03 task scope. |
+
+## 13. References
 
 1. Geofabrik. *OpenStreetMap Data Download Server — Ghana.* https://download.geofabrik.de/africa/ghana/
 2. Geofabrik. *Technical Details of OpenStreetMap Extracts.* https://download.geofabrik.de/technical.html
@@ -540,8 +741,16 @@ The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 pe
 18. **OpenStreetMap Foundation.** *Licence/Attribution Guidelines*, adopted 25 June 2021, page updated 10 September 2026; includes requirements for databases, interactive maps, static images, routing engines and computer games/simulations. https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
 19. **OpenStreetMap Foundation.** *Licence/Community Guidelines/Produced Work*. Explains Produced Work versus Derivative Database distinction. https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline
 20. **OpenStreetMap Foundation.** *Planet OSM*. Global planet dataset and distribution information. https://planet.openstreetmap.org/
+21. **Copernicus Data Space Ecosystem / European Space Agency.** *Copernicus DEM — Global and European Digital Elevation Model (COP-DEM)*, accessed 27 December 2026. Documents GLO-30 global 30 m DSM derived from TanDEM-X (2011–2015), free access, DOI `10.5270/ESA-c5d3d65`, the DLR/Airbus/ESA copyright notice, DSM-vs-DTM contrast and documented absolute vertical/horizontal error bounds at 90% confidence. https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+22. **NASA Open Data Portal.** *Shuttle Radar Topography Mission (SRTM) 1-arc second Global*, accessed 27 December 2026. Documents ~30 m global coverage from the 11–22 February 2000 mission, ~80% land coverage between 60°N and 56°S, void-filling, USGS EarthExplorer distribution and "License not specified" portal status. https://data.nasa.gov/dataset/shuttle-radar-topography-mission-1-arc-second-global
+23. **Ghana Hydrological Authority (HYDRO).** *Hydrology Unit* and *Our Services — Drainage Unit*, accessed 27 December 2026. Documents the Hydrology Unit's nationwide hydrological observation/data management role (water levels, streamflow, FEWS) and lists a separate Drainage Unit; no downloadable Alajo dataset is identified. https://hydro.gov.gh/hydrology/
+24. **GitHub Docs.** *About large files on GitHub*, accessed 27 December 2026. Documents the 50 MiB warning, 100 MiB hard file limit, 25 MiB browser-upload limit and repository size recommendations. https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github
+25. **GitHub Docs.** *About billing for Git Large File Storage*, accessed 27 December 2026. Documents free storage/bandwidth quotas (10 GiB Free/Pro/Free organisation; 250 GiB Team/Enterprise Cloud), metered overages and $0-budget blocking behaviour. https://docs.github.com/en/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage
+26. **OpenStreetMap Wiki.** *Key:height*, accessed 27 December 2026. Documents `height=*` in metres by default, `building:levels=*`, `est_height=*` and `source:height=*`. https://wiki.openstreetmap.org/wiki/Key:height
+27. **FloodRoute repository files**, inspected 27 December 2026: `docs/PROJECT_SPECIFICATION.md`, `docs/DATA_AND_SIMULATION.md`, `docs/ALGORITHMS.md` (§2 cost/heuristic, §7 homogeneous units, §8 abstention, §11 complexity, §12 open questions), `docs/ARCHITECTURE.md` (§10 technology posture, Python 3.11+ line), `docs/TESTING_AND_EVALUATION.md`, `docs/DCIT313_Milestone_2_Proposal.md`, `pyproject.toml` (`requires-python = ">=3.11"`, `target-version = "py311"`), `uv.lock` (dual OSMnx 2.2.0 / 2.1.2 resolution). Internal project design documentation — not external approval evidence.
+28. **DCIT313 Semester Project Handbook 2026/2027** — **not accessible locally** in this environment (see [§12.9](#129-handbook-accessibility-and-evidence-limits)); no page or clause content is cited or asserted.
 
-## 13. Repository and Scope Traceability
+## 14. Repository and Scope Traceability
 
 This research was checked against:
 
@@ -549,14 +758,22 @@ This research was checked against:
 - `docs/DATA_AND_SIMULATION.md`
 - `docs/ALGORITHMS.md`
 - `docs/ARCHITECTURE.md`
+- `docs/TESTING_AND_EVALUATION.md`
 - `docs/DCIT313_Milestone_2_Proposal.md`
 - `pyproject.toml`
 - `uv.lock`
-- GitHub Issue #27 (R-01)
-- GitHub Issue #28 (R-02)
-- GitHub Issue #29 (R-03)
+- `research/submissions/R-01_Study_Area_Alajo_Boundary_and_Simulation_Scope.md`
+- `research/submissions/R-02_Ethics_AI_Use_Privacy_Data_Governance_and_Licensing.md`
+- `FLOODROUTE_RESEARCH_DECISION_REGISTER.md`
+- GitHub Issue #27 (R-01), Issue #28 (R-02), Issue #29 (R-03)
 
-The R-01 report is now available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 remains open. R-03's source and format recommendations can be reviewed now, but final extraction parameters and Issue #3 acquisition remain blocked on the boundary decision.
+The R-01 report is available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 remains open. R-03's source and format recommendations can be reviewed now, but final extraction parameters and Issue #3 acquisition remain blocked on the boundary decision. The DCIT313 handbook (`DCIT313_Semester_Project_Handbook_2026_2027.docx`) was **not accessible locally**; no handbook requirement is asserted ([§12.9](#129-handbook-accessibility-and-evidence-limits)).
+
+**Supporting editable diagrams (illustrative design concepts, not verified maps or screenshots):**
+
+- `research/figures/R03_geographic_data_and_offline_pipeline.svg` — [geographic data and offline pipeline](../figures/R03_geographic_data_and_offline_pipeline.svg)
+- `research/figures/FloodRoute_three_workflow_wireframe.svg` — [three-workflow wireframe](../figures/FloodRoute_three_workflow_wireframe.svg)
+- `research/figures/R03_hybrid_data_storage_architecture.svg` — [hybrid data storage architecture](../figures/R03_hybrid_data_storage_architecture.svg)
 
 **Related research and implementation tasks:**
 
@@ -572,18 +789,22 @@ R-03 does not complete or replace these implementation tasks.
 
 ---
 
-## 14. R-03 Research Completion Status (27 December 2026)
+## 15. R-03 Research Completion Status (27 December 2026)
 
-The research deliverable is prepared for group-leader review. It provides the required source comparison, recommended source and format, local-only acquisition procedure, boundary/buffer interface, provenance template, integrity checks, ODbL/attribution analysis, limitations and references.
+The finalised research deliverable is prepared for group-leader review. It provides the required source comparison, recommended source and format, local-only acquisition procedure, boundary/buffer interface, provenance template, integrity checks, ODbL/attribution analysis, three editable illustrative SVG diagrams, extended geographic/terrain/hazard/workflow/multi-agency/storage/runtime analysis, limitations and references.
+
+**Group-leader-confirmed direction recorded (26–27 December 2026):** scoped 3D Alajo modeled environment; Phase 1 simulated dispatch and Phase 2 simulated evacuation; developer-operated simulated scenarios; no real public participants; Alajo locality with core simulation boundary plus larger extraction boundary/buffer (exact geometry pending); OSM's three combined roles and confirmed 3D map layers; Workflows A/B and emergency-response dispatch with three distinct route objectives; multi-agency NADMO/Fire/medical resources; B0/B1/P1/P2 preserved; Python 3.12+ and no initial Spark; hybrid Git / conditional LFS / separate approved raw storage. These are recorded as group-leader confirmations, not approved technical specifications or lecturer technical sign-off.
 
 The following are deliberately **not** claimed as completed or approved:
 
-- No OSM data has been downloaded or acquired.
+- No OSM extract, Copernicus DEM/SRTM raster, HYDRO dataset or other geographic data has been downloaded or acquired.
 - No Alajo boundary polygon, OSM relation ID, core extent or buffer distance has been approved.
-- No OSM role (3D reference, road-geometry source, routing-graph substrate or combination) has been selected by the group.
-- No final network filter or Python runtime support decision has been adopted.
-- No raw extract or derived graph storage/distribution decision has been made.
+- The Geofabrik Ghana PBF source recommendation, Osmium extraction and OSMnx 2.2.0 local loading approach are **researcher recommendations, not a group-approved acquisition decision**.
+- No final network filter, hazard/risk formula, numeric weight, radius, threshold, speed or Python runtime metadata change has been adopted (`pyproject.toml` still declares `>=3.11` / `py311`).
+- No raw extract or derived graph storage/distribution decision has been finalised; no Git LFS enabled; no external storage provider selected.
+- No graph loader, 3D environment, routing, dispatch or offline-guard implementation has been performed; Issues #1, #3, #4 and #24 have not been edited.
+- The DCIT313 handbook was not locally accessible; its requirements are unverified.
 
-**Recommended next decisions:** review and approve the R-01 boundary and buffer; choose the OSM role(s) for the 3D simulation; approve the dated Geofabrik PBF + Osmium local extraction + OSMnx local loading approach; and resolve Python 3.11 versus 3.12+ support before Issue #3/#4 implementation. The actual download and evidence capture belong to Issue #3, not R-03.
+**Recommended next decisions:** review and approve the R-01 boundary and buffer; confirm the OSM-derived 3D geometry pipeline and attribution/derived-database controls; decide whether to approve the dated Geofabrik PBF + Osmium + OSMnx 2.2.0 approach and the hybrid storage tiers; resolve the `docs/ALGORITHMS.md` §7 homogeneous-units conflict and `pyproject.toml`/`uv.lock` Python 3.12+ mismatch; freeze hazard/risk and multi-agency rules before implementation. The actual download and evidence capture belong to Issue #3, not R-03.
 
-Submission of this research package means the research recommendation is ready for review. It does not authorise acquisition, approve a project-wide data decision, or close the dependent implementation issues.
+Submission of this research package means the research recommendation and extended analysis are ready for review. It does not authorise acquisition, approve a project-wide data decision, or close the dependent implementation issues.

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-03 — Hybrid Data Storage Architecture</title>
+  <desc id="desc">Illustrative design concept of hybrid storage: ordinary Git for lightweight text and small artifacts, conditional Git LFS for selected large derived geographic datasets, and a separate approved storage tier for very large raw OSM extracts, feeding a frozen offline local workspace. No storage provider selected, no LFS enabled, no data acquired.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5B6B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .head { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 13px; font-weight: 700; }
+      .body { font-size: 11.3px; fill: #2E3F4F; }
+      .small { font-size: 10.5px; fill: #4A5B6B; }
+      .tier { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.3; rx: 8; }
+      .flow { fill: #F2F7FB; stroke: #1E5B8C; stroke-width: 1.4; rx: 8; }
+      .offline { fill: #EDF7F1; stroke: #2E7D52; stroke-width: 1.4; rx: 8; }
+      .warn { fill: #FDF3EB; stroke: #D9822B; stroke-width: 1.4; rx: 8; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="820" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="42" class="title">FloodRoute R-03 — Hybrid Data Storage Architecture</text>
+  <text x="36" y="64" class="subtitle">Illustrative design concept (27 Dec 2026) · Group-leader-confirmed tier direction, not an approved storage configuration · No data acquired, no LFS enabled, no external provider selected</text>
+  <line x1="36" y1="78" x2="1204" y2="78" stroke="#D3DEE8" stroke-width="1"/>
+
+  <!-- Left: acquisition + manifest -->
+  <rect x="36" y="94" width="270" height="34" rx="6" fill="#14293D"/>
+  <text x="50" y="116" class="head">ONE-TIME ACQUISITION (#3)</text>
+
+  <rect x="36" y="140" width="270" height="96" class="flow"/>
+  <text x="50" y="161" class="cardtitle">Approved dated upstream source</text>
+  <text x="50" y="179" class="body">e.g., Geofabrik Ghana PBF</text>
+  <text x="50" y="197" class="small">(research recommendation only;</text>
+  <text x="50" y="211" class="small">not approved for download by R-03)</text>
+  <text x="50" y="227" class="small">Public extract omits contributor identifiers</text>
+
+  <line x1="171" y1="236" x2="171" y2="252" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="36" y="254" width="270" height="112" class="flow"/>
+  <text x="50" y="275" class="cardtitle">Provenance &amp; checksum manifest</text>
+  <text x="50" y="293" class="small">Exact source URL &amp; snapshot identifier</text>
+  <text x="50" y="309" class="small">Source data date &amp; acquisition time (UTC)</text>
+  <text x="50" y="325" class="small">File size, SHA-256, licence &amp; attribution</text>
+  <text x="50" y="341" class="small">Boundary/buffer version &amp; tool versions</text>
+  <text x="50" y="357" class="small">Reproducible local processing commands</text>
+
+  <line x1="171" y1="366" x2="171" y2="382" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="36" y="384" width="270" height="88" class="warn"/>
+  <text x="50" y="405" class="cardtitle">Approval gate before binaries</text>
+  <text x="50" y="423" class="body">Boundary approved · storage tier chosen</text>
+  <text x="50" y="439" class="body">Quota/bandwidth/access/licence checked</text>
+  <text x="50" y="457" class="small">Region: GitHub retains the manifest even when</text>
+  <text x="50" y="468" class="small">large binaries live outside ordinary Git</text>
+
+  <line x1="306" y1="310" x2="336" y2="310" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- Middle: three storage tiers -->
+  <rect x="342" y="94" width="460" height="34" rx="6" fill="#1E5B8C"/>
+  <text x="356" y="116" class="head">HYBRID STORAGE TIERS (GROUP-LEADER-CONFIRMED)</text>
+
+  <rect x="342" y="140" width="460" height="122" class="tier"/>
+  <rect x="342" y="140" width="8" height="122" fill="#1E5B8C"/>
+  <text x="362" y="162" class="cardtitle">Tier 1 · Ordinary Git (tracked)</text>
+  <text x="362" y="181" class="body">Source code, documentation, tests, configuration,</text>
+  <text x="362" y="198" class="body">small synthetic datasets, case manifests, provenance</text>
+  <text x="362" y="215" class="body">YAML/JSON, checksums, reproduction scripts, small SVG figures</text>
+  <text x="362" y="235" class="small">Controls: no secrets, no personal data, no large binaries;</text>
+  <text x="362" y="250" class="small">visible OSM attribution in figures/docs where OSM data is used</text>
+
+  <rect x="342" y="274" width="460" height="124" class="tier"/>
+  <rect x="342" y="274" width="8" height="124" fill="#0F8B8D"/>
+  <text x="362" y="296" class="cardtitle">Tier 2 · Git LFS (conditional, NOT enabled)</text>
+  <text x="362" y="315" class="body">Selected large DERIVED geographic datasets/assets:</text>
+  <text x="362" y="332" class="body">clipped study-area PBF, cached road graph, 3D meshes</text>
+  <text x="362" y="352" class="small">Only after quota, bandwidth, team-access, file-size and</text>
+  <text x="362" y="368" class="small">licensing checks plus explicit approval of tracked files</text>
+  <text x="362" y="386" class="small">No LFS objects configured by R-03</text>
+
+  <rect x="342" y="410" width="460" height="126" class="tier"/>
+  <rect x="342" y="410" width="8" height="126" fill="#D9822B"/>
+  <text x="362" y="432" class="cardtitle">Tier 3 · Separate approved storage (provider NOT selected)</text>
+  <text x="362" y="451" class="body">Very large RAW OSM extracts (e.g., country PBF)</text>
+  <text x="362" y="468" class="body">and large raw elevation rasters</text>
+  <text x="362" y="488" class="small">GitHub regular Git hard limit is 100 MiB; a reported</text>
+  <text x="362" y="504" class="small">113 MB Ghana PBF therefore cannot be committed to Git</text>
+  <text x="362" y="522" class="small">No paid or free provider/cost assumed; owner approval required</text>
+
+  <line x1="802" y1="330" x2="836" y2="330" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- Right: offline workspace -->
+  <rect x="842" y="94" width="362" height="34" rx="6" fill="#2E7D52"/>
+  <text x="856" y="116" class="head">FROZEN LOCAL OFFLINE WORKSPACE</text>
+
+  <rect x="842" y="140" width="362" height="108" class="offline"/>
+  <text x="858" y="161" class="cardtitle">Local study-area inputs</text>
+  <text x="858" y="179" class="body">Versioned clipped PBF / graph / 3D assets</text>
+  <text x="858" y="197" class="small">Extracted locally from the approved source</text>
+  <text x="858" y="213" class="small">Rebuildable from manifest + commands</text>
+  <text x="858" y="234" class="small">Derived OSM databases labelled ODbL 1.0;</text>
+  <text x="858" y="246" class="small">synthetic scenario data kept separate</text>
+
+  <line x1="1023" y1="248" x2="1023" y2="264" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="842" y="266" width="362" height="112" class="offline"/>
+  <text x="858" y="287" class="cardtitle">Simulated planning &amp; evaluation (#4/#24)</text>
+  <text x="858" y="305" class="body">B0/B1/P1/P2 · Workflows A/B/C</text>
+  <text x="858" y="323" class="small">No OSMnx online helpers, Overpass, geocoding,</text>
+  <text x="858" y="339" class="small">weather, routing or live emergency APIs</text>
+  <text x="858" y="359" class="small">Offline/no-network enforcement tests in Issue #24</text>
+
+  <line x1="1023" y1="378" x2="1023" y2="394" stroke="#4A5B6B" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="842" y="396" width="362" height="140" class="offline"/>
+  <text x="858" y="417" class="cardtitle">Reproducibility &amp; governance evidence</text>
+  <text x="858" y="435" class="small">Checksums, validation logs, experiment seeds</text>
+  <text x="858" y="451" class="small">ODbL attribution &amp; derived-database notice</text>
+  <text x="858" y="467" class="small">R-02 privacy/minimisation controls respected</text>
+  <text x="858" y="487" class="small">Re-check quotas and provider terms at actual</text>
+  <text x="858" y="503" class="small">acquisition; share-alike interpretation pending</text>
+  <text x="858" y="523" class="small">R-03 does not acquire, commit or configure any tier</text>
+
+  <!-- Bottom: verified limits & attribution -->
+  <rect x="36" y="556" width="1168" height="250" rx="8" fill="#FFFFFF" stroke="#D3DEE8" stroke-width="1.2"/>
+  <text x="52" y="579" class="cardtitle">Verified GitHub limits &amp; LFS quotas (accessed 27 December 2026; subject to change)</text>
+  <text x="52" y="599" class="body">Regular Git: &gt;50 MiB warning · 100 MiB hard push block · 25 MiB browser upload · &lt;1 GB ideal / &lt;5 GB strongly recommended repository.</text>
+  <text x="52" y="618" class="body">Git LFS: 10 GiB free storage + 10 GiB free bandwidth/month (Free, Pro, Free Organisation) · 250 GiB (Team / Enterprise Cloud) · metered overages;</text>
+  <text x="52" y="635" class="body">with a $0 budget LFS usage is blocked for the rest of the calendar month; storage/bandwidth is account-level and charged to the owner.</text>
+
+  <text x="52" y="665" class="cardtitle">Legend</text>
+  <rect x="52" y="677" width="16" height="12" fill="#F2F7FB" stroke="#1E5B8C"/>
+  <text x="74" y="687" class="small">One-time acquisition / manifest</text>
+  <rect x="290" y="677" width="16" height="12" fill="#FFFFFF" stroke="#1E5B8C"/>
+  <text x="312" y="687" class="small">Tier 1 ordinary Git</text>
+  <rect x="470" y="677" width="16" height="12" fill="#FFFFFF" stroke="#0F8B8D"/>
+  <text x="492" y="687" class="small">Tier 2 conditional LFS</text>
+  <rect x="668" y="677" width="16" height="12" fill="#FFFFFF" stroke="#D9822B"/>
+  <text x="690" y="687" class="small">Tier 3 separate approved storage</text>
+  <rect x="930" y="677" width="16" height="12" fill="#EDF7F1" stroke="#2E7D52"/>
+  <text x="952" y="687" class="small">Offline workspace</text>
+
+  <text x="52" y="713" class="small">Design concept only: no file, checksum, boundary, size, cost, quota consumption or provider choice is claimed as approved or implemented.</text>
+  <text x="52" y="734" class="small">OSM data remains ODbL 1.0 regardless of code licence; a software licence does not relicense OSM-derived databases or produced works.</text>
+  <text x="52" y="758" class="footer">Map/data attribution (design concept): &quot;OpenStreetMap&quot; / &quot;&#169; OpenStreetMap contributors&quot; — ODbL 1.0 · https://www.openstreetmap.org/copyright</text>
+  <text x="52" y="774" class="footer">OSMF Attribution Guidelines and Produced Work Guideline · No runtime network dependence introduced · Sources: GitHub Docs — About large files on GitHub; About billing for Git Large File Storage (accessed 27 Dec 2026).</text>
+</svg>

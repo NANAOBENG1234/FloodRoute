@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" role="img" aria-labelledby="title desc">
+  <title id="title">FloodRoute R-03 — Geographic Data Layers and Offline Pipeline</title>
+  <desc id="desc">Illustrative design concept showing candidate geographic layers, one-time local acquisition and extraction steps, and offline runtime separation. Not a verified map, screenshot, boundary or data-acquisition record.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5B6B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #14293D; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #4A5B6B; }
+      .colhead { font-size: 15px; font-weight: 700; fill: #FFFFFF; }
+      .cardtitle { font-size: 13px; font-weight: 700; }
+      .body { font-size: 11.5px; fill: #2E3F4F; }
+      .small { font-size: 10.5px; fill: #4A5B6B; }
+      .footer { font-size: 10.5px; fill: #4A5B6B; }
+      .box { fill: #FFFFFF; stroke: #CBD8E4; stroke-width: 1.2; rx: 8; }
+      .flow { fill: #F2F7FB; stroke: #1E5B8C; stroke-width: 1.4; rx: 8; }
+      .warn { fill: #FDF3EB; stroke: #D9822B; stroke-width: 1.4; rx: 8; }
+      .stop { fill: #FCEDEC; stroke: #C0392B; stroke-width: 1.4; rx: 8; }
+      .offline { fill: #EDF7F1; stroke: #2E7D52; stroke-width: 1.4; rx: 8; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="820" fill="#F7F9FC"/>
+  <rect x="0" y="0" width="1240" height="6" fill="#1E5B8C"/>
+
+  <text x="36" y="42" class="title">FloodRoute R-03 — Geographic Data Layers &amp; Offline Pipeline</text>
+  <text x="36" y="64" class="subtitle">Illustrative design concept (27 Dec 2026) · Not a screenshot, verified map, approved boundary or acquisition evidence · No coordinates, feature counts or results</text>
+  <line x1="36" y1="78" x2="1204" y2="78" stroke="#D3DEE8" stroke-width="1"/>
+
+  <!-- Column 1: Candidate layers -->
+  <rect x="36" y="94" width="380" height="34" rx="6" fill="#1E5B8C"/>
+  <text x="50" y="116" class="colhead">A · Candidate geographic layers (NOT ACQUIRED)</text>
+
+  <rect x="36" y="138" width="380" height="76" class="box"/>
+  <rect x="36" y="138" width="6" height="76" fill="#1E5B8C"/>
+  <text x="52" y="158" class="cardtitle">OSM roads &amp; junctions — three confirmed roles</text>
+  <text x="52" y="176" class="body">Geographical reference · real road geometry · routing graph</text>
+  <text x="52" y="194" class="small">Candidate: Geofabrik dated Ghana PBF (recommendation, not approved)</text>
+  <text x="52" y="207" class="small">Completeness &amp; access tags unverified until actual extract</text>
+
+  <rect x="36" y="222" width="380" height="62" class="box"/>
+  <rect x="36" y="222" width="6" height="62" fill="#0F8B8D"/>
+  <text x="52" y="242" class="cardtitle">OSM selected buildings &amp; landmarks</text>
+  <text x="52" y="260" class="body">Visual 3D context; optional height=* / building:levels=*</text>
+  <text x="52" y="276" class="small">Height coverage varies; no building count assumed</text>
+
+  <rect x="36" y="292" width="380" height="68" class="box"/>
+  <rect x="36" y="292" width="6" height="68" fill="#0F8B8D"/>
+  <text x="52" y="312" class="cardtitle">Waterways, rivers, drains &amp; culverts</text>
+  <text x="52" y="330" class="body">Visual drainage context; candidate synthetic proximity proxy</text>
+  <text x="52" y="348" class="small">OSM mapping may be incomplete; no Alajo drain inventory verified</text>
+
+  <rect x="36" y="368" width="380" height="88" class="box"/>
+  <rect x="36" y="368" width="6" height="88" fill="#D9822B"/>
+  <text x="52" y="388" class="cardtitle">Terrain / elevation (contextual relief only)</text>
+  <text x="52" y="406" class="body">Copernicus DEM GLO-30 (30 m DSM, candidate) · NASA SRTM 1&quot; DSM</text>
+  <text x="52" y="424" class="small">DSM includes buildings/vegetation; NOT a bare-earth DTM</text>
+  <text x="52" y="441" class="small">Too coarse for street-scale flood depth; no hydraulic model</text>
+
+  <rect x="36" y="464" width="380" height="58" class="box"/>
+  <rect x="36" y="464" width="6" height="58" fill="#4A5B6B"/>
+  <text x="52" y="484" class="cardtitle">Ghana Hydrological Authority (HYDRO)</text>
+  <text x="52" y="502" class="body">Institutional hydrology/drainage context only</text>
+  <text x="52" y="517" class="small">No downloadable Alajo dataset identified; no live feed</text>
+
+  <rect x="36" y="530" width="380" height="78" class="box"/>
+  <rect x="36" y="530" width="6" height="78" fill="#C0392B"/>
+  <text x="52" y="550" class="cardtitle">Synthetic scenario layers (developer-operated)</text>
+  <text x="52" y="568" class="body">Rainfall, incident/hazard areas, units, facilities, safe destinations</text>
+  <text x="52" y="586" class="small">Hidden truth isolated from agent reports; no real public participants</text>
+  <text x="52" y="601" class="small">No rainfall intensity, radius, weight or threshold invented here</text>
+
+  <!-- Column 2: One-time acquisition -->
+  <rect x="456" y="94" width="360" height="34" rx="6" fill="#0F8B8D"/>
+  <text x="470" y="116" class="colhead">B · One-time acquisition &amp; local build</text>
+
+  <line x1="416" y1="176" x2="450" y2="176" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="456" y="140" width="360" height="66" class="flow"/>
+  <text x="472" y="161" class="cardtitle">1 · Approved boundary &amp; buffer (R-01 / #1)</text>
+  <text x="472" y="179" class="body">Core simulation boundary + larger extraction boundary</text>
+  <text x="472" y="196" class="small">Exact polygon, OSM ID and buffer distance: PENDING approval</text>
+
+  <line x1="636" y1="206" x2="636" y2="220" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="456" y="222" width="360" height="74" class="flow"/>
+  <text x="472" y="243" class="cardtitle">2 · Dated upstream snapshot (Issue #3)</text>
+  <text x="472" y="261" class="body">Record URL, source data date, acquisition time, size, SHA-256</text>
+  <text x="472" y="279" class="small">Public extract omits OSM contributor personal metadata · ODbL 1.0</text>
+
+  <line x1="636" y1="296" x2="636" y2="310" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="456" y="312" width="360" height="70" class="flow"/>
+  <text x="472" y="333" class="cardtitle">3 · Local polygon extraction (Osmium)</text>
+  <text x="472" y="351" class="body">--strategy=complete_ways; WGS84 versioned GeoJSON</text>
+  <text x="472" y="368" class="small">Extraction margin ≠ real flood-risk zone</text>
+
+  <line x1="636" y1="382" x2="636" y2="396" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="456" y="398" width="360" height="78" class="flow"/>
+  <text x="472" y="419" class="cardtitle">4 · Local graph &amp; 3D-derived assets</text>
+  <text x="472" y="437" class="body">OSMnx 2.2.0 graph_from_pbf() · Python 3.12+ required</text>
+  <text x="472" y="455" class="small">pyproject.toml still declares &gt;=3.11 / py311 (mismatch)</text>
+  <text x="472" y="469" class="small">No online OSMnx download helper used</text>
+
+  <line x1="636" y1="476" x2="636" y2="490" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="456" y="492" width="360" height="70" class="flow"/>
+  <text x="472" y="513" class="cardtitle">5 · Validate, cache &amp; archive provenance</text>
+  <text x="472" y="531" class="body">Format, bounds, components, attributes, licence audit</text>
+  <text x="472" y="548" class="small">Hybrid storage: Git + conditional LFS + separate approved store</text>
+
+  <line x1="816" y1="527" x2="850" y2="527" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: Offline runtime -->
+  <rect x="856" y="94" width="348" height="34" rx="6" fill="#2E7D52"/>
+  <text x="870" y="116" class="colhead">C · Offline runtime (network forbidden)</text>
+
+  <rect x="856" y="140" width="348" height="82" class="offline"/>
+  <text x="872" y="161" class="cardtitle">Frozen local data &amp; 3D model</text>
+  <text x="872" y="179" class="body">Study-area PBF / graph / terrain / 3D assets</text>
+  <text x="872" y="197" class="small">All inputs versioned and hash-recorded</text>
+  <text x="872" y="213" class="small">Deterministic rebuild instructions in Git</text>
+
+  <line x1="1030" y1="222" x2="1030" y2="236" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="856" y="238" width="348" height="88" class="offline"/>
+  <text x="872" y="259" class="cardtitle">Simulated planning &amp; workflows</text>
+  <text x="872" y="277" class="body">B0 UCS · B1 A* · P1 Risk-aware A* · P2 Replanning</text>
+  <text x="872" y="295" class="body">A: evacuate away · B: travel to destination · C: dispatch</text>
+  <text x="872" y="313" class="small">Closed / passable-hazardous / unaffected edges; no live services</text>
+
+  <line x1="1030" y1="326" x2="1030" y2="340" stroke="#4A5B6B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="856" y="342" width="348" height="74" class="offline"/>
+  <text x="872" y="363" class="cardtitle">Simulated outcomes &amp; human review</text>
+  <text x="872" y="381" class="body">Explainable recommendation, abstention/referral, decision log</text>
+  <text x="872" y="399" class="small">No real alerts, no real public participants</text>
+
+  <rect x="856" y="436" width="348" height="126" class="stop"/>
+  <text x="872" y="458" class="cardtitle" fill="#A93226">Excluded from software workflow</text>
+  <text x="872" y="479" class="body">No OSMnx online helpers (graph_from_place / bbox / point)</text>
+  <text x="872" y="497" class="body">No Overpass, geocoding, weather or routing APIs</text>
+  <text x="872" y="515" class="body">No runtime downloads, live feeds or paid APIs</text>
+  <text x="872" y="538" class="small">Offline enforcement belongs to Issue #24 (R-03 does not implement it)</text>
+
+  <rect x="856" y="580" width="348" height="50" class="warn"/>
+  <text x="872" y="601" class="cardtitle">Key qualifications</text>
+  <text x="872" y="618" class="small">DSM ≠ DTM · generator ≠ hydraulic model · buffer ≠ flood polygon</text>
+
+  <!-- Bottom legend / notes -->
+  <rect x="36" y="640" width="1168" height="144" rx="8" fill="#FFFFFF" stroke="#D3DEE8" stroke-width="1.2"/>
+  <text x="52" y="662" class="cardtitle">Legend</text>
+  <rect x="52" y="674" width="16" height="12" fill="#FFFFFF" stroke="#CBD8E4"/>
+  <text x="74" y="684" class="small">Candidate layer / documentation</text>
+  <rect x="280" y="674" width="16" height="12" fill="#F2F7FB" stroke="#1E5B8C"/>
+  <text x="302" y="684" class="small">One-time local preparation</text>
+  <rect x="510" y="674" width="16" height="12" fill="#EDF7F1" stroke="#2E7D52"/>
+  <text x="532" y="684" class="small">Offline runtime</text>
+  <rect x="700" y="674" width="16" height="12" fill="#FCEDEC" stroke="#C0392B"/>
+  <text x="722" y="684" class="small">Excluded / qualification</text>
+
+  <text x="52" y="708" class="small">Evidence labels used in R-03: verified fact · researcher recommendation · group-leader-confirmed decision · unverified assumption · unresolved question.</text>
+  <text x="52" y="725" class="small">No data acquired under R-03; no Alajo polygon, OSM relation ID, buffer distance, elevation tile, feature count, risk weight or threshold is asserted.</text>
+  <text x="52" y="744" class="footer">Map/data attribution (design concept): &quot;OpenStreetMap&quot; / &quot;&#169; OpenStreetMap contributors&quot; — ODbL 1.0 · https://www.openstreetmap.org/copyright</text>
+  <text x="52" y="760" class="footer">Copernicus DEM: &#169; DLR e.V. 2010-2014 and &#169; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA (verify terms at acquisition).</text>
+  <text x="52" y="776" class="footer">NASA SRTM portal: license not specified (verify redistribution terms before any use).</text>
+</svg>
