@@ -2,8 +2,8 @@
 
 **Project:** FloodRoute — DCIT 313, University of Ghana  
 **Related issue:** [#29 — R-03 Research Assignment](https://github.com/NANAOBENG1234/FloodRoute/issues/29)  
-**Research status:** Draft for review  
-**Research date:** 25 December 2026  
+**Research status:** Revised research package for group-leader review  
+**Research date:** 25–27 December 2026  
 **Scope:** Research and recommendations only. No OSM extract has been downloaded or acquired under this task.
 
 > **Consistency note (2026-12-26, reconciled):** This R-03 draft was prepared against the currently documented FloodRoute specification (static local OSM road graph for a small Accra study area). The group leader confirmed on **26 December 2026** that the lecturer approved the FloodRoute scope direction: modeled 3D Alajo environment; Phase 1 simulated emergency dispatch/unit-resource selection/route planning and replanning; Phase 2 simulated evacuation guidance toward safer destinations; developer-operated simulated scenarios; no real public participants. This is recorded as scope-direction evidence only (no lecturer name/written approval/ethics approval/technical-detail approval claimed). The approved direction requires reconciliation with the original static-graph framing. R-03 does not resolve that conflict; boundary/source/OSM-role decisions remain pending group review and explicit approval.
@@ -20,7 +20,7 @@ Three practical approaches were considered:
 2. BBBike's custom-area extract service.
 3. A locally prepared extract from the complete OpenStreetMap planet dataset.
 
-The recommended approach is to use **Geofabrik's Ghana `.osm.pbf` extract as the primary source**, then create a smaller study-area extract locally using Osmium and the approved boundary polygon.
+The recommended approach is to use **Geofabrik's Ghana `.osm.pbf` extract as the primary source**, preserve an immutable dated snapshot, then create a smaller study-area extract locally using Osmium and the group-approved boundary polygon. Geofabrik's current page provides a mutable `ghana-latest.osm.pbf` plus dated snapshots in its directory index; on the 27 December 2026 review, the index exposed a dated `ghana-261226.osm.pbf` snapshot. This is evidence of snapshot availability, not a claim that this exact file should be acquired later. Record the exact URL and OSM data timestamp at actual acquisition [13].
 
 This approach provides a good balance of source credibility, manageable acquisition size, file-format suitability, reproducibility and compatibility with the existing Python environment.
 
@@ -28,9 +28,9 @@ The recommended processing chain is:
 
 **Geofabrik Ghana PBF → local polygon extraction → local OSMnx graph construction → graph validation → cached local graph.**
 
-The project already uses OSMnx and NetworkX. Its current lockfile resolves OSMnx 2.2.0 for Python 3.12 and later, which provides local PBF graph loading. The project's documented Python 3.13 environment therefore supports the proposed approach without introducing Pyrosm as an additional dependency.
+The project already uses OSMnx and NetworkX. OSMnx 2.2.0 exposes `osmnx.graph.graph_from_pbf()` as a public API for local PBF loading and requires Python 3.12 or later. The repository's lockfile resolves OSMnx 2.2.0 for Python 3.12+ and 2.1.2 below Python 3.12; therefore the documented Python 3.13 environment supports the proposed path, but the current `requires-python = ">=3.11"` declaration still permits Python 3.11, where this public PBF API is not available. Issue #4 must either constrain the supported runtime to Python 3.12+ or provide and test a deliberate compatible conversion/loader fallback. Do not rely on OSMnx's internal `_graph_from_pbf` function [15][16].
 
-The final extraction boundary cannot yet be confirmed because the R-01 study-area decision has not been approved. The repository still documents four candidate areas: Alogboshie, Nima, Akweteman and Alajo. The newer proposed 3D Alajo direction must be reconciled with that original scope before final acquisition.
+The lecturer-approved study-area direction is Alajo, but the exact Alajo project polygon, core experimental boundary and extraction buffer remain unapproved under R-01/#27. The repository's earlier four-area candidate list is superseded as a study-area direction, not as a boundary definition. No final extraction geometry or acquisition is authorised by this report.
 
 **Recommended decision:** adopt Geofabrik Ghana PBF as the preferred source, Osmium for local boundary extraction, PBF as the retained raw format, and OSMnx for local graph construction, subject to approval of the R-01 boundary and the acquisition procedure.
 
@@ -54,9 +54,9 @@ Users can define an area, choose an output format and request a prepared extract
 
 Its documentation states that OSM data is updated daily and that custom extraction normally takes a few minutes.
 
-This is attractive when a project needs a small, predefined geographical extract without first obtaining an entire country dataset.
+This is attractive when a project needs a small, predefined geographical extract without first obtaining an entire country dataset. The service supports PBF and several GIS/analysis formats; its instructions require an area definition, format, extract name and email address, and state that OSM data is updated daily [14].
 
-However, the team would need to preserve the exact extract file, source information, date and checksum. The service's custom extraction process does not, by itself, guarantee that another researcher can reproduce an identical extract at a later date.
+However, the team would need to preserve the exact extract file, exact polygon/area definition, source information, date and checksum. The service's custom extraction process does not, by itself, guarantee that another researcher can reproduce an identical extract at a later date. The required email address is also an avoidable personal-data disclosure compared with downloading a public country snapshot and processing it locally.
 
 Source: https://extract.bbbike.org/
 
@@ -79,14 +79,14 @@ Source: https://planet.openstreetmap.org/
 | Ghana coverage | Yes | Yes | Yes |
 | Small-area extraction | Local processing required | Custom extraction provided | Local processing required |
 | PBF support | Yes | Yes | Yes |
-| Source/update information | Regional update information and older files | Daily updates stated | Global dataset versions |
+| Source/update information | Regional page reports source data timestamp and directory provides dated snapshots | Daily updates stated; exact snapshot must be preserved | Global dataset versions |
 | Reproducibility | Good with archived source and local procedure | Depends on preserving exact extract and metadata | Good with archived source and local procedure |
 | Processing requirements | Moderate | Low initial processing | High |
 | Suitability for FloodRoute | High | High as an alternative | Low for this project |
 
 ### Comparative assessment
 
-**Geofabrik is preferred** because it provides a country-level source that can be retained and processed consistently. The team controls the boundary extraction rather than relying on a provider's custom-area processing interface.
+**Geofabrik is preferred** because it provides a country-level source that can be retained and processed consistently. The team controls the boundary extraction rather than relying on a provider's custom-area processing interface. Its public Ghana page exposes the source data timestamp, file modification time and file size, while its directory index exposes dated PBF snapshots and MD5 sidecar files [13]. The public extracts omit contributor usernames, user IDs and changeset IDs; do not use Geofabrik's internal metadata-containing extracts for this project [13][17].
 
 **BBBike is a credible fallback** where obtaining a smaller extract is operationally easier. It is also useful for independent cross-checking of geographical coverage, provided that the two extracts are not assumed to represent identical snapshots.
 
@@ -144,12 +144,12 @@ The repository's `pyproject.toml` currently specifies:
 
 The current `uv.lock` resolves:
 
-| Python environment | Locked OSMnx version |
-|---|---|
-| Python below 3.12 | 2.1.2 |
-| Python 3.12 and later | 2.2.0 |
+| Python environment | Locked OSMnx version | Local PBF public API |
+|---|---|---|
+| Python below 3.12 | 2.1.2 | Not available in the documented public API |
+| Python 3.12 and later | 2.2.0 | `osmnx.graph.graph_from_pbf()` |
 
-OSMnx 2.2.0 documents a local `graph_from_pbf()` function for constructing a graph from a PBF file.
+The OSMnx 2.2.0 user reference documents `graph_from_pbf()` in the public API. The OSMnx 2.2.0 release requires Python 3.12 or later and dropped Python 3.11 support [15][16].
 
 The project architecture identifies Python 3.13 as its local development environment. This makes the current locked OSMnx 2.2.0 version suitable for the proposed PBF workflow.
 
@@ -157,7 +157,7 @@ References:
 - https://osmnx.readthedocs.io/en/stable/user-reference.html
 - https://osmnx.readthedocs.io/en/stable/internals-reference.html
 
-**Compatibility warning:** Python 3.11 resolves OSMnx 2.1.2 in the existing lockfile. The documented PBF graph-loading function is available in OSMnx 2.2.0, not the documented 2.1.2 user reference. The team should therefore either retain the Python 3.12+ environment for this workflow or define a compatible conversion approach if Python 3.11 support is required.
+**Compatibility decision required before implementation:** The project's actual Python 3.13 environment is compatible with OSMnx 2.2.0. However, `pyproject.toml` currently advertises Python 3.11+, and the lockfile resolves OSMnx 2.1.2 on Python 3.11. Issue #4 should either (a) update the supported project runtime to Python 3.12+ and regenerate/validate the lockfile, or (b) preserve Python 3.11 support with a separately tested local conversion/loader path. Do not call the private `osmnx._osm_pbf._graph_from_pbf` internal function as an application API [15][16].
 
 ### 5.3 Recommended graph workflow
 
@@ -236,9 +236,7 @@ https://docs.osmcode.org/osmium/latest/osmium-extract.html
 
 ### Stage D — Local graph construction
 
-Use the locally stored PBF file with OSMnx.
-
-Conceptual example:
+Use the locally stored PBF file with the OSMnx 2.2.0 public API. This is a local-file reader; it does not download data.
 
 ```python
 import osmnx as ox
@@ -251,7 +249,7 @@ G = ox.graph.graph_from_pbf(
 )
 ```
 
-This is an example of local file processing, not a command to download data.
+The `drive` preset applies OSMnx's documented access filtering. The team must review whether `drive_service` or a custom, explicitly documented filter is needed for simulated emergency access. The PBF reader notes that it uses its own preset access filtering and does not evaluate customised Overpass QL access rules. Preserve all components during initial quality assessment (`retain_all=True`); do not silently keep only the largest component [15].
 
 The team should inspect the network filter, retain disconnected components during initial quality assessment and avoid silently removing smaller components before their relevance is understood.
 
@@ -270,7 +268,7 @@ The running prototype must remain independent of internet connectivity.
 
 ## 7. Boundary and Buffer Requirements
 
-The final extraction polygon must come from the approved R-01 study-area decision.
+The final extraction polygon must come from the reviewed and approved R-01 study-area decision. As of this research update, Issue #27 remains open and the R-01 report explicitly says that no final boundary polygon or buffer has been approved. Therefore, R-03 can recommend the extraction method but cannot name a polygon, buffer distance or final clipped dataset. Issue #3 must wait for the group to approve and version the core polygon and buffered extraction polygon.
 
 The repository's current data document lists four candidates:
 
@@ -431,12 +429,11 @@ Official references:
 
 - https://www.openstreetmap.org/copyright
 - https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
+- OSMF's endorsed guidance for produced works and the explicit computer games/simulations section [18].
 
 ### 10.2 Attribution
 
-The project should use an attribution statement such as:
-
-**© OpenStreetMap contributors**
+The project should use the OSMF-recommended attribution wording **“OpenStreetMap”** and make the ODbL/licence page accessible. The familiar **“© OpenStreetMap contributors”** wording may also be used where suitable, but the OSMF guideline specifies attribution to “OpenStreetMap” and a clear indication/link to the Open Database License [18].
 
 It should also make the ODbL licence accessible:
 
@@ -444,7 +441,7 @@ https://www.openstreetmap.org/copyright
 
 Attribution should be visible where the OSM-derived map or other relevant produced work is presented. A data directory or metadata record should also identify the source and licence when distributing the data.
 
-### 10.3 Derived databases and produced works
+### 10.3 Derived databases, produced works and the 3D simulation
 
 The team must distinguish between:
 
@@ -458,7 +455,7 @@ The licensing treatment of a produced visual work is not automatically identical
 
 If a derived database is publicly distributed, the ODbL share-alike requirements must be considered. A produced work may have different licensing treatment, but the underlying database obligations must not be ignored.
 
-The proposed 3D environment also requires a careful assessment of how much OSM data is incorporated and whether the distributed environment contains an extractable database.
+The 3D simulation makes the OSMF's computer-game/simulation guidance directly relevant: OSM attribution may be placed on an application-startup splash screen, in the simulation view/gameplay, on a credits page, in a menu or another suitable location; detailed licence information must be easy to find [18]. If the simulation includes a substantial extractable OSM-derived database (for example, embedded road geometry intended to be queried or reconstructed), assess it as a database/derivative database rather than assuming it is merely a rendered produced work. For an interactive map, attribution should be legible and visible in the map vicinity or another OSMF-recognised location, with access to licence details [18].
 
 The team should not assume that applying a separate software licence to FloodRoute automatically licences the OSM data.
 
@@ -495,7 +492,7 @@ This is consistent with R-02's data-governance recommendations.
 | Final study area | Pending R-01 approval |
 | Exact boundary polygon | Pending |
 | Buffer distance | Pending |
-| Primary OSM source | Geofabrik Ghana recommended |
+| Primary OSM source | Geofabrik Ghana recommended; use a preserved dated PBF snapshot, not an unrecorded mutable `latest` alias |
 | Alternative source | BBBike custom extract |
 | Raw file format | `.osm.pbf` recommended |
 | Local extraction tool | Osmium recommended |
@@ -537,6 +534,13 @@ The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 pe
 10. OSMnx. *Version 2.2.0 User Reference.* https://osmnx.readthedocs.io/en/stable/user-reference.html
 11. OSMnx. *Version 2.2.0 Internals Reference.* https://osmnx.readthedocs.io/en/stable/internals-reference.html
 12. OpenStreetMap Wiki. *Extracts and Data Downloading.* https://wiki.openstreetmap.org/wiki/Extracts
+13. **Geofabrik.** *Download OpenStreetMap data for Ghana* and raw directory index, accessed 27 December 2026. Documents the mutable latest PBF, current source-data timestamp, file metadata, dated PBF snapshots, MD5 sidecars and omission of contributor personal metadata from public extracts. https://download.geofabrik.de/africa/ghana/
+14. **BBBike.** *BBBike Extract Service — About and Help*. Documents custom polygon/area selection, PBF and other output formats, daily updates and email-based download notification. https://extract.bbbike.org/extract-dialog/en/about.html ; https://extract.bbbike.org/extract.html
+15. **OSMnx.** *Version 2.2.0 User Reference*, `osmnx.graph.graph_from_pbf()` public API. https://osmnx.readthedocs.io/en/stable/user-reference.html
+16. **Python Package Index (PyPI).** *OSMnx 2.2.0 release metadata*. Published 18 November 2026; requires Python >=3.12 and lists supported Python versions. https://pypi.org/project/osmnx/2.2.0/
+17. **Geofabrik.** *Technical Details of OpenStreetMap Extracts*. Documents PBF format and public-vs-internal metadata treatment and ODbL. https://download.geofabrik.de/technical.html
+18. **OpenStreetMap Foundation.** *Licence/Attribution Guidelines*, adopted 25 June 2021, page updated 10 September 2026; includes requirements for databases, interactive maps, static images, routing engines and computer games/simulations. https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
+19. **OpenStreetMap Foundation.** *Licence/Community Guidelines/Produced Work*. Explains Produced Work versus Derivative Database distinction. https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline
 
 ## 13. Repository and Scope Traceability
 
@@ -553,7 +557,7 @@ This research was checked against:
 - GitHub Issue #28 (R-02)
 - GitHub Issue #29 (R-03)
 
-The R-01 issue description was retrieved, but its submitted research report was not located during this review. The final R-03 recommendation therefore remains dependent on the actual R-01 findings and the group's approval of the study-area boundary.
+The R-01 report is now available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 remains open. R-03's source and format recommendations can be reviewed now, but final extraction parameters and Issue #3 acquisition remain blocked on the boundary decision.
 
 **Related implementation tasks:**
 
