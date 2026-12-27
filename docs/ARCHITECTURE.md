@@ -229,7 +229,7 @@ The initial environment is a Python package managed with `uv`:
 
 | Layer | Selected for initial development | Notes |
 |---|---|---|
-| Language | Python 3.11+ | Local development on Python 3.13 |
+| Language | Python 3.12+ | Local development on Python 3.13 |
 | Environment and lockfile | `uv` and `uv.lock` | Reproducible installs |
 | Graph representation and algorithms | NetworkX | Graph loading, traversal and baseline support |
 | OpenStreetMap access | OSMnx | Download, project and analyse the street network |

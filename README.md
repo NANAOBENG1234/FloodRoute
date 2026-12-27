@@ -252,7 +252,7 @@ The initial stack below is **selected for the development foundation**. The scaf
 
 | Layer | Selected technology | Purpose |
 |---|---|---|
-| Language | Python 3.11+ | Core implementation and experiments |
+| Language | Python 3.12+ | Core implementation and experiments |
 | Environment | uv and `uv.lock` | Reproducible virtual environment and dependency lock |
 | Road-network data | OSMnx | Download, construct, and analyse OpenStreetMap graphs |
 | Graph algorithms | NetworkX | Graph representation, traversal, and baselines |
@@ -269,7 +269,7 @@ No large language model, paid API, or production cloud service is part of the de
 
 ### Development setup
 
-**Prerequisites:** Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). The local development environment was verified on Python 3.13.13.
+**Prerequisites:** Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). The local development environment was verified on Python 3.13.13.
 
 ```bash
 # Create .venv and install the locked dependencies
