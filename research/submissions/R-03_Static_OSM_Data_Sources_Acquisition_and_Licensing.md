@@ -12,7 +12,7 @@
 
 ## 1. Executive Summary
 
-This research investigates how FloodRoute should obtain and process a reproducible, static OpenStreetMap road-network extract for its approved Accra study area.
+This research investigates how FloodRoute should obtain and process a reproducible, static OpenStreetMap extract for the lecturer-approved Alajo study-area direction. The exact core study polygon and buffered extraction polygon remain pending R-01 review and group approval.
 
 Three practical approaches were considered:
 
@@ -217,14 +217,15 @@ This procedure separates one-time data acquisition from offline project operatio
 
 ### Stage C — Local extraction
 
-Use Osmium to extract the approved buffered polygon from the Ghana PBF file.
+Use Osmium to extract the approved buffered polygon from the Ghana PBF file. The polygon must be a valid, versioned GeoJSON in WGS84 longitude/latitude coordinate order, with a closed ring and a recorded file hash. Use the `complete_ways` strategy explicitly so that ways selected by the polygon retain their referenced nodes. Osmium does not clip OSM objects and may include nodes outside the polygon; this is expected and must be distinguished from the core experimental boundary [8].
 
 Example command structure:
 
 ```bash
 osmium extract \
   --polygon approved_boundary_buffer.geojson \
-  ghana.osm.pbf \
+  --strategy=complete_ways \
+  ghana-YYYYMMDD.osm.pbf \
   --output floodroute_study_area.osm.pbf
 ```
 
