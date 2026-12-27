@@ -15,7 +15,7 @@
 
 | Research ID | GitHub issue number | Title | Proposed primary researcher | Submission status | Review status | Approval status | Related implementation issues |
 |---|---:|---|---|---|---|---|---|
-| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #1, #3, #5, #8, #10 |
+| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | SUBMITTED | NOT STARTED | NOT STARTED | #1, #3, #5, #8, #10 |
 | R-02 | [#28](https://github.com/NANAOBENG1234/FloodRoute/issues/28) | Research FloodRoute Ethics, AI-Use, Privacy, Data Governance and Licensing Requirements | Nana Obeng Agyeman — Group Leader | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #2, #25 |
 | R-03 | [#29](https://github.com/NANAOBENG1234/FloodRoute/issues/29) | Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute | Eugene Eduful — Data/Evaluation Lead | DRAFT PREPARED (not issue-submitted) | NOT STARTED | NOT STARTED | #1, #3, #4, #24 |
 | R-04 | [#30](https://github.com/NANAOBENG1234/FloodRoute/issues/30) | Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling | Henry Jagoi — Software/Testing Lead | NOT STARTED | NOT STARTED | NOT STARTED | #4, #5, #6, #7, #8 |
