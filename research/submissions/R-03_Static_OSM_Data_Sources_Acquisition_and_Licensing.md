@@ -20,7 +20,7 @@ Three practical approaches were considered:
 2. BBBike's custom-area extract service.
 3. A locally prepared extract from the complete OpenStreetMap planet dataset.
 
-The recommended approach is to use **Geofabrik's Ghana `.osm.pbf` extract as the primary source**, preserve an immutable dated snapshot, then create a smaller study-area extract locally using Osmium and the group-approved boundary polygon. Geofabrik's current page provides a mutable `ghana-latest.osm.pbf` plus dated snapshots in its directory index; on the 27 December 2026 review, the index exposed a dated `ghana-261226.osm.pbf` snapshot. This is evidence of snapshot availability, not a claim that this exact file should be acquired later. Record the exact URL and OSM data timestamp at actual acquisition [13].
+The recommended approach is to use **Geofabrik's Ghana `.osm.pbf` extract as the primary source**, preserve an immutable dated snapshot, then create a smaller study-area extract locally using Osmium and the group-approved boundary polygon. Do not treat `ghana-latest.osm.pbf` as an immutable version: the provider updates it, while the dated directory entries provide a retrievable snapshot identifier. Geofabrik's current page provides a mutable `ghana-latest.osm.pbf` plus dated snapshots in its directory index; on the 27 December 2026 review, the index exposed a dated `ghana-261226.osm.pbf` snapshot. This is evidence of snapshot availability, not a claim that this exact file should be acquired later. Record the exact URL and OSM data timestamp at actual acquisition [13].
 
 This approach provides a good balance of source credibility, manageable acquisition size, file-format suitability, reproducibility and compatibility with the existing Python environment.
 
@@ -207,13 +207,12 @@ This procedure separates one-time data acquisition from offline project operatio
 
 ### Stage B — One-time acquisition
 
-1. Open the official Geofabrik Ghana download page.
-2. Select the Ghana `.osm.pbf` file.
-3. Prefer a timestamped source file where available.
-4. Record the provider's stated data timestamp and the acquisition timestamp.
-5. Preserve the downloaded source file unchanged.
-6. Calculate its SHA-256 checksum.
-7. Record the source URL and file size.
+1. Open the official Geofabrik Ghana page and its raw directory index.
+2. Select a dated Ghana `.osm.pbf` snapshot where available; avoid relying only on the mutable `ghana-latest.osm.pbf` alias.
+3. Record the exact dated filename, full source URL, provider-stated OSM data timestamp, file modification time, file size and acquisition timestamp (UTC).
+4. Download and preserve the source file unchanged; retain the provider checksum sidecar if supplied.
+5. Independently calculate and record SHA-256 for the downloaded file; a provider MD5 sidecar is an additional transfer check, not a replacement for the project's SHA-256 provenance record.
+6. Record the tool/version and exact command used. Do not download or acquire under R-03; this procedure is for the separately approved Issue #3.
 
 ### Stage C — Local extraction
 
@@ -228,8 +227,6 @@ osmium extract \
   ghana-YYYYMMDD.osm.pbf \
   --output floodroute_study_area.osm.pbf
 ```
-
-The default complete-ways extraction strategy should be retained or explicitly specified. This is important because a road way may cross the polygon boundary and depend on nodes outside it.
 
 Osmium documentation:
 
@@ -515,7 +512,7 @@ I recommend that FloodRoute adopt the following approach:
 8. Apply ODbL attribution and document derived-database obligations.
 9. Keep all data access outside the running prototype; no online downloads or API calls at runtime.
 
-**Decision status:** Research recommendation only. It is not yet an approved project-wide decision.
+**Decision status:** Research recommendation only. It is not yet an approved project-wide decision. The lecturer-approved Alajo direction is recorded, but the exact boundary and buffer remain pending R-01/#27. R-02 has been submitted and Issue #28 closed; its governance recommendations inform this package but do not themselves approve the acquisition.
 
 The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 performs the actual acquisition.
 
@@ -542,6 +539,7 @@ The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 pe
 17. **Geofabrik.** *Technical Details of OpenStreetMap Extracts*. Documents PBF format and public-vs-internal metadata treatment and ODbL. https://download.geofabrik.de/technical.html
 18. **OpenStreetMap Foundation.** *Licence/Attribution Guidelines*, adopted 25 June 2021, page updated 10 September 2026; includes requirements for databases, interactive maps, static images, routing engines and computer games/simulations. https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
 19. **OpenStreetMap Foundation.** *Licence/Community Guidelines/Produced Work*. Explains Produced Work versus Derivative Database distinction. https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline
+20. **OpenStreetMap Foundation.** *Planet OSM*. Global planet dataset and distribution information. https://planet.openstreetmap.org/
 
 ## 13. Repository and Scope Traceability
 
@@ -560,8 +558,10 @@ This research was checked against:
 
 The R-01 report is now available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 remains open. R-03's source and format recommendations can be reviewed now, but final extraction parameters and Issue #3 acquisition remain blocked on the boundary decision.
 
-**Related implementation tasks:**
+**Related research and implementation tasks:**
 
+- Issue #27 / R-01 — Study-area rationale and boundary evidence (report submitted; issue remains open pending review and boundary approval).
+- Issue #28 / R-02 — Ethics, AI-use, privacy, data governance and licensing (report submitted; issue closed at group leader's direction; institutional/owner determinations remain pending).
 - Issue #1 — Select and document the final Accra study area.
 - Issue #3 — Acquire a static local OSM extract and record data-access evidence.
 - Issue #4 — Implement the OSM graph loader and validation.
