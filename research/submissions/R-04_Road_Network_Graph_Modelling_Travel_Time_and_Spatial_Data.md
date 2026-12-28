@@ -604,6 +604,8 @@ The main alternatives are summarised in §§1, 5, 8, and 9. The key trade-off is
 4. **Snapping example:** point P projects to a location 55 m from nearest road edge in EPSG:32630 => accepted if `D_max_m >= 55`; point Q is 360 m away => rejected as `unsnappable_location` when `D_max_m < 360`.  
 5. **Parallel-edge deterministic collapse example:** choose edge with minimum `travel_time_s` (18.0 s over 28.8 s), tie-break by `length_m`, then key.
 
+> This is an illustrative collapse rule for a purpose-specific derived `DiGraph` export only; it must never collapse the canonical `MultiDiGraph` used for routing, where parallel edges remain independently available for closure and hazard evaluation.
+
 ## Technical recommendations
 
 - Use `networkx.MultiDiGraph` canonical graph; no undirected canonical graph.
