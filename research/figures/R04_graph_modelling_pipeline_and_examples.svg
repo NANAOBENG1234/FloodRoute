@@ -68,7 +68,7 @@
   <rect x="1110" y="145" width="180" height="70" class="gate"/>
   <text x="1200" y="170" text-anchor="middle" class="label">Validate graph</text>
   <text x="1200" y="188" text-anchor="middle" class="label">connectivity/attrs/CRS</text>
-  <text x="1200" y="205" text-anchor="middle" class="small">fail or flag per rule</text>
+  <text x="1200" y="205" text-anchor="middle" class="small">fatal/quarantine/warn by rule</text>
 
   <rect x="1320" y="145" width="210" height="70" class="out"/>
   <text x="1425" y="170" text-anchor="middle" class="label">Frozen graph + manifest</text>
@@ -122,16 +122,16 @@
   <circle cx="690" cy="650" r="20" class="node2"/><text x="690" y="655" text-anchor="middle" class="small">N5</text>
   <circle cx="690" cy="740" r="20" class="node2"/><text x="690" y="745" text-anchor="middle" class="small">N6</text>
   <path d="M690,670 L690,720" class="edge"/><text x="705" y="700" class="tiny">isolated component</text>
-  <text x="610" y="775" class="tiny" fill="#b91c1c">Disconnected from main component: report/prune by rule.</text>
+  <text x="610" y="775" class="tiny" fill="#b91c1c">Disconnected component: report; no silent prune (approved exclusion only).</text>
 
   <rect x="70" y="730" width="500" height="52" class="note"/>
   <text x="85" y="750" class="small">MultiDiGraph key example: edge (N3,N4,k=0) and (N3,N4,k=1) are distinct directed edges.</text>
-  <text x="85" y="768" class="small">DiGraph collapse (if used later) must be deterministic: keep minimum travel_time_s, then length_m, then stable key.</text>
+  <text x="85" y="768" class="small">Canonical MultiDiGraph is never collapsed. Optional derived DiGraph export only: deterministic rule by objective.</text>
 
   <!-- Snapping/projection example -->
   <rect x="830" y="370" width="730" height="430" class="box"/>
-  <text x="850" y="398" class="label" style="font-weight:700">C. Illustrative CRS projection and snapping example (not Alajo)</text>
-  <text x="850" y="418" class="small">Store raw coordinates as WGS84/EPSG:4326; project to EPSG:32630 (metres) for distance/snapping.</text>
+  <text x="850" y="398" class="label" style="font-weight:700">C. Illustrative CRS projection and nearest-node MVP snapping (not Alajo)</text>
+  <text x="850" y="418" class="small">WGS84/EPSG:4326 input; project to EPSG:32630 for distances. MVP = nearest node; edge mode optional only.</text>
 
   <!-- axes / projected frame -->
   <rect x="900" y="470" width="430" height="260" fill="#fcfcfd" stroke="#94a3b8"/>
@@ -146,12 +146,13 @@
   <circle cx="1240" cy="540" r="7" class="node"/><text x="1248" y="538" class="small">B (projected)</text>
   <text x="1085" y="585" class="tiny" fill="#1d4ed8">candidate road edge geometry</text>
 
-  <!-- incident point -->
+  <!-- incident point (nearest-node MVP) -->
   <circle cx="1125" cy="650" r="7" class="poi"/><text x="1135" y="668" class="small">P incident (WGS84 input)</text>
-  <line x1="1125" y1="650" x2="1120" y2="596" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4"/>
-  <circle cx="1120" cy="596" r="5" fill="#dc2626"/>
-  <text x="1128" y="596" class="tiny" fill="#b91c1c">nearest point on edge</text>
-  <text x="1140" y="625" class="tiny" fill="#b91c1c">d = 55 m (example)</text>
+  <line x1="1125" y1="650" x2="1240" y2="540" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text x="1188" y="628" class="tiny" fill="#b91c1c">MVP: distance to node B = 55 m</text>
+  <text x="1188" y="642" class="tiny" fill="#b91c1c">select node B (if within D_max)</text>
+  <text x="1010" y="610" class="tiny" fill="#64748b">Optional edge alternative (not MVP):</text>
+  <text x="1010" y="624" class="tiny" fill="#64748b">edge (A,B,k=0) nearest point 40 m</text>
 
   <!-- far point -->
   <circle cx="1500" y="700" r="7" class="poi"/><text x="1340" y="720" class="small">Q far point (example)</text>
@@ -160,16 +161,16 @@
   <text x="1295" y="658" class="tiny" fill="#b91c1c">=> unsnappable: ABSTAIN/REFER</text>
 
   <rect x="850" y="745" width="690" height="40" class="note"/>
-  <text x="865" y="765" class="small">Deterministic snapping (proposed): project to EPSG:32630; compute Euclidean distance in metres;</text>
-  <text x="865" y="781" class="small">select nearest within D_max; tie-break distance,(u,v,k),offset; no snap outside D_max.</text>
+  <text x="865" y="765" class="small">MVP nearest-node: project to EPSG:32630; Euclidean distance to nodes; select nearest within D_max;</text>
+  <text x="865" y="781" class="small">tie-break distance (0.001 m) then node id. Optional edge: (u,v,k),offset_m. No snap outside D_max.</text>
 
   <!-- Footer note -->
   <rect x="40" y="830" width="1520" height="320" class="note"/>
   <text x="60" y="860" class="label" style="font-weight:700">D. Illustrative worked values (examples only; not project defaults)</text>
   <text x="60" y="885" class="small">Travel time: length_m = 150 m, assumed speed = 30 km/h = 8.333... m/s, travel_time_s = length_m / speed_mps = 150 / 8.333... = 18.0 s.</text>
-  <text x="60" y="907" class="small">Unit check: metres / (metres/second) = seconds. B0/B1 must use same unit system as chosen objective (distance m or travel time s; decision pending R-05/DR-04).</text>
+  <text x="60" y="907" class="small">Unit check: metres / (metres/second) = seconds. length_m is complete projected geometry length (not endpoint chord for curved edges). B0/B1 objective pending (R-05/DR-04).</text>
   <text x="60" y="929" class="small">Snapping: D_max is a configurable parameter (not selected). Example accepts P at 55 m; rejects Q at 360 m. Real threshold requires approved data/validation.</text>
-  <text x="60" y="951" class="small">Invalid speed example: raw maxspeed="0" or unparsable value => flag invalid, apply deterministic fallback by road class or reject edge by policy; never silently coerce to a plausible-looking value.</text>
+  <text x="60" y="951" class="small">Invalid speed: flag invalid/unparsable maxspeed or operating-speed input; keep raw/parse status; use approved operating-speed fallback/reject; never treat legal maxspeed as operating speed.</text>
   <text x="60" y="985" class="small" style="font-weight:700">Evidence/approval status:</text>
   <text x="60" y="1007" class="small">This diagram is a research recommendation artifact for Issue #30. It does not acquire OSM data, does not implement code, and does not record RESEARCH ACCEPTED or DECISION APPROVED.</text>
   <text x="60" y="1029" class="small">Unrelated dirty/untracked working-tree files were not staged or modified for this submission.</text>
