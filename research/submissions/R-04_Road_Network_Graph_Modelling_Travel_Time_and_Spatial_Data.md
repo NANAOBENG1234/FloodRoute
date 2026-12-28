@@ -74,11 +74,12 @@
 | `highway` | str or list[str] | yes | OSM highway class used for inclusion/speed defaults. |
 | `oneway` | bool/string-normalised | yes | Normalised directionality decision (see §4). |
 | `length_m` | float, metres | yes | Physical edge length in metres; must be > 0. |
-| `speed_mps` | float, m/s | yes (after costing) | Resolved speed used by cost model; source recorded. |
-| `speed_kph` | float, km/h | optional | Human-readable companion value; not used in formula. |
-| `travel_time_s` | float, seconds | yes (after costing) | `length_m / speed_mps`. |
-| `maxspeed_raw` | str/number/null | optional | Raw OSM maxspeed tag if present. |
-| `speed_source` | enum | yes | `osm_maxspeed`, `class_default`, `fallback_default`, `rejected` etc. |
+| `maxspeed_raw` | str/number/null | optional | Raw OSM `maxspeed` tag as stored (legal/posted speed-limit tag; not operating speed). |
+| `legal_maxspeed_mps` | float, m/s | conditional | Parsed legal/posted speed limit in m/s when `maxspeed_raw` is reliably parseable; otherwise null. Never treated as measured operating speed. |
+| `speed_mps` | float, m/s | yes (after costing) | **Modelled operating speed** used in travel-time calculation; source recorded. Not a measured traffic speed. |
+| `speed_kph` | float, km/h | optional | Human-readable companion value for `speed_mps` (modelled operating speed); not used in formula. |
+| `travel_time_s` | float, seconds | yes (after costing) | `length_m / speed_mps` using the modelled operating speed. |
+| `speed_source` | enum | yes | E.g. `class_operating_default`, `approved_profile_default`, `capped_by_legal_maxspeed` (only if explicitly approved), `fallback_default`, `rejected` etc. Do not use `osm_maxspeed` to imply the legal limit is the operating speed. |
 | `access` / mode tags | str/null | conditional | Preserve relevant access/vehicle restrictions used by filter. |
 | `geometry` | LineString (WGS84) | recommended | Original linestring when available; simplifies snapping/plotting. |
 | `name` / `ref` | str/null | optional | Debug/reporting only; not routing-critical. |
@@ -106,9 +107,10 @@ edge = {
     "highway": "residential",
     "oneway": False,
     "length_m": 150.0,
-    "maxspeed_raw": None,
-    "speed_mps": 8.3333333333,     # 30 km/h assumption - illustrative, NOT approved
-    "speed_source": "class_default",
+    "maxspeed_raw": "50",            # raw OSM legal/posted speed-limit tag (if present)
+    "legal_maxspeed_mps": 13.8889,   # parsed legal limit only; NOT measured operating speed
+    "speed_mps": 8.3333333333,       # modelled operating speed - illustrative, NOT approved
+    "speed_source": "class_operating_default",  # approved synthetic class operating-speed table (pending approval)
     "travel_time_s": 18.0,
     "geometry": "LINESTRING (-0.210456 5.600123, -0.209900 5.600900)", # WGS84
     "access": None,
@@ -116,7 +118,7 @@ edge = {
 }
 ```
 
-**[Assumption]** The 30 km/h / 150 m values are illustrative only. No real Accra speed, road class default, or measured edge length is claimed.
+**[Assumption]** The 50 km/h legal-limit parse and 30 km/h modelled operating-speed values are illustrative only. No real Accra legal-speed coverage, operating speed, road-class default, or measured edge length is claimed. A legal maxspeed is not used as measured/actual operating speed.
 
 ### Research Question 2 answer
 
@@ -134,7 +136,7 @@ The minimum required edge attributes for Issue #4 implementation and B0/B1/P1/P2
 | Identity/provenance | `u,v,key,osmid,source_extract` | Stable route reconstruction, audit, reproducibility. |
 | Topology/direction | `oneway`, `highway`, access tags used | Enforces legal direction and inclusion. |
 | Distance objective | `length_m` | B0/B1 distance mode, snapping distance, sanity checks. |
-| Time objective | `speed_mps`, `speed_source`, `travel_time_s` | B0/B1 travel-time mode; comparable to A* heuristic denominated by speed. |
+| Time objective | `maxspeed_raw`, `legal_maxspeed_mps`, `speed_mps`, `speed_source`, `travel_time_s` | Separates posted/legal speed limit from modelled operating speed; supports auditable travel-time calculation. |
 | Geometry/CRS | `geometry` (or endpoint coords), graph CRS metadata | Projection, snapping, plotting, 3D reference. |
 | Validation flags | `is_valid`, `validation_notes` (or separate report) | Makes invalid/assumed values auditable; no silent repair. |
 
@@ -190,7 +192,7 @@ This section answers the "what attributes are required" part; road-class rules a
 | `motorway`, `trunk`, `primary`, `secondary`, `tertiary`, `unclassified`, `residential` | Include | Core driveable network classes. [OSM-HWY] |
 | `motorway_link` ... `tertiary_link` | Include | Connectors/ramps; needed for continuity. [OSM-HWY] |
 | `living_street` | Include with caution | Low-speed driveable street; speed assumption must be conservative. [OSM-HWY] |
-| `service` | Include by default for MVP, but flag separately | Often needed for facility access/last-metre connectivity; may include parking/driveways. Can be excluded by config in sensitivity runs. [OSM-HWY] |
+| `service` | **Conditional / configurable (approval required)** | May be needed for facility access/last-metre connectivity, but may include parking/driveways/private access; include only under an approved access/connectivity policy and explicit configuration. [OSM-HWY] |
 | `road` / `track` | Exclude by default; allow only by explicit reviewed exception | `road` is unknown classification; `track` may be unsuitable for emergency vehicles. [OSM-HWY] |
 | `pedestrian`, `footway`, `path`, `steps`, `cycleway`, `bridleway`, `corridor`, `busway` (unless explicitly allowed) | Exclude | Not suitable for ordinary vehicle routing baseline. [OSM-HWY] |
 | `construction`, `proposed` | Exclude | Not reliably traversable existing roads. [OSM-HWY] |
@@ -201,14 +203,14 @@ This section answers the "what attributes are required" part; road-class rules a
 - Apply `access`, `motor_vehicle`, `vehicle`, and emergency-specific tags conservatively. If `access=no/private` or relevant vehicle access is denied, exclude unless project explicitly models authorised emergency access (unresolved policy).
 - Do not assume emergency vehicles may use all restricted roads.
 - Keep the filter deterministic and versioned in config.
-- Record the selected network preset/rule set in the graph manifest (e.g., "driveable baseline v0, service included, track excluded").
+- Record the selected network preset/rule set in the graph manifest (e.g., "driveable baseline v0, service roads = excluded by default unless approved access/connectivity rule says include, track excluded").
 
 **[Verified evidence]** OSM access tagging is mode-specific and context-dependent; OSM highway values classify road type but do not alone prove legal routability in every case. OSMnx PBF loading supports network presets (`drive`, `drive_service`, `all`, etc.) and warns that PBF preset filtering uses default private-rule handling when `default_access` is customised. [OSM-ACCESS] [OSM-HWY] [OSMNX-PBF]
 
 ### 5.3 Research Question 3 answer
 
 **Q3. Which road classes should be included or excluded?**  
-**[Research recommendation]** Include driveable `motorway`-to-`residential` classes and links; include `service` for MVP connectivity but label it explicitly; exclude non-vehicle classes (`footway/path/steps/cycleway/pedestrian/...`), `construction/proposed`, and by default `road/track` unless reviewed. Final class list requires group approval before Issue #4.
+**[Research recommendation]** Include driveable `motorway`-to-`residential` classes and links; treat `service` roads as conditional/configurable only under an approved access/connectivity policy (not universally included); exclude non-vehicle classes (`footway/path/steps/cycleway/pedestrian/...`), `construction/proposed`, and by default `road/track` unless reviewed. Final class list requires group approval before Issue #4.
 
 ---
 
@@ -219,13 +221,15 @@ This section answers the "what attributes are required" part; road-class rules a
 **[Research recommendation]** Use SI units end-to-end:
 
 - `length_m` = edge length in metres (`m`)
-- `speed_mps` = resolved travel speed in metres per second (`m/s`)
+- `speed_mps` = **modelled operating speed** in metres per second (`m/s`) (not a legal limit and not a measured traffic speed)
 - `travel_time_s` = travel time in seconds (`s`)
 
 ```text
 speed_mps = speed_kph * 1000 / 3600
 travel_time_s = length_m / speed_mps
 ```
+
+`maxspeed`/`legal_maxspeed_mps` may be stored as a legal/posted reference, but it is not automatically substituted for `speed_mps`.
 
 For the distance objective (if selected by B0/B1):
 
@@ -241,14 +245,14 @@ time_cost_s = travel_time_s
 
 ### 6.2 Worked calculation (illustrative)
 
-**[Assumption / illustrative example]** A residential edge has `length_m = 150.0` and an assumed class speed of `30 km/h`:
+**[Assumption / illustrative example]** A residential edge has `length_m = 150.0` and an assumed class operating speed of `30 km/h` (synthetic assumption, not measured and not derived from legal maxspeed):
 
 ```text
 speed_mps = 30 * 1000 / 3600 = 8.333...
 travel_time_s = 150.0 / 8.333... = 18.0 seconds
 ```
 
-Another example: `length_m = 84 m`, assumed `50 km/h` (`13.888... m/s`) gives `84 / 13.888... = 6.048 s`.
+Another example: `length_m = 84 m`, assumed modelled operating speed `50 km/h` (`13.888... m/s`) gives `84 / 13.888... = 6.048 s`.
 
 **Unit check:** `m / (m/s) = s`.
 
@@ -261,48 +265,63 @@ Another example: `length_m = 84 m`, assumed `50 km/h` (`13.888... m/s`) gives `8
 ### Research Question 5 answer
 
 **Q5. How should travel time be calculated?**  
-`travel_time_s = length_m / speed_mps`, with `speed_mps` derived from a validated speed source. This is deterministic, unit-consistent, and compatible with the existing FloodRoute A* heuristic.
+`travel_time_s = length_m / speed_mps`, where `speed_mps` is the modelled operating speed selected by an approved deterministic policy. Legal/posted `maxspeed` may be recorded as reference/constraint input but is not automatically the operating speed. This is deterministic, unit-consistent, and compatible with the existing FloodRoute A* heuristic.
 
 ---
 
 ## 7. Missing-speed policy
 
-### 7.1 Deterministic speed-source precedence (proposed)
+### 7.1 Legal speed limit vs modelled operating speed
 
-**[Research recommendation]** Resolve `speed_mps` in this order:
+**[Verified evidence]** OSM `maxspeed` is the posted/legal speed limit tag (or an explicitly tagged speed-limit value) and may be missing, unit-specific, or special-valued; it is not a measured traffic-speed dataset. [OSM-MAXSPEED]
 
-1. **Parsed OSM `maxspeed`** when present, parseable, and within configured plausible bounds for the mode/context.
-2. **Approved road-class default table** (from R-04/Issue #5 decision) keyed by `highway` class.
-3. **Conservative fallback default** only if class is unknown/missing and the edge is intentionally retained; mark `speed_source=fallback_default` and emit validation warning.
-4. **Reject/fail edge** if no defensible speed can be assigned under the approved policy.
+**[Research recommendation]** FloodRoute must separate these concepts:
+- `maxspeed_raw` / `legal_maxspeed_mps`: posted/legal limit reference (when available and parseable).
+- `speed_mps`: **modelled operating speed** used for `travel_time_s` (synthetic assumption/profile, not measured).
+- `speed_source`: where the modelled operating speed came from.
+
+Do not automatically use a legal `maxspeed` as `speed_mps`. Do not label a parsed `maxspeed` as observed/measured/actual operating speed.
+
+### 7.2 Deterministic speed-source precedence (proposed)
+
+**[Research recommendation]** Resolve **modelled operating speed** (`speed_mps`) in this order:
+
+1. **Approved synthetic road-class operating-speed table/profile** (Issue #5 / group decision) keyed by `highway` class and context needed by the approved model. This is the proposed baseline for travel-time estimation.
+2. **Approved conservative fallback operating-speed value/profile** only when the class is unknown/missing but the edge is intentionally retained; mark `speed_source=fallback_default` and emit a validation warning.
+3. **Reject/fail edge (or mark unusable for time objective)** if no defensible approved operating-speed assumption exists.
+
+Separately parse and retain `maxspeed_raw` / `legal_maxspeed_mps` when available as legal-limit evidence/reference.
+
+**Optional cap rule (NOT approved):** If the group later approves it, a modelled operating speed may be capped at `legal_maxspeed_mps` (or another approved relation) as an explicit assumption. This must not be applied silently, must be recorded (e.g. `speed_source=capped_by_legal_maxspeed`), and must state the assumption that the cap is a policy constraint, not an observed speed. Emergency-vehicle speed assumptions must remain separate and must not assume legal limits may be exceeded.
 
 No value is silently invented as a measured local speed.
 
-### 7.2 Invalid/implausible speed handling
+### 7.3 Invalid/implausible speed handling
 
 **[Research recommendation]** Treat as invalid and do not use directly:
-- missing/unparseable maxspeed (`""`, `"none"`, unknown text token not mapped);
-- zero or negative speeds;
-- speeds above a configured hard cap (cap value requires approval);
-- speeds below a configured minimum plausibility floor when clearly erroneous;
+- missing/unparseable `maxspeed` where parsing is attempted (`""`, unknown token not mapped by an explicit rule);
+- zero or negative speeds (legal-limit parse or operating-speed candidate);
+- operating-speed values above an approved hard cap (cap value requires approval);
+- operating-speed values below an approved minimum plausibility floor when clearly erroneous;
 - contradictory multi-value tags that cannot be deterministically parsed.
 
 Policy:
 - record raw value (`maxspeed_raw`), parse status, and reason;
-- replace with class default or reject per approved rule;
+- keep `legal_maxspeed_mps` null when parsing is unreliable/unsupported;
+- select modelled operating speed from approved operating-speed defaults/profile or reject per approved rule;
 - never coerce invalid values into a guessed "reasonable" number without logging.
 
 **[Verified evidence]** OSM `maxspeed` values may use `km/h` (default on many roads), `mph`, or special values such as `walk`; parsing must handle unit/tag conventions explicitly. [OSM-MAXSPEED]
 
-### 7.3 Missing-speed default table status
+### 7.4 Missing-speed default table status
 
-**[Unresolved issue]** No speed-by-road-class table is approved in the repo. `docs/DATA_AND_SIMULATION.md` §12 and `docs/ALGORITHMS.md` §12 list assumed speeds as unresolved; R-04 provides the policy/units, not the approved numeric defaults.
+**[Unresolved issue]** No road-class operating-speed table is approved in the repo. `docs/DATA_AND_SIMULATION.md` §12 and `docs/ALGORITHMS.md` §12 list assumed speeds as unresolved; R-04 provides the policy/units/field separation, not approved numeric defaults, caps, or legal-limit combination rules.
 
 ### Research Questions 6 and 7 answer
 
-**Q6. How should missing speed information be handled?** Use a deterministic precedence: valid parsed OSM maxspeed -> approved class default -> explicit conservative fallback or reject. Always record `speed_source`.
+**Q6. How should missing speed information be handled?** Use a deterministic modelled-operating-speed policy: approved synthetic road-class operating-speed table/profile -> approved conservative fallback (if explicitly allowed) -> reject/fail when no defensible assumption exists. Parse/retain `maxspeed` separately as legal/posted reference when available; do not auto-substitute it as operating speed. Always record `speed_source`.
 
-**Q7. How should invalid or implausible speed values be handled?** Flag as invalid, do not use raw value, apply deterministic fallback/rejection rule, and emit a validation record. No silent coercion.
+**Q7. How should invalid or implausible speed values be handled?** Flag as invalid, do not use raw/invalid value, keep parse status, and apply deterministic fallback/rejection per approved rule. No silent coercion. Invalid/unparseable `maxspeed` must not be converted into a guessed operating speed.
 
 ---
 
@@ -427,8 +446,8 @@ No silent repair for geometry/topology/costs. Any normalisation (tag parsing, sp
 - [ ] **Lengths:** `length_m` finite and `> 0`; no zero/negative/NaN lengths.
 - [ ] **Directionality:** oneway/access tags parsed deterministically; no forbidden reverse edge emitted.
 - [ ] **Road classes:** only approved highway classes retained; excluded classes counted/reported.
-- [ ] **Speeds:** `speed_mps > 0`, source recorded; invalid/missing raw speeds handled by policy.
-- [ ] **Travel time:** `travel_time_s = length_m / speed_mps` within floating tolerance.
+- [ ] **Speeds:** `speed_mps > 0` (modelled operating speed), `speed_source` recorded; `maxspeed_raw`/`legal_maxspeed_mps` retained separately when present; no legal maxspeed auto-used as operating speed.
+- [ ] **Travel time:** `travel_time_s = length_m / speed_mps` within floating tolerance (uses modelled operating speed only).
 - [ ] **Duplicates/self-loops:** duplicates resolved by key/policy; self-loops excluded or justified.
 - [ ] **Connectivity:** component counts/sizes reported; selected component policy recorded.
 - [ ] **Snapping readiness:** nearest-node/edge index buildable in projected CRS; unsnappable cases return structured refusal.
@@ -471,12 +490,14 @@ edge_row = {
     "highway": "primary",
     "oneway": True,
     "length_m": 84.0,
-    "speed_mps": 13.8888888889,   # 50 km/h illustrative
-    "speed_source": "class_default",
-    "travel_time_s": 6.048,
+    "maxspeed_raw": "50",                 # legal/posted tag if present (illustrative)
+    "legal_maxspeed_mps": 13.8888888889,   # parsed legal limit only; not operating speed
+    "speed_mps": 11.1111111111,            # 40 km/h modelled operating speed (illustrative, NOT approved)
+    "speed_source": "class_operating_default",
+    "travel_time_s": 7.56,
     "geometry_wkt": "LINESTRING(-0.209900 5.600900, -0.209300 5.601300)",
     "is_valid": True,
-    "validation_notes": []
+    "validation_notes": ["legal_maxspeed_mps retained as reference; operating speed not auto-set from maxspeed"]
 }
 ```
 
@@ -501,7 +522,7 @@ validation_report = {
 
 Small directed network (matches the figure):
 
-| Edge | Direction | oneway | length_m | speed (illustrative) | travel_time_s |
+| Edge | Direction | oneway | length_m | modelled operating speed (illustrative assumption) | travel_time_s |
 |---|---|---:|---:|---:|---:|
 | N1-N2 (A) | N1->N2 | no | 120 | 30 km/h = 8.333 m/s | 14.4 |
 | N1-N2 (A rev) | N2->N1 | no | 120 | 30 km/h = 8.333 m/s | 14.4 |
@@ -559,11 +580,11 @@ Interpretation:
 
 ## Executive summary
 
-FloodRoute needs a reproducible, offline, directed road graph with explicit units and validation rules before Issues #4–#8 can be implemented. This R-04 package recommends a **`networkx.MultiDiGraph`** canonical graph (EPSG:4326 storage, EPSG:32630 metric calculations), driveable-road filtering with explicit one-way/access handling, `travel_time_s = length_m / speed_mps` as the unit-consistent time formula, deterministic missing/invalid-speed policy, projected nearest-node snapping as the MVP default with a parameterised `D_max_m`, and a validation checklist that fails or flags bad inputs instead of silently repairing them.
+FloodRoute needs a reproducible, offline, directed road graph with explicit units and validation rules before Issues #4–#8 can be implemented. This R-04 package recommends a **`networkx.MultiDiGraph`** canonical graph (EPSG:4326 storage, EPSG:32630 metric calculations), driveable-road filtering with explicit one-way/access handling, `travel_time_s = length_m / speed_mps` as the unit-consistent time formula using a **modelled operating speed** (not a legal/posted maxspeed), a deterministic speed-resolution policy that separates legal `maxspeed` from operating-speed assumptions, projected nearest-node snapping as the MVP default with a parameterised `D_max_m`, and a validation checklist that fails or flags bad inputs instead of silently repairing them.
 
-**Key findings:** (1) MultiDiGraph is the best fit for OSM one-way/parallel-edge semantics and OSMnx 2.2.0; (2) current docs already imply this but leave speed/snap/objective decisions unresolved; (3) nearest-node is the lowest-risk MVP snap mode because FR-02/loader docs already assume node snapping, but nearest-edge is geometrically better if point-on-edge insertion is later approved; (4) speed defaults and `D_max_m` cannot be responsibly fixed without approved extract evidence.
+**Key findings:** (1) MultiDiGraph is the best fit for OSM one-way/parallel-edge semantics and OSMnx 2.2.0; (2) current docs already imply this but leave speed/snap/objective decisions unresolved; (3) nearest-node is the lowest-risk MVP snap mode because FR-02/loader docs already assume node snapping, but nearest-edge is geometrically better if point-on-edge insertion is later approved; (4) operating-speed defaults, any legal-limit cap rule, and `D_max_m` cannot be responsibly fixed without approved extract evidence.
 
-**Recommendation:** Adopt the MultiDiGraph + SI-unit + projected-CRS + deterministic-validation rules as the R-04 specification candidate; keep numeric speeds, `D_max_m`, and B0/B1 distance-vs-time objective as explicit group decisions.
+**Recommendation:** Adopt the MultiDiGraph + SI-unit + projected-CRS + deterministic-validation rules as the R-04 specification candidate; keep numeric operating-speed assumptions, any maxspeed-cap rule, `D_max_m`, and B0/B1 distance-vs-time objective as explicit group decisions.
 
 **Status:** Submitted for review — not accepted; decision pending.
 
@@ -588,56 +609,58 @@ The main alternatives are summarised in §§1, 5, 8, and 9. The key trade-off is
 - Use `networkx.MultiDiGraph` canonical graph; no undirected canonical graph.
 - Store WGS84/EPSG:4326; compute metrics in EPSG:32630.
 - Use SI units (`m`, `m/s`, `s`) and separate `length_m` / `travel_time_s`.
-- Apply deterministic road-class inclusion and one-way/access rules.
-- Resolve speeds by validated maxspeed -> approved class default -> explicit fallback/reject; log `speed_source`.
+- Apply deterministic road-class inclusion and one-way/access rules; treat `service` roads as conditional/configurable only under approved access/connectivity policy.
+- Resolve **modelled operating speeds** from an approved synthetic road-class operating-speed table/profile (or approved fallback/reject). Retain `maxspeed_raw`/`legal_maxspeed_mps` separately as legal/posted reference; do not auto-use legal maxspeed as operating speed. Any cap-by-legal-limit rule is an explicit assumption requiring group approval.
 - Default to projected nearest-node snapping with parameterised `D_max_m`; reject unsnappable inputs.
 - Require graph validation report before routing experiments.
-- Keep all numeric speed defaults, `D_max_m`, and B0/B1 objective as group-approved decisions.
+- Keep all numeric operating-speed defaults, any legal-limit cap rule, `D_max_m`, and B0/B1 objective as group-approved decisions.
 
 ## Evidence vs assumptions
 
 | Item | Status | Notes |
 |---|---|---|
 | MultiDiGraph/DiGraph behaviour; OSMnx returns MultiDiGraph | [Verified evidence] | NetworkX/OSMnx docs. |
-| OSM oneway/access/maxspeed/highway semantics | [Verified evidence] | OSM Wiki pages. |
+| OSM oneway/access/maxspeed/highway semantics | [Verified evidence] | OSM Wiki pages. OSM `maxspeed` is a legal/posted limit tag, not measured operating speed. |
 | EPSG:32630 suitability for Ghana/Accra metric calculations | [Verified evidence] | EPSG.io/authority metadata. |
 | Existing FloodRoute graph/cost fields and unresolved snap/speed/objective | [Verified evidence] | `docs/*` and R-03. |
-| 30/40/50 km/h worked values, 150 m/84 m examples | [Assumption] | Illustrative only; not defaults or measurements. |
+| 30/40/50 km/h worked values, 150 m/84 m examples | [Assumption] | Illustrative only; not defaults, not measurements, and not auto-derived from legal maxspeed. |
 | `D_max_m` value | [Unresolved issue] | Must be selected after approved extract validation. |
 | B0/B1 uses distance or travel time | [Unresolved issue] | `docs/ALGORITHMS.md` §12 unresolved; travel time preferred but not approved. |
 | Nearest-node vs nearest-edge final policy | [Research recommendation] | Nearest-node default for MVP; nearest-edge optional. |
-| Service roads included/excluded | [Research recommendation] | Include for connectivity but configurable; needs approval. |
+| Service roads included/excluded | [Research recommendation] | Conditional/configurable only under approved access/connectivity policy; not universally included. |
+| Operating speed from legal maxspeed | [Unresolved issue] | No approved rule. Legal maxspeed may be retained as reference; any cap/use rule requires group approval. |
 
 ## Limitations
 
 - No Alajo OSM extract was acquired/inspected; no local road counts, tag completeness, speed-tag coverage, or connectivity metrics are known.
 - OSM tags can be missing or inconsistent (oneway/access/maxspeed/service roads), so loader rules must be defensive and audited.
+- `maxspeed` coverage/quality is unknown for the study area and represents legal/posted limits, not observed operating speeds or travel times.
 - EPSG:32630 is appropriate for Ghana/Accra but any future area outside UTM 30N would require CRS review.
 - Nearest-node snapping can introduce endpoint bias; nearest-edge requires additional implementation complexity.
-- No approved class-speed table or `D_max_m` exists; this report cannot safely supply final numbers.
+- No approved road-class operating-speed table, maxspeed-cap rule, or `D_max_m` exists; this report cannot safely supply final numbers.
 - The handbook was not locally available in this pass; no handbook requirement is asserted.
 
 ## Outstanding group-leader decisions
 
 1. Approve canonical graph structure (`MultiDiGraph` recommended) and whether derived `DiGraph` exports are allowed.
-2. Approve road inclusion/exclusion list (especially `service`, `track`, `road`, restricted-access roads).
+2. Approve road inclusion/exclusion list (especially conditional `service`-road inclusion rule, `track`, `road`, restricted-access roads) and the required access/connectivity policy.
 3. Approve B0/B1 objective for comparability (distance `length_m` or travel time `travel_time_s`).
-4. Approve speed-source precedence and numeric class-default speed table (Issue #5 dependency).
-5. Approve invalid-speed hard-cap/fallback/reject thresholds.
+4. Approve modelled-operating-speed precedence and numeric synthetic road-class operating-speed table/profile (Issue #5 dependency).
+5. Approve whether/how parsed legal `maxspeed` may cap or constrain modelled operating speed (or remain reference-only), and any invalid-speed hard-cap/fallback/reject thresholds.
 6. Approve snapping mode (nearest-node default vs nearest-edge) and `D_max_m` after extract validation.
 7. Approve disconnected-component policy (retain largest weakly connected component vs retain all with unreachable handling).
-8. Approve whether emergency-vehicle access exceptions are modeled or treated as ordinary vehicle access.
+8. Approve whether emergency-vehicle access/speed assumptions are modeled separately; do not assume legal limits may be exceeded.
 
 ## Implementation handoff to Issue #4
 
 Issue #4 may implement, after group decision where required:
 - a local-only loader that reads an approved local `.osm.pbf`/supported local extract and builds a `MultiDiGraph` with the schema in §2/§12;
-- deterministic filter, direction, speed, and validation pipelines with manifest output;
+- deterministic filter, direction, operating-speed, and validation pipelines with manifest output (including `maxspeed_raw`/`legal_maxspeed_mps` separated from `speed_mps`);
 - projected CRS handling (EPSG:4326 storage, EPSG:32630 metric calculations);
 - snapping utility returning node/edge candidate + distance + unsnappable reason (no snap beyond `D_max_m`);
-- tests/fixtures for one-way, parallel edges, missing/invalid speeds, disconnected components, and unsnappable points.
+- tests/fixtures for one-way, parallel edges, missing/invalid speeds, legal-maxspeed-vs-operating-speed separation, disconnected components, and unsnappable points.
 
-Issue #4 must not download data, call external APIs, invent defaults, or change approved scope.
+Issue #4 must not download data, call external APIs, invent defaults, auto-treat legal `maxspeed` as measured operating speed, or change approved scope.
 
 ## Reproducibility considerations
 
@@ -652,11 +675,11 @@ Issue #4 must not download data, call external APIs, invent defaults, or change 
 
 1. **Directed graph or directed multigraph?** Directed multigraph (`MultiDiGraph`) recommended.  
 2. **One-way/reverse travel?** Directed edges only where permitted; no forbidden reverse edge.  
-3. **Road classes included/excluded?** Driveable classes + links; service conditional; exclude non-vehicle/proposed/construction; `road/track` excluded by default.  
+3. **Road classes included/excluded?** Driveable classes + links; `service` roads conditional/configurable only under approved access/connectivity policy (not universal); exclude non-vehicle/proposed/construction; `road/track` excluded by default.  
 4. **Road length representation?** `length_m` in metres, positive finite.  
-5. **Travel-time calculation?** `travel_time_s = length_m / speed_mps`.  
-6. **Missing speed info?** Deterministic precedence + `speed_source`; no invented measured speed.  
-7. **Invalid/implausible speeds?** Flag, reject/fallback by rule, log; no silent coercion.  
+5. **Travel-time calculation?** `travel_time_s = length_m / speed_mps`, where `speed_mps` is modelled operating speed (not legal maxspeed).  
+6. **Missing speed info?** Deterministic modelled-operating-speed precedence (approved synthetic road-class operating-speed table/profile -> approved fallback/reject). Retain `maxspeed` as legal/posted reference only; do not auto-substitute as operating speed; record `speed_source`.  
+7. **Invalid/implausible speeds?** Flag, reject/fallback by approved rule, log; no silent coercion; no guessed operating speed from invalid/unparseable maxspeed.  
 8. **CRS required?** EPSG:4326 storage; EPSG:32630 metric calculations.  
 9. **Snapping coordinates?** Nearest-node default (MVP), nearest-edge optional; projected CRS; deterministic tie-breaks.  
 10. **Defensible snapping-distance limit?** Parameterised `D_max_m`, evidence-fitted after approved extract; none invented now.  
