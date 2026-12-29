@@ -1,7 +1,7 @@
 # FloodRoute — Implementation Status
 
-**Last updated:** 23 December 2026 (working tree date)
-**Branch:** `feat/agent-core` (local; created from `docs/milestone-2` at `21649d1`)
+**Last updated:** 29 December 2026
+**Branch:** `feat/dispatch-console` (created from `feat/agent-core` at `ef8f75c`; adds the local web app for issue #39)
 **Scope of this status:** what the repository now contains and what is still
 outstanding. This file does not claim final results, OSM data access, ethics
 approval or team sign-off.
@@ -14,6 +14,15 @@ agent loop, the four compared methods (B0, B1, P1, P2), a seeded synthetic flood
 generator with hidden ground truth, an outcome simulator, abstention/referral,
 P2 replanning, an append-only JSONL decision log, statistics and a paired
 evaluation harness, traced demos and a CLI.
+
+`feat/dispatch-console` adds a **simulation-only local web app** (`python -m
+floodroute serve`, loopback only): a resident-style locality request portal feeds
+an incoming request queue, and a dispatch console guides a human dispatcher
+through the proposed route (map, locally computed turn-by-turn steps, decision
+gate, simulated alert drafts and an evaluator-only outcome). Locality requests
+are placed on synthetic fixture junctions only; there is no real geocoding, no
+real emergency channel and no external network access. The requester/queue
+projection never exposes hidden truth or the evaluator-only arrival verdict.
 
 The **final experiment has not been run** because the real Accra OSM extract,
 study area, data-access evidence, real/final unit data, development-set tuning
@@ -37,9 +46,11 @@ only.
 | Case manifest schema, seed-split checks, frozen 200-case shape checker/builders | Implemented (no real-data manifest yet) | `src/floodroute/cases.py` |
 | Metrics, bootstrap CIs, McNemar, Wilcoxon, Holm–Bonferroni, paired comparisons | Implemented | `src/floodroute/evaluation.py`, `stats.py` |
 | Append-only versioned JSONL decision log with forbidden-key guard | Implemented | `src/floodroute/decision_log.py` |
-| Traced demos (normal, replan, ambiguous, failure, blocked) and CLI | Implemented | `src/floodroute/demo.py`, `cli.py` |
+| Traced demos (normal, replan, ambiguous, failure, blocked) and CLI | Implemented (`serve` subcommand added for the local web app) | `src/floodroute/demo.py`, `cli.py` |
+| Offline local web app: request portal → incoming queue → dispatch console with map, locally computed route guidance, decision gate, simulated alert drafts and evaluator-only outcome | Implemented on synthetic fixtures; loopback only; simulation only; not a real emergency channel | `src/floodroute/webapp.py`, `src/floodroute/web/` |
+| Engine hook for an explicit override after pre-dispatch abstention | Implemented and tested (override is re-validated by the agent; without it abstention still returns immediately) | `src/floodroute/engine.py` (`referral_override`) |
 | Synthetic fixture generator script and fixture smoke script | Implemented | `scripts/make_fixture_graph.py`, `scripts/run_fixture_smoke.py` |
-| Automated test suite | 210 tests passing on synthetic fixtures | `tests/` |
+| Automated test suite | 260 tests passing on synthetic fixtures (including 50 web app tests) | `tests/` |
 | Datasheet draft | Draft written, pending real data/tuning | `docs/DATASHEET_DRAFT.md` |
 | Architecture/implementation notes | Written | `docs/ARCHITECTURE.md` |
 | Testing/evaluation notes | Written | `docs/TESTING_AND_EVALUATION.md` |
@@ -51,7 +62,7 @@ only.
 
 ## 3. Verification snapshot
 
-Run from the repository root on 23 December 2026:
+Core pass (23 December 2026), run from the repository root:
 
 ```powershell
 python -m compileall -q src tests scripts
@@ -59,14 +70,30 @@ python -m pytest -q
 python scripts/run_fixture_smoke.py
 ```
 
+Web app pass (29 December 2026), run from the repository root:
+
+```powershell
+python -m compileall -q src tests scripts
+python -m pytest -q
+python -m floodroute serve --no-open
+```
+
 Results on the synthetic fixtures:
 
 - Compilation succeeded.
-- All **210** automated tests passed (normal, ambiguous, failure, integration,
-  property-style randomized graph checks, leakage, log schema and performance
-  smoke).
-- Fixture smoke produced 5 demo log records and 44 evaluation log records
-  (11 smoke cases × 4 methods). The CLI/evaluation output displays
+- All **260** automated tests passed on 29 December 2026 (the original 210 core
+  tests plus 50 web app tests: request validation/sanitisation, queue and
+  tracker privacy, method switching, decision flows, override/referral and replan
+  handling, loopback HTTP routes/headers, and static-asset disclaimers).
+- The local web app was also smoke-checked manually in a local browser against
+  the synthetic fixtures: portal default view and form validation, request
+  submission and tracker updates, dispatch queue, route guidance steps before
+  and after confirmation, confirm/reject/override/referral/replan scenarios and
+  method switching. This was a manual check only (no browser automation suite is
+  committed).
+- Fixture smoke on 23 December 2026 produced 5 demo log records and 44 evaluation
+  log records (11 smoke cases × 4 methods); those committed artifacts were not
+  regenerated by the web app pass. The CLI/evaluation output displays
   `FIXTURE SMOKE EVALUATION - NOT FINAL RESULTS`.
 - Fixture manifest has 30 nodes, 98 directed edges, 49 physical segments and 11
   smoke cases. These are **synthetic fixture counts**, not OSM statistics.
@@ -110,6 +137,33 @@ These are disclosed so they are not mistaken for finished research:
 10. **Final deliverables not produced.** Handbook-format final report, system
     card, datasheet final, final results tables/figures, recorded demo, feedback
     log, contribution table and team sign-off remain outstanding.
+11. **Web app scope and state.** The request portal and dispatch console are a
+    local simulation-only demonstration. A locality request selects one of the
+    30 synthetic fixture junctions (no address lookup or real Accra geocoding)
+    and reuses the S1 fixture conditions; emergency type, severity, people
+    affected, description and contact are metadata shown to the dispatcher and
+    do not change the synthetic report stream or hidden truth. Requests and
+    sessions are held in memory only: restarting the server clears them, and the
+    queue/tracker polling stops when the page is closed. No accounts,
+    authentication or persistence exist.
+12. **Web app guidance is illustrative.** Turn-by-turn steps, distance, travel
+    time and simulated ETA are computed client-side from the agent-visible
+    synthetic graph and its link geometry. They are not GPS, live tracking,
+    real-world navigation or traffic-aware directions, and the synthetic grid
+    geometry is not real Accra geography.
+13. **Override limits after referral.** After a pre-dispatch abstention the
+    console can submit an override attempt, which the agent re-validates. It is
+    rejected (and logged as a failed attempt) for unavailable units, unknown
+    units, incidents beyond the snap distance or units without a finite-cost
+    route; a mid-trip override or a second override during replan review remains
+    unsupported. The core `HumanDecision` still carries no wall-clock timestamp;
+    the console adds its own UTC audit timestamp to recorded actions.
+14. **Older guideline debt flagged, not silently rewritten.** Pre-existing
+    wording, workflow, dependency-pinning and documentation gaps recorded in the
+    team's guideline audit are outside this branch's scope; this branch avoids
+    the prohibited claim wording in all new code, UI text, tests and updated
+    documentation sections and flags the remaining remediation in the pull
+    request rather than rewriting unrelated material.
 
 ## 5. Blocked on external inputs / team decisions
 
@@ -141,8 +195,10 @@ These are disclosed so they are not mistaken for finished research:
    McNemar/Wilcoxon/Holm statistics, error analysis, speed ±20% sensitivity and
    risk-weight sensitivity; regenerate all final tables/figures from scripts.
 6. Record the manual demo (clear route, closure/replan, ambiguous conflict,
-   off-map, blocked/no-safe-route, false report), update the demo evidence and
-   feedback log as applicable under the ethics rules.
+   off-map, blocked/no-route, false report), update the demo evidence and
+   feedback log as applicable under the ethics rules. The local web app
+   (`python -m floodroute serve`) can support the demonstration but does not
+   replace the recorded demo deliverable.
 7. Produce final report deliverables, final datasheet/system card, updated
    AI-use log/contribution statement, and team review/sign-off. Do not commit
    or present fixture smoke numbers as final results.

@@ -2,7 +2,7 @@
 
 **A human-in-the-loop route and unit recommender for dispatch officers during Accra floods.**
 
-> **Project status:** Milestone 2 documentation is drafted, and a runnable core prototype now exists on the local branch `feat/agent-core` — **using synthetic fixtures only**. There is no real OpenStreetMap extract, frozen study area, tuned development configuration or final 200-case result set yet. All alerts described here are simulated. FloodRoute is not a live emergency service.
+> **Project status:** Milestone 2 documentation is drafted, and a runnable prototype now exists on branch `feat/dispatch-console` (built on `feat/agent-core`) — **using synthetic fixtures only**. It includes a local offline request portal and human-in-the-loop dispatch console. There is no real OpenStreetMap extract, frozen study area, tuned development configuration or final 200-case result set yet. All alerts described here are simulated. FloodRoute is not a live emergency service, and the portal is not a real emergency channel.
 
 FloodRoute is a DCIT 313 — Artificial Intelligence group project. It investigates whether A* search with flood-risk-aware costs and dynamic replanning can achieve a higher safe-arrival rate than distance-only uniform-cost search under simulated flood conditions on an OpenStreetMap road network of a small Accra study area.
 
@@ -30,7 +30,7 @@ Requirements: Python 3.11+ (developed with Python 3.13). Runtime code uses only 
 # From the repository root (PowerShell)
 python -m pip install pytest
 
-# Run all automated tests (210 tests on the synthetic fixtures)
+# Run all automated tests (260 tests on the synthetic fixtures)
 python -m pytest -q
 
 # Run the CLI directly from the source tree without installing
@@ -39,7 +39,14 @@ python -m floodroute validate-graph
 python -m floodroute demo normal --no-log
 python -m floodroute demo all --no-log
 python -m floodroute evaluate --no-write --bootstrap-resamples 200
+
+# Launch the local offline request portal + dispatch console (simulation only)
+python -m floodroute serve
+# ...or without opening a browser automatically:
+python -m floodroute serve --no-open
 ```
+
+`serve` starts a loopback-only server on `http://127.0.0.1:8765/`. It serves only bundled static files, uses synthetic fixture data and makes no outbound network calls. See [Local simulation app](#local-simulation-app-request-portal--dispatch-console) below.
 
 Optional editable install (then `floodroute ...` works without `PYTHONPATH`):
 
@@ -55,6 +62,27 @@ python scripts/run_fixture_smoke.py
 ```
 
 > **Read the banners.** Every demo prints `FLOODROUTE SIMULATED DEMO - NOT FOR REAL DISPATCH`. The default `evaluate` run uses the 11-case synthetic fixture manifest and prints `FIXTURE SMOKE EVALUATION - NOT FINAL RESULTS`. These outputs only exercise the pipeline; they are not experimental findings.
+
+---
+
+## Local simulation app (request portal + dispatch console)
+
+> **Simulation only.** FloodRoute is a research prototype, **not** an operational emergency tool and **not** a real emergency channel. All graphs, units, localities, incidents, closures and alerts are synthetic. The portal sends nothing to real services, places no calls or messages and makes no external network requests.
+
+The bundled local web app links two views on the same synthetic fixture graph:
+
+1. **Request emergency (`#/request`, default).** A locality request form lets someone pick a synthetic fixture junction on a 5 × 6 grid map (or use the select fallback), choose an emergency type, severity, people affected, description and optional contact details. Submitting queues the request for the dispatch team and shows a requester tracker. The tracker reports only queue/dispatch status (received, dispatcher review, unit dispatched, simulated response, arrived — or referred/rejected); it never exposes hidden ground truth or the evaluator-only arrival verdict.
+2. **Dispatch team (`#/dispatch`).** The dispatcher console lists incoming locality requests above the five scripted demo scenarios. Selecting a request or scenario opens a case with:
+   - the case header, synthetic map and an incoming request/queue list (polled every 3 s);
+   - a **route guidance** panel that turns the recommended route into turn-by-turn steps on the synthetic graph, with distance, travel time and simulated ETA computed locally from the agent-visible graph;
+   - the agent decision brief and evidence, the explicit **confirm / reject / override** decision gate, simulated alert drafts (only after confirmation or override) and the evaluator-only outcome after completion.
+
+Behaviour and limits:
+
+- A locality request is placed on a node of the synthetic fixture grid with S1 fixture conditions; it is **not** real Accra geocoding or a real incident report.
+- Human confirmation, rejection and override remain explicit. After an abstention, the dispatcher can attempt an override; the agent validates it and rejects it (with a logged failed attempt) when the unit is unavailable, the incident is beyond the snap distance or no finite-cost route exists. Mid-trip reassignment to another unit is not implemented.
+- Routes shown in guidance meet the configured method conditions and are described as the lowest-cost route under the selected method; they are not described as risk-free or as the real-world shortest path. Guidance is not GPS, live tracking or real-world navigation.
+- Changing the routing method for a request starts a fresh session (the previous request session is closed). A session left open with no decision can be rejected; requests are held in memory only and are cleared when the server stops.
 
 ---
 
@@ -96,7 +124,7 @@ Ghana already operates a national 112 emergency call platform, and NADMO has ann
 
 | Stakeholder | Why it matters |
 |---|---|
-| Dispatch officers | A ranked, explainable recommendation that accounts for reported closures and says when it cannot recommend a safe route. |
+| Dispatch officers | A ranked, explainable recommendation that accounts for reported closures and says when it cannot recommend a route. |
 | Residents waiting for help | Potentially faster and safer arrival of responders under flood conditions. |
 | Responder units | Reduced exposure to impassable or unsuitable roads. |
 | Researchers and planners | A reproducible testbed for comparing routing strategies under simulated flood uncertainty. |
@@ -128,7 +156,10 @@ Success is defined as delivering a working, reproducible comparison and a clear 
 | A* route search | Search from each available unit with an admissible straight-line heuristic. | Implemented (B1, P1, P2) |
 | Unit selection | Rank unit-and-route candidates by total cost, then travel time, then unit ID. | Implemented |
 | Dynamic replanning | Re-run search from the unit's current position when a new relevant report arrives. | Implemented for P2 |
-| Abstention and referral | Decline to recommend when no safe route exists, location cannot be snapped, cost exceeds threshold, or reports conflict; include reason, evidence and recommended human action. | Implemented |
+| Abstention and referral | Decline to recommend when no finite-cost route exists, location cannot be snapped, cost exceeds threshold, or reports conflict; include reason, evidence and recommended human action. | Implemented |
+| Locality request portal | Synthetic locality emergency form (fixture junction, emergency type, severity, description, optional details) queued for the dispatch team. Not a real emergency channel; nothing leaves the local process. | Implemented on synthetic fixtures; local browser smoke checks |
+| Request queue and requester tracker | Newest-first incoming queue with 3 s polling; requester tracker maps both arrival verdicts to the same status and never exposes hidden truth or the evaluator-only verdict. | Implemented on synthetic fixtures |
+| Dispatch guidance console | Map, incoming queue, agent decision brief/evidence, decision gate (confirm/reject/override), replan review, simulated alert drafts, evaluator-only outcome and locally computed turn-by-turn guidance. | Implemented; guidance uses synthetic graph geometry, not GPS or live tracking |
 | Human confirmation | Require the dispatcher to confirm, reject or override before a simulated alert is drafted. | Implemented with a simulated dispatcher; no real alerts |
 | Decision log | Append-only JSONL record of agent inputs visible at decision time, recommendation/referral, human decision, replans, simulated outcome and metrics. | Implemented, schema `floodroute-decision-log/1.0`; sample fixture log committed |
 | Synthetic flood generator | Generate closures and noisy reports with hidden ground truth and recorded seeds. | Implemented (`floodgen-0.1.0`), parameters untuned |
@@ -171,7 +202,7 @@ The actual six-stage code path is: `input/observation -> state/knowledge -> deci
 
 ### Decision rules
 
-- **Safe route exists and is below threshold:** recommend the lowest-cost unit-and-route pair (ties: lower travel time, then lower unit ID).
+- **Finite-cost route exists and is below threshold:** recommend the lowest-cost unit-and-route pair (ties: lower travel time, then lower unit ID).
 - **New relevant closure affects the current route:** P2 replans from the unit's current position and presents the revised recommendation for confirmation.
 - **No available unit, no finite-cost route, cost above threshold, unsnappable location, or conflicting reports:** abstain and refer with a reason, evidence and recommended human action. No alert is drafted.
 - **Human rejects:** log the decision; do not execute or send an alert.
@@ -320,13 +351,14 @@ Every referral includes the reason code, human-readable message, evidence mappin
 |---|---|---|
 | Language | Python 3.11+ (standard library only for runtime) | Implemented; tested on Python 3.13 |
 | Core graph/search/risk | Custom code in `src/floodroute/` | Implemented offline; no NetworkX needed |
-| Tests | pytest | 210 automated tests on synthetic fixtures |
-| Interface | Command-line interface (`python -m floodroute`) | Implemented (`validate-graph`, `demo`, `evaluate`) |
+| Tests | pytest | 260 automated tests on synthetic fixtures (including 50 web app tests) |
+| Interface | Command-line interface (`python -m floodroute`) | Implemented (`validate-graph`, `demo`, `evaluate`, `serve`) |
+| Local web app | Bundled HTML/CSS/JS served by a Python standard-library loopback HTTP server | Implemented (`python -m floodroute serve`); simulation only, synthetic fixtures only, no CDNs or external calls |
 | Logging | JSON Lines, schema `floodroute-decision-log/1.0` | Append-only with fsync and validation |
 | Statistics | Standard-library implementations | Bootstrap CI, exact McNemar, Wilcoxon signed-rank with ties, Holm–Bonferroni |
 | Data format | Local JSON graph, unit, susceptibility and manifest files | Synthetic fixtures only today |
 | OSM preprocessing | Not yet built/run | Needed for real study area; must be offline/local, no runtime OSMnx download helpers |
-| Git and GitHub | Local Git repo on branch `feat/agent-core`; upstream has `docs/milestone-2` | No feature push/PR yet |
+| Git and GitHub | Git repo; `feat/agent-core` holds the core prototype, `feat/dispatch-console` adds the local web app for issue #39 | `feat/dispatch-console` pushed for team review via PR; no merge yet |
 
 No large language model, paid API, or production cloud service is part of the decision loop. No external service is contacted at runtime.
 
@@ -352,7 +384,7 @@ No large language model, paid API, or production cloud service is part of the de
 - Real alerts, messages, or emergency notifications.
 - Real-time weather or flood monitoring.
 - Hydrodynamic flood modelling.
-- All-hazard routing; multi-incident fleet assignment; production web/mobile front end.
+- All-hazard routing; multi-incident fleet assignment; production hosting, accounts/authentication, real geocoding or mobile apps (only the bundled offline local simulation web app exists).
 - Autonomous dispatch or replacement of responder judgement.
 - Personal data, interviews, or human-subject research without approved procedures.
 - Large language models or paid APIs in the decision loop.
@@ -366,7 +398,8 @@ No large language model, paid API, or production cloud service is part of the de
 - Safe arrival is a proxy for operational safety, not a guarantee.
 - The project makes no claim about current dispatch practice.
 - The prototype is not production-ready and must not be used operationally.
-- The current implementation has disclosed simplifications (conservative conflict abstention, replan-alert timing at node arrivals, no mid-trip unit reassignment); see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+- The local web app is simulation-only: locality requests sit on synthetic fixture junctions (no address lookup or geocoding), guidance is computed client-side from synthetic graph geometry (not GPS or live tracking), and requests/sessions live in memory only.
+- The current implementation has disclosed simplifications (conservative conflict abstention, replan-alert timing at node arrivals, no mid-trip unit reassignment, override validation limits after a referral); see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## 12. Repository structure
 
@@ -406,8 +439,9 @@ FloodRoute/
 │   ├── generator.py, simulator.py, cases.py
 │   ├── agent.py, engine.py, human.py
 │   ├── decision_log.py, stats.py, evaluation.py
-│   └── demo.py, cli.py, __main__.py
-└── tests/                       # 210 pytest tests on synthetic fixtures
+│   ├── demo.py, cli.py, webapp.py, __main__.py
+│   └── web/                     # bundled offline request portal + dispatch console (HTML/CSS/JS)
+└── tests/                       # 260 pytest tests on synthetic fixtures
 ```
 
 There are no notebooks or real OSM data files yet.
@@ -468,13 +502,13 @@ The harness reports means with 95% bootstrap confidence intervals (fixed bootstr
 
 ### Automated tests
 
-The suite now has **210 passing tests** on synthetic fixtures, covering the proposal's T1–T14 requirements:
+The suite now has **260 passing tests** on synthetic fixtures, covering the proposal's T1–T14 requirements:
 
 1. Graph loads with expected fixture counts (T1) and validation checks (T13).
 2. UCS and A* return equal cost on a static graph (T2).
 3. A* expands no more nodes than UCS with an admissible heuristic (T3).
 4. A closed road never appears in a route (T4).
-5. Finite safe routes produce recommendations and unpassable cases produce referral/abstention (T5–T6).
+5. Feasible finite-cost routes produce recommendations and unpassable cases produce referral/abstention (T5–T6).
 6. The same seed gives identical scenario, trip and outcome (T7).
 7. Non-negative costs (T8); heuristic admissibility and consistency on random small graphs (T9).
 8. Replanning triggers only on relevant reports (T10).
@@ -482,7 +516,7 @@ The suite now has **210 passing tests** on synthetic fixtures, covering the prop
 10. The JSONL decision log matches the versioned schema (T12).
 11. Performance smoke test stays within the documented 15 s fixture budget (T14).
 
-Additional tests cover risk semantics, the human confirmation/alert gate, generator invariants, leakage boundaries and CLI behaviour. Test classes:
+Additional tests cover risk semantics, the human confirmation/alert gate, generator invariants, leakage boundaries and CLI behaviour. Fifty web app tests (`tests/test_webapp.py`) cover request validation and sanitisation, queue/tracker privacy (no hidden truth or evaluator verdict), method switching, confirm/reject/override/referral/replan flows, loopback HTTP routes and headers, and static-asset simulation disclaimers. Test classes:
 
 - **Normal:** clear incident, passable route.
 - **Ambiguous:** noisy location, conflicting reports.
@@ -525,20 +559,23 @@ The Milestone 2 documentation pass recorded in the proposal and AI-use log was a
 
 **Implementation pass (23 December 2026):** OpenCode with DeepSeek V4.1 Flash Free also assisted in writing the Python package, configuration files, synthetic fixture script, synthetic fixture data, automated tests, smoke script, sample fixture artifacts and draft implementation documentation under the user's direction. It did not obtain or invent real OSM data, data-access evidence, ethics approval, citations, human decisions or final experimental results. All smoke/demo outputs are explicitly labelled synthetic and non-final. The team remains responsible for reviewing, understanding, testing and approving every line of code, parameter choice, test and document, and for updating the AI-use declaration to match course policy. See [ai_use_log.md](ai_use_log.md).
 
+**Web app pass (29 December 2026):** OpenCode with DeepSeek V4.1 Flash Free assisted, under the user's direction, in building the offline local request portal and dispatch console (`src/floodroute/webapp.py`, `src/floodroute/web/`, the `serve` subcommand, the `referral_override` engine hook and `tests/test_webapp.py`) and updating this README and `docs/IMPLEMENTATION_STATUS.md`. It used synthetic fixtures only, did not add real geocoding, real alerts, external network calls or new data, and did not produce final experimental results. The team must review the app, its wording and its tests before submission.
+
 ## 18. Current development status
 
 | Area | Status |
 |---|---|
 | Milestone 2 documentation | Drafted; team review, citation verification and placeholders outstanding |
-| Repository | Local branch `feat/agent-core` from `docs/milestone-2`; work committed locally only; **not pushed** to GitHub; upstream repo has only `docs/milestone-2` |
+| Repository | `feat/agent-core` (core prototype, built from `docs/milestone-2`) and `feat/dispatch-console` (adds the local web app for issue #39; pushed for team review, not merged) |
 | Search algorithms (B0, B1, P1, P2) | Implemented and tested on synthetic fixtures; P1/P2 parameters untuned |
 | Flood scenario generator | Implemented (`floodgen-0.1.0`) on synthetic fixtures; parameters untuned |
 | Outcome simulator | Implemented and tested |
 | Unit selection and abstention | Implemented and tested on synthetic fixtures |
 | Human confirmation gate and simulated alert drafts | Implemented and tested; no real alerts |
+| Offline request portal and dispatch console | Implemented on synthetic fixtures (`python -m floodroute serve`); simulation only, loopback only, no real emergency channel |
 | Decision log | Implemented schema `1.0`; sample fixture logs committed; no secrets/personal data |
 | Evaluation harness and statistics | Implemented; fixture smoke run only (11 cases × 4 methods) |
-| Automated tests | **210 passing** on synthetic fixtures |
+| Automated tests | **260 passing** on synthetic fixtures (including 50 web app tests) |
 | OSM data, final study area and data-access evidence | **Outstanding** |
 | Dev tuning and frozen 200-case test set | **Not started** |
 | Final experimental results | **None** |
@@ -552,8 +589,9 @@ The Milestone 2 documentation pass recorded in the proposal and AI-use log was a
 - The Milestone 2 proposal, pitch, historical checklist, this README and AI-use log.
 - Architecture, datasheet draft, testing/evaluation notes and implementation status docs.
 - A working offline Python package on a synthetic fixture graph, generator, outcome simulator, agent, human gate, decision log, statistics, evaluation harness and CLI.
-- 210 automated tests, all passing on synthetic fixtures.
+- 260 automated tests, all passing on synthetic fixtures.
 - Five labelled traced demos and a labelled fixture smoke evaluation in `results/`.
+- An offline local web app (`python -m floodroute serve`): resident request portal, incoming request queue and human-in-the-loop dispatch console with locally computed route guidance on the synthetic fixture graph.
 
 ### What does not exist yet
 
@@ -562,7 +600,7 @@ The Milestone 2 documentation pass recorded in the proposal and AI-use log was a
 - Any final experimental result, sensitivity analysis or error analysis on real data.
 - Any ethics confirmation or lecturer approval.
 - Any recorded final demo, handbook final report package, system card, or team sign-off.
-- Any push of the implementation branch to GitHub.
+- Any merge of the implementation branches, real-data run or final release.
 
 **Submission readiness:** not yet ready. The core software and draft documentation exist, but the final experiment and course deliverables depend on the outstanding data, ethics and team items listed in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 

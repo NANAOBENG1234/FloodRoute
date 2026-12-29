@@ -5,8 +5,10 @@ Commands
 ``validate-graph``  validate a local graph JSON and print its summary
 ``demo``            run traced synthetic demo cases and append decision-log records
 ``evaluate``        run the paired comparison harness on a case manifest
+``serve``           run the local offline request portal and dispatch console (simulation only)
 
 There is no network access, no real alerting, and no personal data handling.
+The local console binds to loopback only and uses synthetic fixtures only.
 """
 
 from __future__ import annotations
@@ -124,6 +126,16 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from floodroute.webapp import serve
+
+    try:
+        serve(port=args.port, open_browser=not args.no_open, configs=_configs(args))
+    except OSError as exc:
+        raise ValueError(f"cannot start the local console: {exc}") from exc
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="floodroute",
@@ -196,6 +208,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="print the report only; do not append the decision log or write evaluation JSON",
     )
     p_eval.set_defaults(func=cmd_evaluate)
+
+    p_serve = sub.add_parser(
+        "serve",
+        help=(
+            "run the local offline request portal and dispatch console "
+            "(simulation only; loopback only)"
+        ),
+        description=(
+            "Run the offline FloodRoute request portal and dispatch console. "
+            "Simulation only: loopback only, synthetic fixture data only, no real alerts "
+            "and no emergency-service integration."
+        ),
+    )
+    p_serve.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="loopback port for the local console (default: 8765)",
+    )
+    p_serve.add_argument(
+        "--no-open",
+        action="store_true",
+        help="do not open the console URL in the default browser",
+    )
+    p_serve.set_defaults(func=cmd_serve)
     return parser
 
 
