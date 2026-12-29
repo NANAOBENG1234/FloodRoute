@@ -73,8 +73,8 @@
 | `osmid` | int or list[int] | yes | Source OSM way ID(s); list when simplified/merged. |
 | `highway` | str or list[str] | yes | OSM highway class used for inclusion/speed defaults. |
 | `oneway_raw` / direction fields | str/bool fields | yes | Raw `oneway` plus normalised direction decision (`direction_rule`, `forward_allowed`, `reverse_allowed`) per §4. |
-| `length_m` | float, metres | yes | Authoritative physical edge length in metres; must be finite and > 0. Computed from complete projected edge geometry (see §6.2), not endpoint straight-line distance for curved/simplified edges. |
-| `length_source` | enum | yes | `projected_geometry`, `aggregated_original_segment_lengths`, `unsimplified_projected_segment` etc.; records how `length_m` was derived. |
+| `length_m` | float, metres | yes | Authoritative physical edge length in metres; must be finite and > 0. Primary: complete projected merged edge geometry in EPSG:32630. Fallback (only when complete merged geometry unavailable): aggregated original unsimplified segment lengths with provenance. Never endpoint straight-line chord for curved/simplified edges (see §6.2). |
+| `length_source` | enum | yes | `projected_merged_geometry` (primary) or `aggregated_original_unsimplified_segments` (fallback only when complete merged geometry unavailable); records which hierarchy method produced `length_m`. |
 | `maxspeed_raw` | str/number/null | optional | Raw OSM `maxspeed` tag as stored (legal/posted speed-limit tag; not operating speed). |
 | `legal_maxspeed_mps` | float, m/s | conditional | Parsed legal/posted speed limit in m/s when `maxspeed_raw` is reliably parseable; otherwise null. Never treated as measured operating speed. |
 | `speed_mps` | float, m/s | yes (after costing) | **Modelled operating speed** used in travel-time calculation; source recorded. Not a measured traffic speed. |
@@ -89,7 +89,7 @@
 
 **[Verified evidence]** OSMnx stores edge geometries and length attributes (metres) and can convert graphs to/from GeoDataFrames. OSMnx `distance.add_edge_lengths` computes great-circle distance between edge endpoint coordinates for unsimplified edges and explicitly warns that it calculates straight-line distances which ignore curvilinear geometry after simplification; it is intended for unsimplified graphs. [OSMNX-DIST] [OSMNX-CONVERT]
 
-**[Research recommendation]** For FloodRoute, `length_m` must represent physical traversable edge length, not endpoint chord distance. Preferred authoritative method: project the complete edge LineString to EPSG:32630 and use the projected geometric length (metres). For simplified/merged edges, preserve and merge original geometry (or aggregate original unsimplified segment lengths) before/through simplification; do not replace a curved simplified edge with endpoint-to-endpoint straight-line distance. If required geometry/source lengths are missing or unrecoverable, the edge is invalid under the length rule (quarantined or build-failing per §10) and must be reported.
+**[Research recommendation]** For FloodRoute, `length_m` must represent physical traversable edge length, not endpoint chord distance. Primary: compute `length_m` from the complete projected merged edge geometry in EPSG:32630. Fallback (only when complete merged geometry is unavailable): aggregate original unsimplified segment lengths, preserving provenance and recording `length_source`. If neither reliable source exists, quarantine/reject per §10. For simplified/merged edges, preserve the complete merged geometry so the primary method applies; do not replace a curved simplified edge with endpoint-to-endpoint straight-line distance. If required geometry/source lengths are missing or unrecoverable, the edge is invalid under the length rule and must be reported.
 
 ### 2.3 Example node/edge dictionaries (illustrative)
 
@@ -108,8 +108,12 @@ edge = {
     "key": 0,
     "osmid": 50004567,
     "highway": "residential",
-    "oneway": False,
+    "oneway_raw": "no",
+    "direction_rule": "two_way_default",
+    "forward_allowed": True,
+    "reverse_allowed": True,
     "length_m": 150.0,
+    "length_source": "projected_merged_geometry",  # primary; fallback only if complete merged geometry unavailable
     "maxspeed_raw": "50",            # raw OSM legal/posted speed-limit tag (if present)
     "legal_maxspeed_mps": 13.8889,   # parsed legal limit only; NOT measured operating speed
     "speed_mps": 8.3333333333,       # modelled operating speed - illustrative, NOT approved
@@ -191,7 +195,7 @@ Raw tags (`oneway`, `junction`, `highway`, access tags) must be preserved for au
 ### Research Question 4 answer
 
 **Q4. How should road length be represented?**  
-**[Research recommendation]** Represent physical edge length as `length_m` in **metres** (float), computed from the complete edge geometry in the projected metric CRS (EPSG:32630) as the authoritative method (see §6.2). Do not use endpoint-to-endpoint straight-line distance for curved/simplified edges. Validate as finite and `> 0`. Store `travel_time_s` separately.
+**[Research recommendation]** Represent physical edge length as `length_m` in **metres** (float). Primary: compute from the complete projected merged edge geometry in EPSG:32630. Fallback only when complete merged geometry is unavailable: aggregate original unsimplified segment lengths, preserving provenance and recording `length_source`. If neither reliable source exists, quarantine/reject per §10. Never use endpoint straight-line chord distance as physical length for curved/simplified edges (see §6.2). Validate as finite and `> 0`. Store `travel_time_s` separately.
 
 ---
 
@@ -213,24 +217,28 @@ Raw tags (`oneway`, `junction`, `highway`, access tags) must be preserved for au
 
 ### 5.2 Access-tag precedence (deterministic)
 
-**[Research recommendation]** Evaluate access for the modelled routing mode (ordinary driveable vehicle baseline unless a separate approved profile exists) in this order:
+**[Research recommendation]** Evaluate access for the approved routing profile. The actual mode-specific tag depends on the approved vehicle profile (ordinary motorcar, service vehicle, emergency vehicle, etc.); do not assume a profile that has not been approved.
 
-1. **Emergency-specific mode tag** (if project later approves an emergency profile): `emergency` then mode-specific emergency tag if present. *MVP default:* no emergency-access exception is assumed.
-2. **Mode-specific vehicle tags:** `motor_vehicle`, then `motorcar`/relevant vehicle subtype if used by the approved profile.
-3. **General transport class:** `vehicle`.
-4. **General access:** `access`.
-5. **Network/default rule:** highway-class/access default from the approved filter/profile.
+**Ordinary motorcar profile (MVP baseline, no emergency exception):** evaluate applicable tags from most specific to most general:
 
-More-specific tags override more-general tags when their value is explicitly supported. Conflicting explicit values at the same specificity, unsupported conditional restrictions (`*:conditional`), or country-specific legal exceptions that cannot be established from authoritative sources are **unresolved/ambiguous**: apply conservative default (exclude from routable graph for that mode), mark `access_unresolved=true`, and report.
+1. **`motorcar`** (most specific vehicle subtype).
+2. **`motor_vehicle`**.
+3. **`vehicle`**.
+4. **`access`** (general access).
+5. **Approved network default** (highway-class/access default from the approved filter/profile).
+
+The first explicitly supported applicable tag in this order determines the access decision for that mode. More-specific tags override more-general tags when their value is explicitly supported. Missing tags fall through to the next less-specific level, then to the approved network default.
+
+**Emergency-specific access (separate, not MVP):** emergency access tags (e.g. `emergency`, mode-specific emergency tags) are a separate profile concern. No emergency-access exception is permitted in the MVP unless explicitly approved by group decision. If an emergency profile is later approved, its tag precedence must be documented as a profile-specific rule and must still not silently allow roads that are private/restricted without an explicit approved exception.
 
 | Case | Deterministic handling |
 |---|---|
-| Explicit denial (`no`, `private` where private access is not approved) on applicable tag | Exclude for that mode. Do not assume emergency vehicle may use private/restricted road. |
-| Explicit permit (`yes`, `permissive`, `designated` as applicable) | Allow only if highway class is otherwise included and no higher-specific denial applies. |
-| Contradictory values / unsupported conditional restriction | Conservative exclude + quarantine/warning record; no guess. |
-| Missing tags | Fall back to approved class/default rule. |
+| Explicit denial (`no`, `private`, or equivalent restricted value) on the applicable tag | Exclude for that mode. Do not silently allow private/restricted roads. Do not assume an emergency vehicle may use a private/restricted road. |
+| Explicit permit (`yes`, `permissive`, `designated` as applicable) on the applicable tag | Allow only if highway class is otherwise included and no higher-specific applicable denial applies. |
+| Conflicting explicit values at same specificity / unsupported conditional restriction (`*:conditional`) / unresolved country-specific legal exception | **Conservative default:** exclude from routable graph for that mode, mark `access_unresolved=true`, and report/quarantine per validation policy. No guess. |
+| Missing tags | Fall back to next less-specific tag, then approved network/class default. |
 
-Keep the filter deterministic and versioned in config. Record the selected network preset/rule set in the graph manifest (e.g., "driveable_mvp_v0, service roads excluded unless approved access/connectivity rule, track excluded, emergency exceptions not assumed").
+Keep the filter deterministic and versioned in config. Record the selected network preset/rule set in the graph manifest (e.g., "driveable_mvp_v0_motorcar, service roads excluded unless approved access/connectivity rule, track excluded, emergency exceptions not assumed").
 
 **[Verified evidence]** OSM access tagging is mode-specific and context-dependent; OSM highway values classify road type but do not alone prove legal routability in every case. OSMnx PBF loading supports network presets (`drive`, `drive_service`, `all`, etc.) and warns that PBF preset filtering uses default private-rule handling when `default_access` is customised. [OSM-ACCESS] [OSM-HWY] [OSMNX-PBF]
 
@@ -276,18 +284,21 @@ time_cost_s = travel_time_s
 
 | Concept | Use |
 |---|---|
-| Original unsimplified OSM segment length | Source segment length before simplification/merge; may be preserved as an input to aggregation. |
-| Simplified edge geometry | The retained LineString for a merged/simplified edge; must represent the full traversable path, not just endpoints. |
-| Projected geometry length | Length of the complete projected LineString in EPSG:32630 (metres). **Authoritative `length_m`**. |
-| Endpoint straight-line distance | Chord between endpoints only; **not** authoritative for curved/simplified roads. |
+| Original unsimplified OSM segment length | Source segment length before simplification/merge; preserved for provenance and for the approved fallback only. |
+| Simplified/merged edge geometry | The retained complete LineString for a merged/simplified edge; must represent the full traversable path, not just endpoints. |
+| Projected merged-geometry length | Length of the complete projected merged edge LineString in EPSG:32630 (metres). **Primary authoritative `length_m`**. |
+| Endpoint straight-line distance | Chord between endpoints only; **never** authoritative physical length for curved/simplified roads (sanity-check only, if used). |
 
-Authoritative rule:
-1. Preserve complete edge geometry (LineString) for routable edges.
-2. Project geometry to EPSG:32630 and compute `length_m` as the full projected geometry length.
-3. When simplification merges consecutive segments, either (a) aggregate original unsimplified segment lengths into the merged edge length, or (b) compute projected length from the preserved merged geometry. Method (b) is preferred when merged geometry is preserved; if both are available they may be cross-checked.
-4. Endpoint-to-endpoint straight-line distance may be used only as a validation sanity check, never as the stored physical `length_m` for a curved/simplified edge.
-5. If geometry is missing and no recoverable original/source length exists, or if projected length cannot be computed deterministically, treat as invalid/unrecoverable per §10 (quarantine or fatal build error depending on scope) and report.
-6. `length_m` must be finite and strictly `> 0`.
+Authoritative hierarchy (unambiguous):
+1. **Primary (default):** compute `length_m` from the complete projected merged edge geometry in EPSG:32630 (full LineString geometric length in metres). Record `length_source=projected_merged_geometry`.
+2. **Fallback (only when complete merged geometry is unavailable):** aggregate original unsimplified segment lengths to produce `length_m`. This fallback is permitted only when the merged geometry is missing/unavailable but original unsimplified segment lengths are complete and recoverable; preserve provenance (source segment ids/lengths/rule version) and record `length_source=aggregated_original_unsimplified_segments`.
+3. **If neither reliable source exists:** do not guess. Quarantine/reject the edge according to the approved validation policy (§10) and report the reason.
+4. **Never** use endpoint straight-line chord distance as physical length for curved/simplified edges. It may be used only as an optional validation sanity check, never stored as `length_m`.
+
+Additional rules:
+- When simplification merges consecutive segments, preserve the complete merged geometry so the primary method can be applied. The fallback is not a shortcut for available geometry.
+- If both primary and fallback values are available, they may be cross-checked; the primary method remains authoritative.
+- `length_m` must be finite and strictly `> 0`.
 
 ### 6.3 Worked calculation (illustrative)
 
@@ -471,7 +482,7 @@ Policy:
 | Missing required source/provenance metadata | Fatal graph-build error | Reject build; cannot certify reproducibility. |
 | Missing/invalid node coordinates | Fatal graph-build error if pervasive; otherwise Quarantinable edge error for affected edges only | Report affected nodes/edges; do not guess coordinates. |
 | Non-finite or `length_m <= 0` | Quarantinable edge error (or Fatal if length method cannot be applied graph-wide) | Exclude affected edge only under approved rule; report reason and recompute connectivity impact. |
-| Missing geometry/source length for a simplified/curved edge (unrecoverable) | Quarantinable edge error | Do not substitute endpoint chord; exclude/report. |
+| Complete merged geometry unavailable and original unsimplified segment lengths unrecoverable (no reliable length source) | Quarantinable edge error | Do not substitute endpoint chord; exclude/report per §6.2 hierarchy. |
 | Missing required `highway` or disallowed class | Warning (filtered by rule) / Quarantinable edge error if encountered post-filter | Exclude by deterministic filter; count by class/reason. |
 | Missing/invalid speed after approved fallback policy | Quarantinable edge error for time objective (or Fatal if no approved policy) | Do not silently coerce; mark unusable for time routing and report. |
 | Duplicate edge identity collision | Quarantinable edge error unless deterministic dedupe rule approved | Preserve MultiDiGraph key by default; if dedupe approved, log kept/removed edge. |
@@ -504,7 +515,7 @@ Policy:
 - [ ] **CRS:** graph CRS is EPSG:4326; projected CRS used for metrics is recorded (EPSG:32630 proposed).
 - [ ] **Schema:** required node/edge attributes present; types/units valid.
 - [ ] **Geometry:** node coordinates finite and in expected bounds; edge geometries valid if present.
-- [ ] **Lengths:** `length_m` finite and `> 0`; derived from complete projected geometry (or approved aggregated original segment lengths), not endpoint chord for curved/simplified edges; no zero/negative/NaN lengths.
+- [ ] **Lengths:** `length_m` finite and `> 0`. Primary: complete projected merged edge geometry in EPSG:32630 (`projected_merged_geometry`). Fallback only when complete merged geometry unavailable: aggregated original unsimplified segment lengths with provenance (`aggregated_original_unsimplified_segments`). If neither reliable source exists, quarantine/reject per policy. Never endpoint chord for curved/simplified edges. No zero/negative/NaN lengths.
 - [ ] **Directionality:** oneway/access tags parsed deterministically; no forbidden reverse edge emitted.
 - [ ] **Road classes:** only approved highway classes retained; excluded classes counted/reported.
 - [ ] **Speeds:** `speed_mps > 0` (modelled operating speed), `speed_source` recorded; `maxspeed_raw`/`legal_maxspeed_mps` retained separately when present; no legal maxspeed auto-used as operating speed.
@@ -550,8 +561,12 @@ edge_row = {
     "u": 1002, "v": 1003, "key": 0,
     "osmid": 50004568,
     "highway": "primary",
-    "oneway": True,
+    "oneway_raw": "yes",
+    "direction_rule": "explicit_oneway",
+    "forward_allowed": True,
+    "reverse_allowed": False,
     "length_m": 84.0,
+    "length_source": "projected_merged_geometry",  # primary; fallback only if complete merged geometry unavailable
     "maxspeed_raw": "50",                 # legal/posted tag if present (illustrative)
     "legal_maxspeed_mps": 13.8888888889,   # parsed legal limit only; not operating speed
     "speed_mps": 11.1111111111,            # 40 km/h modelled operating speed (illustrative, NOT approved)
@@ -607,12 +622,12 @@ Interpretation:
 
 - [NX-DI] NetworkX Developers. *DiGraph — NetworkX 3.5 documentation*. https://networkx.org/documentation/stable/reference/classes/digraph.html (accessed 2026-12-27).
 - [NX-MD] NetworkX Developers. *MultiDiGraph — NetworkX 3.5 documentation*. https://networkx.org/documentation/stable/reference/classes/multidigraph.html (accessed 2026-12-27).
-- [OSMNX-DOC] Boeing, G. / OSMnx contributors. *OSMnx 2.2.0 User Reference*. https://osmnx.readthedocs.io/en/stable/user-reference.html (version-pinned docs; accessed 2026-12-27).
-- [OSMNX-GRAPH] OSMnx contributors. *osmnx.graph module / graph_from_pbf (v2.2.0 docs & source tag)*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.graph and https://github.com/gboeing/osmnx/blob/v2.2.0/osmnx/graph.py (accessed 2026-12-27).
-- [OSMNX-DIST] OSMnx contributors. *osmnx.distance module (nearest_nodes, nearest_edges, add_edge_lengths) — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.distance (accessed 2026-12-27).
-- [OSMNX-CONVERT] OSMnx contributors. *osmnx.convert module (graph_to_gdfs, validate_graph) — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.convert (accessed 2026-12-27).
-- [OSMNX-PBF] OSMnx contributors. *graph_from_pbf (v2.2.0 source)*. https://github.com/gboeing/osmnx/blob/v2.2.0/osmnx/_osm_pbf.py (accessed 2026-12-27).
-- [OSMNX-START] Boeing, G. / OSMnx contributors. *Getting Started — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/getting-started.html (accessed 2026-12-27).
+- [OSMNX-DOC] Boeing, G. / OSMnx contributors. *OSMnx 2.2.0 User Reference*. https://osmnx.readthedocs.io/en/stable/user-reference.html (OSMnx 2.2.0 docs as displayed; stable alias URL, no distinct version-pinned Read the Docs URL verified; accessed 2026-12-27).
+- [OSMNX-GRAPH] OSMnx contributors. *osmnx.graph module / graph_from_pbf (OSMnx 2.2.0)*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.graph (2.2.0 docs shown via stable alias; no distinct version-pinned Read the Docs URL verified) and https://github.com/gboeing/osmnx/blob/v2.2.0/osmnx/graph.py (v2.2.0 source tag; accessed 2026-12-27).
+- [OSMNX-DIST] OSMnx contributors. *osmnx.distance module (nearest_nodes, nearest_edges, add_edge_lengths) — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.distance (2.2.0 docs shown via stable alias; no distinct version-pinned Read the Docs URL verified; accessed 2026-12-27).
+- [OSMNX-CONVERT] OSMnx contributors. *osmnx.convert module (graph_to_gdfs, validate_graph) — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.convert (2.2.0 docs shown via stable alias; no distinct version-pinned Read the Docs URL verified; accessed 2026-12-27).
+- [OSMNX-PBF] OSMnx contributors. *graph_from_pbf (v2.2.0 source)*. https://github.com/gboeing/osmnx/blob/v2.2.0/osmnx/_osm_pbf.py (version-specific source tag; accessed 2026-12-27).
+- [OSMNX-START] Boeing, G. / OSMnx contributors. *Getting Started — OSMnx 2.2.0*. https://osmnx.readthedocs.io/en/stable/getting-started.html (2.2.0 docs shown via stable alias; no distinct version-pinned Read the Docs URL verified; accessed 2026-12-27).
 - [OSM-HWY] OpenStreetMap Wiki. *Key:highway*. https://wiki.openstreetmap.org/wiki/Key:highway (accessed 2026-12-27).
 - [OSM-ACCESS] OpenStreetMap Wiki. *Key:access*. https://wiki.openstreetmap.org/wiki/Key:access (accessed 2026-12-27).
 - [OSM-ONEWAY] OpenStreetMap Wiki. *Key:oneway*. https://wiki.openstreetmap.org/wiki/Key:oneway (accessed 2026-12-27).

@@ -155,7 +155,7 @@
   <text x="1010" y="624" class="tiny" fill="#64748b">edge (A,B,k=0) nearest point 40 m</text>
 
   <!-- far point -->
-  <circle cx="1500" y="700" r="7" class="poi"/><text x="1340" y="720" class="small">Q far point (example)</text>
+  <circle cx="1500" cy="700" r="7" class="poi"/><text x="1340" y="720" class="small">Q far point (example)</text>
   <line x1="1500" y1="700" x2="1240" y2="540" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4"/>
   <text x="1295" y="640" class="tiny">nearest distance 360 m &gt; D_max</text>
   <text x="1295" y="658" class="tiny" fill="#b91c1c">=> unsnappable: ABSTAIN/REFER</text>
@@ -168,7 +168,7 @@
   <rect x="40" y="830" width="1520" height="320" class="note"/>
   <text x="60" y="860" class="label" style="font-weight:700">D. Illustrative worked values (examples only; not project defaults)</text>
   <text x="60" y="885" class="small">Travel time: length_m = 150 m, assumed speed = 30 km/h = 8.333... m/s, travel_time_s = length_m / speed_mps = 150 / 8.333... = 18.0 s.</text>
-  <text x="60" y="907" class="small">Unit check: metres / (metres/second) = seconds. length_m is complete projected geometry length (not endpoint chord for curved edges). B0/B1 objective pending (R-05/DR-04).</text>
+  <text x="60" y="907" class="small">Unit check: m / (m/s) = s. length_m primary: complete projected merged geometry (EPSG:32630); fallback only if unavailable: aggregated original unsimplified segments; never endpoint chord.</text>
   <text x="60" y="929" class="small">Snapping: D_max is a configurable parameter (not selected). Example accepts P at 55 m; rejects Q at 360 m. Real threshold requires approved data/validation.</text>
   <text x="60" y="951" class="small">Invalid speed: flag invalid/unparsable maxspeed or operating-speed input; keep raw/parse status; use approved operating-speed fallback/reject; never treat legal maxspeed as operating speed.</text>
   <text x="60" y="985" class="small" style="font-weight:700">Evidence/approval status:</text>
