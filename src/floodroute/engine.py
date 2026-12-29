@@ -19,6 +19,7 @@ from floodroute.agent import (
     AgentDecision,
     AgentInput,
     FloodRouteAgent,
+    OverrideError,
     Referral,
     ReplanRequest,
     ReplanResult,
@@ -188,6 +189,7 @@ def run_trip(
     config: ModelConfig,
     dispatcher: Dispatcher | None = None,
     input_error: str | None = None,
+    referral_override: HumanDecision | None = None,
 ) -> TripResult:
     """Run one simulated response trip for one method.
 
@@ -196,6 +198,12 @@ def run_trip(
     reports with ``report_time_s <= decision_time_s`` into the initial agent
     input, and exposes later reports to P2 only at the first simulated node
     arrival at or after each report's timestamp.
+
+    ``referral_override`` optionally records an explicit dispatcher override
+    after the agent abstained before departure.  It must be an ``override``
+    :class:`~floodroute.human.HumanDecision`; the override is re-validated by
+    the agent, and without it abstention still returns immediately without
+    asking the dispatcher for a decision.
     """
     if dispatcher is None:
         dispatcher = ConfirmingDispatcher()
@@ -244,7 +252,7 @@ def run_trip(
         )
     )
 
-    if decision.status == "abstain":
+    if decision.status == "abstain" and referral_override is None:
         return TripResult(
             case_id=case_id,
             method=method,
@@ -272,7 +280,14 @@ def run_trip(
             events=tuple(events),
         )
 
-    human_decision = dispatcher.decide_initial(decision)
+    if decision.status == "abstain":
+        if referral_override is None or referral_override.action != "override":
+            raise ValueError("referral_override must be an override HumanDecision")
+        if distress_report is None:
+            raise OverrideError("cannot override a case with a malformed distress report")
+        human_decision = referral_override
+    else:
+        human_decision = dispatcher.decide_initial(decision)
     events.append(
         TripEvent(
             time_s=t0,

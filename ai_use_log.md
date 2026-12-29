@@ -3,7 +3,7 @@
 **Course:** DCIT 313 — Artificial Intelligence  
 **Milestone:** 2 — Project Proposal and Design; implementation pass toward Milestones 3–4  
 **Team ID:** G## (insert team number)  
-**Date:** Thursday, 26 November 2026 (documentation pass); 23 December 2026 (implementation pass)
+**Date:** Thursday, 26 November 2026 (documentation pass); 23 December 2026 (implementation pass); 29 December 2026 (web app pass)
 
 This log records how AI assistance was used in the preparation of the FloodRoute documentation and, separately, in the implementation pass. It is intended to support transparency and to help the team verify every claim and code change before submission.
 
@@ -20,6 +20,7 @@ The team brief records:
 | 26 November 2026 | Claude (Anthropic), as recorded in the team brief | Brainstorming, structuring, and drafting of the original proposal content | The project brief supplied to this documentation pass | Team to verify |
 | 26 November 2026 | OpenCode with DeepSeek V4.1 Flash Free | Restructuring the brief into the 27-section Milestone 2 report; drafting the README, pitch, checklist, and this log; consistency and link checking; placeholder audit | The documentation set in this repository | Team to review and approve |
 | 23 December 2026 | OpenCode with DeepSeek V4.1 Flash Free | Implementation assistance under the user's direction: Python package, configs, synthetic fixture script/data, automated tests, demo/CLI, smoke artifacts, draft architecture/datasheet/testing/status documentation, README status update, local git branch/commit preparation | Uncommitted/local implementation work on branch `feat/agent-core` (synthetic fixtures only) | Team to review, understand, test, own and approve before submission |
+| 29 December 2026 | OpenCode with DeepSeek V4.1 Flash Free | Web app assistance under the user's direction: offline loopback request portal and human-in-the-loop dispatch console, route-guidance UI, request queue/tracker, `serve` subcommand, `referral_override` engine hook, 50 web app tests, README/status/AI-use log updates and PR preparation | Local web app on branch `feat/dispatch-console` (synthetic fixtures only; simulation only; no real emergency channel) | Team to review, understand, test, own and approve before submission |
 
 ## 3. Scope of AI assistance
 
@@ -42,6 +43,14 @@ Implementation pass (23 December 2026), requested by the user ("start building t
 - Drafting implementation status, architecture, datasheet-draft and testing/evaluation notes; updating the README status and this AI-use log.
 - Preparing local git branch/commit changes on `feat/agent-core` at the user's direction (no push, no PR, no real-data claims).
 
+Web app pass (29 December 2026), requested by the user after clarifying the app scope (locality emergency request → incoming queue → dispatch guidance):
+
+- Building the offline, loopback-only local web app (`src/floodroute/webapp.py`, `src/floodroute/web/`): request portal, request queue and requester tracker, dispatch console, map, locally computed turn-by-turn guidance, decision gate, simulated alert drafts and evaluator-only outcome display.
+- Adding the `serve` CLI subcommand and the `referral_override` hook to the trip engine so an explicit dispatcher override after pre-dispatch abstention is re-validated by the agent.
+- Writing 50 web app tests (`tests/test_webapp.py`) and fixing defects found during browser smoke checks and test runs.
+- Updating README, `docs/IMPLEMENTATION_STATUS.md` and this log; the feasibility of opening an issue/PR on `feat/dispatch-console` for team review.
+- No real geocoding, real alerts, emergency-service integration, external network calls, new data or final results were added.
+
 ## 4. What AI assistance was not used for
 
 Throughout:
@@ -54,6 +63,8 @@ Throughout:
 Documentation pass specifically: AI did not implement code during the 26 November pass.
 
 Implementation pass specifically: AI did **not** tune parameters on real data, create or access real incident/unit/hospital locations, run the final frozen 200-case experiment, claim fixture smoke numbers as experimental results, or make real-dispatch approvals. Every parameter and fixture seed is an explicit initial assumption or synthetic fixture choice, documented as such.
+
+Web app pass specifically: AI did **not** add real address lookup/geocoding, connect to emergency services, send real alerts or messages, add external network resources, present synthetic fixture routes as real Accra navigation, or produce final experimental results. Locality requests are placed on synthetic fixture junctions only.
 
 ## 5. Verification responsibilities
 
@@ -88,6 +99,7 @@ The course policy on AI assistance is not reproduced here. The team must confirm
 | 26 November 2026 | Placeholder audit and internal link check completed | OpenCode / DeepSeek, for team review |
 | 23 December 2026 | Synthetic-fixture core implementation, tests, configs, fixture/smoke scripts, docs drafts, README update and AI-use log update | OpenCode / DeepSeek, for team review |
 | 23 December 2026 | Local implementation committed on branch `feat/agent-core`; no push to GitHub | OpenCode / DeepSeek, for team review |
+| 29 December 2026 | Offline request portal + dispatch console, 50 web app tests, engine `referral_override` hook, README/status updates; branch `feat/dispatch-console` for issue #39 | OpenCode / DeepSeek, for team review |
 
 ## 8. Team sign-off
 
