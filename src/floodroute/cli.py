@@ -124,6 +124,47 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_vertical_slice(args: argparse.Namespace) -> int:
+    from floodroute.vertical_slice import run_vertical_slice
+    result = run_vertical_slice(
+        dispatcher_action=args.action,
+        override_unit_id=args.override_unit,
+        reason=args.reason,
+        method=args.method,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2))
+        return 0
+    s = result["scenario"]
+    g = result["graph"]
+    inc = result["incident_created"]
+    rec = result["recommendation"]
+    trip = result["trip_result"]
+    print(f"=== FloodRoute Vertical Slice ({s['name']}) ===")
+    print(f"Synthetic: {s['synthetic']} | {s['note']}")
+    print(f"1) Graph loaded: {g['graph_id']} nodes={g['nodes']} edges={g['edges']}")
+    print(f"2) Incident created: {inc['incident_id']} severity={inc['severity']} segments={inc['affected_segment_ids']}")
+    print(f"   {inc['description']}")
+    print(f"3) Closure applied: reports={len(result['closure_applied']['reports'])} original_graph_unchanged={result['closure_applied']['original_graph_unchanged']}")
+    print("4) Responder units:")
+    for u in result["responder_units"]:
+        print(f"   - {u['unit_id']} type={u['type']} loc={u['current_location']} available={u['available']}")
+    b = result["route_before_closure"]
+    a = result["route_after_closure"]
+    print(f"5) Route before closure ({b['method']}): found={b['found']} time_s={b['travel_time_s']} path={b['node_path']}")
+    print(f"   Route after closure  ({a['method']}): found={a['found']} time_s={a['travel_time_s']} respects_closure={a['respects_closure']} path={a['node_path']}")
+    if rec.get("recommendation"):
+        rr = rec["recommendation"]
+        print(f"6) Recommended unit: {rr.get('unit_id')} route_nodes={rr.get('route',{}).get('node_path')}")
+        print(f"7) Explanation: {rr.get('rationale')}")
+    else:
+        print(f"6) Recommendation: abstain/referral")
+        print(f"7) Explanation: {result.get('recommendation_explanation')}")
+    print(f"8) Dispatcher action: {result['dispatcher_decision']}")
+    print(f"9) Recorded decision: human={trip.get('initial_human_decision')} executed_unit={trip.get('executed_unit_id')} arrived={trip.get('arrived')}")
+    print(f"10) Reset demo: {result['reset_demo']}")
+    return 0
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="floodroute",
@@ -196,6 +237,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="print the report only; do not append the decision log or write evaluation JSON",
     )
     p_eval.set_defaults(func=cmd_evaluate)
+
+    p_vs = sub.add_parser("vertical-slice", help="run deterministic synthetic vertical-slice workflow (simulation only)")
+    p_vs.add_argument("--action", choices=("confirm", "reject", "override"), default="confirm")
+    p_vs.add_argument("--override-unit", default=None)
+    p_vs.add_argument("--reason", default=None)
+    p_vs.add_argument("--method", choices=("B0", "B1", "P1", "P2"), default="P1")
+    p_vs.add_argument("--json", action="store_true")
+    p_vs.set_defaults(func=cmd_vertical_slice)
     return parser
 
 
