@@ -1,0 +1,278 @@
+{
+  "source": {
+    "filename": "ghana-261229.osm.pbf",
+    "file_size_bytes": 118109771,
+    "file_size_mib": 112.64,
+    "sha256": "009479a5145628844e5cc7b9149fe4ce15112b0791261bf4b2f261a6e0ec1244",
+    "source_provider": "Geofabrik Ghana OpenStreetMap extract",
+    "snapshot_date_from_filename": "2026-12-29",
+    "pbf_replication_timestamp_utc": "2026-12-29T21:22:51Z",
+    "pbf_replication_sequence_number": 3742,
+    "pbf_replication_base_url": "https://download.geofabrik.de/africa/ghana/updates",
+    "writing_program": "osmium/1.16.0",
+    "required_features": [
+      "OsmSchema-V0.6",
+      "DenseNodes"
+    ],
+    "optional_features": [
+      "Sort.Type_then_ID"
+    ],
+    "osm_attribution": "© OpenStreetMap contributors",
+    "license": "Open Database License 1.0 (ODbL 1.0)",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "source_directory": "https://download.geofabrik.de/africa/ghana/"
+  },
+  "relation": {
+    "osm_relation_id": 20423074,
+    "name": "Alajo",
+    "tags": {
+      "boundary": "administrative",
+      "admin_level": "9",
+      "name": "Alajo",
+      "type": "boundary"
+    },
+    "version": 1,
+    "last_modified_utc": "2026-04-08T10:57:17Z",
+    "outer_way_ids": [
+      1497643164,
+      1497643159,
+      1497643158,
+      1495874161,
+      947353314,
+      1497455546
+    ],
+    "geometry_validation": {
+      "outer_member_ways_found": 6,
+      "merged_outer_ring_closed": true,
+      "merged_ring_is_ring": true,
+      "polygon_count": 1,
+      "validity": "Valid Geometry",
+      "holes": 0
+    }
+  },
+  "metrics": {
+    "measurement_crs": "EPSG:32630 — WGS 84 / UTM zone 30N",
+    "parent_alajo": {
+      "area_m2": 1087007.8350913082,
+      "area_hectares": 108.70078350913083,
+      "perimeter_m": 5138.522340424784,
+      "bbox_wgs84": [
+        -0.2250002,
+        5.585360700000001,
+        -0.2114456,
+        5.6012616
+      ]
+    },
+    "alajo_central_core": {
+      "area_m2": 796504.3081533229,
+      "area_hectares": 79.65043081533229,
+      "perimeter_m": 3944.2329066695415,
+      "share_of_parent_pct": 73.27493716606163,
+      "validity": "Valid Geometry",
+      "components": 1,
+      "holes": 0,
+      "proper_subset": true,
+      "outside_parent_area_m2": 0.0
+    },
+    "quaye_mensah_alternative": {
+      "area_m2": 290503.52693799365,
+      "area_hectares": 29.050352693799365,
+      "perimeter_m": 2594.9663593159116,
+      "share_of_parent_pct": 26.72506283393914,
+      "validity": "Valid Geometry",
+      "components": 1,
+      "holes": 0
+    },
+    "voronoi_sites_separation_m": 425.78059432447986,
+    "voronoi_bisector_distance_from_each_site_m": 212.89029716223993,
+    "cell_area_sum_minus_parent_m2": 8.381903171539307e-09,
+    "neighbourhood_nodes_found_in_parent_bbox": [
+      {
+        "id": 12806209011,
+        "name": "Aryee Diki",
+        "place": "neighbourhood",
+        "inside_parent": false,
+        "outside_distance_m": 285.52
+      },
+      {
+        "id": 12806209012,
+        "name": "Alajo Central",
+        "place": "neighbourhood",
+        "inside_parent": true,
+        "inside_core": true
+      },
+      {
+        "id": 12806209013,
+        "name": "Quaye Mensah",
+        "place": "neighbourhood",
+        "inside_parent": true,
+        "inside_core": false
+      }
+    ]
+  },
+  "road_network": {
+    "filter": {
+      "included_highway_values": [
+        "motorway",
+        "motorway_link",
+        "trunk",
+        "trunk_link",
+        "primary",
+        "primary_link",
+        "secondary",
+        "secondary_link",
+        "tertiary",
+        "tertiary_link",
+        "unclassified",
+        "residential",
+        "living_street",
+        "service"
+      ],
+      "excluded_access_tags": [
+        "access=no",
+        "access=private",
+        "motor_vehicle=no",
+        "motorcar=no"
+      ],
+      "directionality": "undirected topological connectivity diagnostic; oneway and turn restrictions not applied",
+      "graph_type": "unsimplified clipped segment MultiGraph; virtual boundary nodes inserted at polygon clip intersections",
+      "candidate_way_capture": "driveable ways with at least one node in the parent bounding box expanded by 0.001 degrees; all referenced nodes for selected ways resolved from the same PBF"
+    },
+    "parent": {
+      "unique_driveable_ways": 172,
+      "clipped_edge_segments": 850,
+      "graph_nodes": 819,
+      "components": 3,
+      "largest_component_nodes": 811,
+      "largest_component_edges": 844,
+      "largest_component_edge_share_pct": 99.29411764705883,
+      "largest_component_length_m": 21945.4,
+      "total_clipped_road_length_m": 22043.5,
+      "road_class_ways": {
+        "tertiary": 19,
+        "residential": 90,
+        "trunk_link": 6,
+        "trunk": 20,
+        "service": 34,
+        "tertiary_link": 1,
+        "unclassified": 2
+      },
+      "road_class_length_m": {
+        "tertiary": 1745.2,
+        "residential": 14622.5,
+        "trunk_link": 79.6,
+        "trunk": 3645.3,
+        "service": 1888.4,
+        "tertiary_link": 25.6,
+        "unclassified": 36.9
+      },
+      "small_components": [
+        {
+          "nodes": 5,
+          "edges": 4,
+          "length_m": 38.3,
+          "way_id": 1224661202,
+          "highway": "service"
+        },
+        {
+          "nodes": 3,
+          "edges": 2,
+          "length_m": 59.8,
+          "way_id": 1301409515,
+          "highway": "service"
+        }
+      ]
+    },
+    "alajo_central_core": {
+      "unique_driveable_ways": 118,
+      "clipped_edge_segments": 662,
+      "graph_nodes": 644,
+      "components": 4,
+      "largest_component_nodes": 630,
+      "largest_component_edges": 651,
+      "largest_component_edge_share_pct": 98.33836858006042,
+      "largest_component_length_m": 15475.8,
+      "total_clipped_road_length_m": 15580.5,
+      "road_class_ways": {
+        "tertiary": 15,
+        "residential": 67,
+        "trunk_link": 4,
+        "service": 15,
+        "trunk": 14,
+        "tertiary_link": 1,
+        "unclassified": 2
+      }
+    },
+    "quaye_mensah_alternative": {
+      "unique_driveable_ways": 66,
+      "clipped_edge_segments": 200,
+      "graph_nodes": 199,
+      "components": 6,
+      "largest_component_nodes": 135,
+      "largest_component_edges": 140,
+      "largest_component_edge_share_pct": 70.0,
+      "largest_component_length_m": 4538.8,
+      "total_clipped_road_length_m": 6463.0,
+      "road_class_ways": {
+        "residential": 31,
+        "trunk": 8,
+        "service": 20,
+        "tertiary": 5,
+        "trunk_link": 2
+      }
+    }
+  },
+  "facilities": {
+    "inside_core": [
+      {
+        "name": "Citadel Hospital",
+        "osm_node_id": 8070168590,
+        "tags": {
+          "amenity": "hospital",
+          "healthcare": "hospital"
+        },
+        "lat": 5.5964844,
+        "lon": -0.2168298,
+        "nearest_driveable_graph_node_id": 6061293419,
+        "nearest_driveable_graph_node_distance_m": 26.18
+      }
+    ],
+    "nearby_outside_parent": [
+      {
+        "name": "Abelemkpe Fire Station",
+        "osm_node_id": 5916096098,
+        "tag": {
+          "amenity": "fire_station"
+        },
+        "lat": 5.6090978,
+        "lon": -0.2111861,
+        "distance_to_parent_boundary_m": 1186.7
+      }
+    ],
+    "caveat": "OSM tags are mapping evidence, not confirmation that a facility is currently operating, staffed, or an authorised responder base."
+  },
+  "status": {
+    "geometry_and_core_validation": "completed",
+    "technical_candidate_recommendation": "Alajo Central",
+    "team_signoff": "not evidenced; pending",
+    "repository_commit": "not performed",
+    "extraction_buffer": "not selected; requires pre-registered context/continuity criteria",
+    "hazard_area": "not defined",
+    "test_result_based_tuning": "none",
+    "project_owner_approval": "recorded (individual project-owner decision, 2026-12-30; Agyeman Benedict Nana Obeng)"
+  },
+  "licensing_status": {
+    "source_license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "derived_artifact_treatment": "OSM-derived database artifacts. Project owner (Agyeman Benedict Nana Obeng, 2026-12-30, individual decision) approved applying ODbL 1.0 to the three specified derived artifacts with attribution/provenance retained. Not legal advice; not team/lecturer approval. Issue #2 remains open for unrelated governance items."
+  },
+  "owner_decision": {
+    "project_owner": "Agyeman Benedict Nana Obeng",
+    "github": "NANAOBENG1234",
+    "role": "Group Leader and Project Owner",
+    "date": "2026-12-30",
+    "decision": "Selected Alajo Central as the experimental core for FloodRoute.",
+    "decision_type": "Individual project-owner decision. Not a team vote, not unanimous team approval, and not lecturer approval.",
+    "odbl_decision": "Project owner approved applying ODbL 1.0 to the specified OSM-derived database artifacts (alajo_study_area_boundaries.geojson, alajo_osm_source_and_validation_manifest.json, alajo_road_network_summary.json). This is a project-owner decision, not legal advice."
+  }
+}

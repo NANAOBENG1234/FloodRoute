@@ -1,0 +1,119 @@
+{
+  "filter": {
+    "included_highway_values": [
+      "motorway",
+      "motorway_link",
+      "trunk",
+      "trunk_link",
+      "primary",
+      "primary_link",
+      "secondary",
+      "secondary_link",
+      "tertiary",
+      "tertiary_link",
+      "unclassified",
+      "residential",
+      "living_street",
+      "service"
+    ],
+    "excluded_access_tags": [
+      "access=no",
+      "access=private",
+      "motor_vehicle=no",
+      "motorcar=no"
+    ],
+    "directionality": "undirected topological connectivity diagnostic; oneway and turn restrictions not applied",
+    "graph_type": "unsimplified clipped segment MultiGraph; virtual boundary nodes inserted at polygon clip intersections",
+    "candidate_way_capture": "driveable ways with at least one node in the parent bounding box expanded by 0.001 degrees; all referenced nodes for selected ways resolved from the same PBF"
+  },
+  "parent": {
+    "unique_driveable_ways": 172,
+    "clipped_edge_segments": 850,
+    "graph_nodes": 819,
+    "components": 3,
+    "largest_component_nodes": 811,
+    "largest_component_edges": 844,
+    "largest_component_edge_share_pct": 99.29411764705883,
+    "largest_component_length_m": 21945.4,
+    "total_clipped_road_length_m": 22043.5,
+    "road_class_ways": {
+      "tertiary": 19,
+      "residential": 90,
+      "trunk_link": 6,
+      "trunk": 20,
+      "service": 34,
+      "tertiary_link": 1,
+      "unclassified": 2
+    },
+    "road_class_length_m": {
+      "tertiary": 1745.2,
+      "residential": 14622.5,
+      "trunk_link": 79.6,
+      "trunk": 3645.3,
+      "service": 1888.4,
+      "tertiary_link": 25.6,
+      "unclassified": 36.9
+    },
+    "small_components": [
+      {
+        "nodes": 5,
+        "edges": 4,
+        "length_m": 38.3,
+        "way_id": 1224661202,
+        "highway": "service"
+      },
+      {
+        "nodes": 3,
+        "edges": 2,
+        "length_m": 59.8,
+        "way_id": 1301409515,
+        "highway": "service"
+      }
+    ]
+  },
+  "alajo_central_core": {
+    "unique_driveable_ways": 118,
+    "clipped_edge_segments": 662,
+    "graph_nodes": 644,
+    "components": 4,
+    "largest_component_nodes": 630,
+    "largest_component_edges": 651,
+    "largest_component_edge_share_pct": 98.33836858006042,
+    "largest_component_length_m": 15475.8,
+    "total_clipped_road_length_m": 15580.5,
+    "road_class_ways": {
+      "tertiary": 15,
+      "residential": 67,
+      "trunk_link": 4,
+      "service": 15,
+      "trunk": 14,
+      "tertiary_link": 1,
+      "unclassified": 2
+    }
+  },
+  "quaye_mensah_alternative": {
+    "unique_driveable_ways": 66,
+    "clipped_edge_segments": 200,
+    "graph_nodes": 199,
+    "components": 6,
+    "largest_component_nodes": 135,
+    "largest_component_edges": 140,
+    "largest_component_edge_share_pct": 70.0,
+    "largest_component_length_m": 4538.8,
+    "total_clipped_road_length_m": 6463.0,
+    "road_class_ways": {
+      "residential": 31,
+      "trunk": 8,
+      "service": 20,
+      "tertiary": 5,
+      "trunk_link": 2
+    }
+  },
+  "license": "Open Database License 1.0 (ODbL 1.0)",
+  "attribution": "© OpenStreetMap contributors",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "source_file": "ghana-261229.osm.pbf",
+  "source_sha256": "009479a5145628844e5cc7b9149fe4ce15112b0791261bf4b2f261a6e0ec1244",
+  "snapshot_timestamp_utc": "2026-12-29T21:22:51Z",
+  "owner_decision_note": "ODbL 1.0 applied to this OSM-derived database artifact by project-owner decision (Agyeman Benedict Nana Obeng, 2026-12-30, individual decision; not legal advice; not team/lecturer approval)."
+}
