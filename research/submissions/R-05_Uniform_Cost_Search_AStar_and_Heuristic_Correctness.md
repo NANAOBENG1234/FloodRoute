@@ -20,15 +20,15 @@ Issue #31 requires 12 submission items and additional acceptance criteria. This 
 
 | Issue #31 required item | Report section(s) | Notes |
 |---|---|---|
-| 1. B0 definition | §4 (B0 definition), §3 (graph/cost assumptions), §6 (objective variants), §10 (no-path) | B0-D and B0-T are both fully defined; project selection pending DR-05. |
-| 2. B1 definition | §5 (B1 definition), §6 (objective variants), §8 (heuristic) | B1-D and B1-T are both fully defined; project selection pending DR-05. |
-| 3. Pseudocode for both | §7 (UCS/B0 pseudocode; A*/B1 pseudocode) | Includes validation, stale-entry handling, reopening policy, reconstruction, no-path, start==goal. |
-| 4. Cost-function definitions | §3.4 (path costs), §6.1-§6.2 (distance/time cost functions), §13 (P1/R-07 boundary) | Units and comparability conditions stated. |
+| 1. B0 definition | §5 (B0 definition); graph/cost assumptions §3; objective alternatives §4; no-path behaviour §10 | B0-D and B0-T are both fully defined; project selection pending DR-05. |
+| 2. B1 definition | §6 (B1 definition); objective alternatives §4; heuristic derivation §8 | B1-D and B1-T are both fully defined; project selection pending DR-05. |
+| 3. Pseudocode for both | §7 (shared validation, UCS/B0 pseudocode, A*/B1 baseline + defensive variant, reconstruction) | Includes validation, stale-entry handling, reopening policy distinction, reconstruction, no-path, start==goal. |
+| 4. Cost-function definitions | §3.4 (path-cost definition), §4.1–§4.2 (distance/time edge and path costs), §4.4 (P1/R-07 boundary) | Units and comparability conditions stated. |
 | 5. Heuristic derivation | §8.1-§8.4 (distance and travel-time heuristics) | Derivation tied to R-04 geometry assumptions and speed-bound assumptions. |
 | 6. Admissibility explanation | §8.5, §8.7, §8.9 | Proofs + failure condition/counterexample. |
 | 7. Consistency explanation | §8.6, §8.8, §8.9 | Proofs + distinction from admissibility + reopening implication. |
-| 8. Deterministic tie-breaking proposal | §9 | Stable node/edge IDs, queue keys, edge iteration order, equal-cost policy. |
-| 9. No-path behaviour | §10 | Explicit `NO_PATH` result, start==goal, unreachable, invalid input handling boundary. |
+| 8. Deterministic tie-breaking proposal | §9 | Stable node/edge IDs, canonical normalization, queue keys, edge iteration order, equal-cost policy. |
+| 9. No-path behaviour | §10 | Explicit `NO_PATH` result, start==goal, unreachable, invalid/numeric/internal error handling boundary. |
 | 10. Complexity discussion | §12 | Indexed decrease-key heap, lazy duplicate-entry heap, consistent/inconsistent A*, validation pass, edge-instance counts. |
 | 11. Correctness-test cases | §14 | Hand fixtures, reference checks, admissibility/consistency, reopening, ties, parallel edges, zero-cost cycle, invalid costs, unreachable, determinism. |
 | 12. References | §18 | Dijkstra, Hart-Nilsson-Raphael, CLRS, AIMA, NetworkX, PROJ, project sources. |
@@ -156,7 +156,7 @@ Two objective alternatives are defined. **No project objective is selected.**
 - Costs: finite, non-negative, validated for selected objective.
 - Goal test: on expansion/pop of current best-cost entry (not on first discovery).
 - No closure-report/risk inputs in B0/B1.
-- Returns route, total cost, edge keys, and metrics (see §12.4/§14).
+- Returns route, total cost, edge keys, and metrics (see §7.1, §12.2, §14).
 
 ---
 
@@ -189,46 +189,93 @@ Two objective alternatives are defined. **No project objective is selected.**
 
 The pseudocode is conceptual. It uses a lazy duplicate-entry min-heap (no decrease-key). It supports reopening for correctness under admissible-but-inconsistent heuristics; under a proven consistent heuristic, reopening will not occur (see §11).
 
-### 7.1 Shared validation and result contract
+### 7.1 Shared validation, heuristic validation, and result contract
+
+**Shared graph/query validation (applies to UCS and A*)** — validates graph/query/objective inputs only; no heuristic-specific conditions.
 
 ```text
 VALIDATE_QUERY(G, start, goal, objective):
-    require start in G and goal in G
-    require objective in {DISTANCE, TRAVEL_TIME}
-    require every traversable edge has valid (u,v,k), finite non-negative objective cost
-    require units match objective
-    require no NaN / +inf / -inf
-    if objective == DISTANCE:
-        require length_m > 0 for traversable edges
-        require heuristic-metric provenance condition is documented (see §8.5/§13.1)
-    if objective == TRAVEL_TIME:
-        require speed_mps > 0 and length_m > 0
-        require travel_time_s == length_m / speed_mps within documented numeric policy
-        require v_max bound is documented/enforced if time heuristic used (see §8.7)
+    if start not in G or goal not in G:
+        return INVALID_INPUT(reason="start_or_goal_not_in_graph")
+    if objective not in {DISTANCE, TRAVEL_TIME}:
+        return INVALID_INPUT(reason="invalid_objective")
+    for each traversable edge e=(u,v,k) in G:
+        if edge identity invalid or endpoint missing:
+            return INVALID_INPUT(reason="invalid_edge_identity")
+        cost = objective_cost(e, objective)
+        if cost is missing or not finite or cost < 0:
+            return INVALID_INPUT(reason="invalid_edge_cost")
+        if objective == DISTANCE:
+            if length_m(e) is missing or not finite or length_m(e) <= 0:
+                return INVALID_INPUT(reason="invalid_length_m")
+        if objective == TRAVEL_TIME:
+            if length_m(e) is missing or not finite or length_m(e) <= 0:
+                return INVALID_INPUT(reason="invalid_length_m")
+            if speed_mps(e) is missing or not finite or speed_mps(e) <= 0:
+                return INVALID_INPUT(reason="invalid_speed_mps")
+            if travel_time_s(e) is missing or not finite or travel_time_s(e) < 0:
+                return INVALID_INPUT(reason="invalid_travel_time_s")
+            # numeric consistency of travel_time_s = length_m/speed_mps is checked by documented numeric policy
+    return OK
 ```
 
-Result object (all searches):
+**B1-specific heuristic validation (only when running A*)** — validates selected heuristic preconditions; does **not** by itself prove admissibility/consistency.
+
 ```text
-{status: SUCCESS|NO_PATH|INVALID_INPUT,
- path_nodes: [...],
- path_edge_keys: [(u,v,k), ...],
- total_cost: number|null,
- objective: DISTANCE|TRAVEL_TIME,
- nodes_expanded_total: int,      # total expansion events including reopenings
- nodes_expanded_unique: int,
- reopenings: int,
- queue_pops: int,
- stale_entries_skipped: int}
+VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective, mode, graph_metadata):
+    # mode in {CONSISTENT_BASELINE, DEFENSIVE_ADMISSIBLE_INCONSISTENT}
+    if h is NONE: return INVALID_INPUT(reason="missing_heuristic")
+    hs = h(start); hg = h(goal)
+    if not is_finite(hs) or hs < 0: return INVALID_INPUT(reason="invalid_h_start")
+    if not is_finite(hg) or hg < 0: return INVALID_INPUT(reason="invalid_h_goal")
+    if hg != 0: return INVALID_INPUT(reason="heuristic_goal_not_zero")
+    if objective == DISTANCE and heuristic_uses_projected_euclidean(h):
+        require_metric_provenance_compatible_with_projected_euclidean(graph_metadata)  # see §8.5/§13
+        # If provenance is incompatible/unknown: INVALID_INPUT or disable heuristic (do not certify admissibility)
+    if objective == TRAVEL_TIME and heuristic_uses_distance_over_vmax(h):
+        require_genuine_enforced_vmax(graph_metadata)  # see §8.7
+        if v_max missing/not finite/not > 0: return INVALID_INPUT(reason="invalid_vmax")
+    if heuristic_is_zero(h):
+        # h=0 is admissible/consistent for non-negative costs; no metric-provenance/v_max requirement.
+        pass
+    # Mathematical admissibility/consistency remain preconditions established by proof/test evidence,
+    # not by this runtime input-validation step.
+    return OK
 ```
+
+*Notes:* UCS does **not** call `VALIDATE_ASTAR_HEURISTIC` and does not require heuristic metric provenance or `v_max`. A* must check `h(start)` before computing `f(start)` and must check every subsequently evaluated `h(v)` before using it.
+
+**Result/error contract (all searches):**
+```text
+Result = {
+  status: SUCCESS | NO_PATH | INVALID_INPUT | NUMERIC_ERROR | INTERNAL_ERROR,
+  reason: string|null,             # e.g. destination_unreachable, invalid_edge_cost, numeric_overflow, broken_parent_chain
+  path_nodes: [...],
+  path_edge_keys: [(u,v,k), ...],
+  total_cost: number|null,
+  objective: DISTANCE|TRAVEL_TIME,
+  goal_pops: int,                  # goal-pop events (separately recorded)
+  nodes_expanded_total: int,       # non-goal expansion events including reopenings; excludes goal pops
+  nodes_expanded_unique: int,      # distinct non-goal nodes expanded at least once
+  reopenings: int,                 # expansion events after a node's first expansion
+  queue_pops: int,                 # all heap pops including stale entries and goal pop
+  stale_entries_skipped: int
+}
+```
+
+**Error-handling rule (explicit):** non-finite/malformed input => `INVALID_INPUT`. Finite inputs whose accumulated sum/heuristic sum becomes non-finite => `NUMERIC_ERROR`. Broken parent chain/impossible invariant/reconstruction mismatch => `INTERNAL_ERROR`. Unreachable goal after frontier exhaustion => `NO_PATH`. Pseudocode returns these results; it must not silently coerce, clamp, wrap, or fall back.
 
 ### 7.2 UCS / B0 pseudocode
 
 ```text
 UNIFORM_COST_SEARCH(G, start, goal, w):
-    VALIDATE_QUERY(G, start, goal, objective_of(w))
+    vq = VALIDATE_QUERY(G, start, goal, objective_of(w))
+    if vq is not OK: return vq
 
     if start == goal:
-        return SUCCESS(path=[start], edges=[], total_cost=0, metrics=0)
+        return SUCCESS(path=[start], edges=[], total_cost=0,
+                       goal_pops=0, nodes_expanded_total=0, nodes_expanded_unique=0,
+                       reopenings=0, queue_pops=0, stale_entries_skipped=0)
 
     best_g = empty map (default +inf)
     parent = empty map (default NONE)   # parent[v] = (u,v,k)
@@ -238,9 +285,9 @@ UNIFORM_COST_SEARCH(G, start, goal, w):
 
     best_g[start] = 0
     push pq (g=0, node_id=stable_node_id(start), seq=next_seq); next_seq += 1
-    # node payload is carried by node_id lookup (no raw node object in comparison key)
+    # payload carried by node_id lookup (no raw node object in comparison key)
 
-    queue_pops = stale_skips = expansions_total = reopenings = 0
+    queue_pops = stale_skips = goal_pops = expansions_total = reopenings = 0
     expanded_unique = empty set
 
     while pq not empty:
@@ -248,54 +295,66 @@ UNIFORM_COST_SEARCH(G, start, goal, w):
         u = NODE_BY_ID(node_id_u)
 
         if g_u != best_g[u]: stale_skips += 1; continue
-        if expanded_g[u] <= g_u: stale_skips += 1; continue   # closed for consistent/non-negative case
+        if expanded_g[u] <= g_u: stale_skips += 1; continue
 
+        if u == goal:
+            goal_pops += 1
+            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
+
+        # non-goal expansion event
         if expanded_g[u] != +inf: reopenings += 1   # should not occur for valid non-negative UCS
         expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
 
-        if u == goal:
-            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
-
         for each edge e=(u,v,k) in OUTGOING_EDGES_STABLE(G,u):
-            cost = VALIDATED_EDGE_COST(e,w)      # finite, >=0
+            cost = objective_cost(e, w)          # already validated finite, >=0
+            if cost is missing or not is_finite(cost) or cost < 0:
+                return INVALID_INPUT(reason="invalid_edge_cost")
             cand = g_u + cost
-            require is_finite(cand)              # accumulated-cost overflow/invalid => explicit error
+            if not is_finite(cand):
+                return NUMERIC_ERROR(reason="accumulated_cost_overflow", edge=(u,v,k))
             if cand < best_g[v]:                 # strict improvement only
                 best_g[v] = cand
                 parent[v] = (u,v,k)
                 push pq (cand, stable_node_id(v), next_seq); next_seq += 1
 
-    return NO_PATH(metrics...)
+    return NO_PATH(reason="destination_unreachable", metrics...)
 ```
 
-*Note:* For standard non-negative UCS, the `expanded_g` closed check is equivalent to not reopening; the reopen counter should remain 0. It is included for symmetry with A* and explicit metrics.
+*Note:* For standard non-negative UCS, reopening should not occur (`reopenings == 0`). A goal pop is not counted as an expansion event.
 
-### 7.3 A* / B1 pseudocode
+### 7.3 A* / B1 pseudocode (baseline and defensive variant)
+
+**A* baseline (B1, certified-consistent heuristic, no-reopen closed set) — aligns with Issue #7 expectation when consistency is certified.**
 
 ```text
-A_STAR(G, start, goal, w, h):
-    VALIDATE_QUERY(G, start, goal, objective_of(w))
-    require h(goal) == 0
-    require h(n) is finite and >= 0 for evaluated nodes
-    # admissibility/consistency are mathematical preconditions proven/selected externally
+A_STAR_CONSISTENT_BASELINE(G, start, goal, w, h):
+    vq = VALIDATE_QUERY(G, start, goal, objective_of(w))
+    if vq is not OK: return vq
+    vh = VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective_of(w),
+                                  CONSISTENT_BASELINE, graph_metadata(G))
+    if vh is not OK: return vh
+    # admissibility/consistency are mathematical preconditions established by proof/test evidence,
+    # not by runtime validation alone.
 
     if start == goal:
-        return SUCCESS(path=[start], edges=[], total_cost=0, metrics=0)
+        return SUCCESS(path=[start], edges=[], total_cost=0,
+                       goal_pops=0, nodes_expanded_total=0, nodes_expanded_unique=0,
+                       reopenings=0, queue_pops=0, stale_entries_skipped=0)
 
     best_g = empty map (default +inf)
     parent = empty map (default NONE)      # parent[v] = (u,v,k)
-    expanded_g = empty map (default +inf)  # lowest g at which node was expanded
+    expanded_g = empty map (default +inf)
     pq = empty min-heap
     next_seq = 0
 
     best_g[start] = 0
     h0 = h(start)
+    if not is_finite(h0) or h0 < 0: return INVALID_INPUT(reason="invalid_h_start")
     f0 = 0 + h0
-    require is_finite(f0)
+    if not is_finite(f0): return NUMERIC_ERROR(reason="f_overflow_at_start")
     push pq (f=f0, h=h0, node_id=stable_node_id(start), g=0, seq=next_seq); next_seq += 1
-    # node payload is carried by node_id lookup (no raw node object in comparison key)
 
-    queue_pops = stale_skips = expansions_total = reopenings = 0
+    queue_pops = stale_skips = goal_pops = expansions_total = reopenings = 0
     expanded_unique = empty set
 
     while pq not empty:
@@ -303,61 +362,117 @@ A_STAR(G, start, goal, w, h):
         u = NODE_BY_ID(node_id_u)
 
         if g_u != best_g[u]: stale_skips += 1; continue
-        if g_u >= expanded_g[u]: stale_skips += 1; continue  # allows reopen only when better g
-
-        if expanded_g[u] != +inf: reopenings += 1
-        expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
+        if expanded_g[u] != +inf:
+            # Closed node under certified-consistent baseline: do not reopen.
+            # A strictly better g would indicate an invariant/diagnostic failure.
+            if g_u < expanded_g[u]:
+                return INTERNAL_ERROR(reason="closed_node_better_g_in_consistent_mode", node=u)
+            stale_skips += 1; continue
 
         if u == goal:
+            goal_pops += 1
             return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
 
+        # non-goal expansion event
+        expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
+
         for each edge e=(u,v,k) in OUTGOING_EDGES_STABLE(G,u):
-            cost = VALIDATED_EDGE_COST(e,w)
+            cost = objective_cost(e, w)
+            if cost is missing or not is_finite(cost) or cost < 0:
+                return INVALID_INPUT(reason="invalid_edge_cost")
             cand = g_u + cost
-            require is_finite(cand)              # accumulated-cost overflow/invalid => explicit error
+            if not is_finite(cand):
+                return NUMERIC_ERROR(reason="accumulated_cost_overflow", edge=(u,v,k))
             if cand < best_g[v]:                 # strict improvement only
                 best_g[v] = cand
                 parent[v] = (u,v,k)
                 hv = h(v)
-                require is_finite(hv) and hv >= 0
+                if not is_finite(hv) or hv < 0:
+                    return INVALID_INPUT(reason="invalid_h_value", node=v)
                 fv = cand + hv
-                require is_finite(fv)            # accumulated-cost/heuristic overflow => explicit error
+                if not is_finite(fv):
+                    return NUMERIC_ERROR(reason="f_overflow", node=v)
+                # do not mutate best_g/parent/queue before cand and fv are validated
                 push pq (f=fv, h=hv, node_id=stable_node_id(v), g=cand, seq=next_seq); next_seq += 1
 
-    return NO_PATH(metrics...)
+    return NO_PATH(reason="destination_unreachable", metrics...)
 ```
+
+**Defensive A* variant (admissible but possibly inconsistent heuristic; requires separate approval) — not the Issue #7 baseline.**
+
+```text
+A_STAR_DEFENSIVE_REOPEN(G, start, goal, w, h):
+    # Same validation/start checks as baseline, except mode=DEFENSIVE_ADMISSIBLE_INCONSISTENT.
+    # ... (same initial setup) ...
+
+    while pq not empty:
+        (f_u, h_u, node_id_u, g_u, _) = pop_min(pq); queue_pops += 1
+        u = NODE_BY_ID(node_id_u)
+
+        if g_u != best_g[u]: stale_skips += 1; continue
+        if g_u >= expanded_g[u]: stale_skips += 1; continue  # allows reopen only when strictly better g
+
+        if u == goal:
+            goal_pops += 1
+            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
+
+        # non-goal expansion event (may be a reopening)
+        if expanded_g[u] != +inf: reopenings += 1
+        expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
+
+        # relax outgoing edges as in baseline (same numeric/input checks)
+
+    return NO_PATH(reason="destination_unreachable", metrics...)
+```
+
+*Defensive-variant note:* this mode is only for an admissible-but-inconsistent heuristic and only if separately approved. It may change expansion metrics (`reopenings > 0`, `nodes_expanded_total` may exceed `nodes_expanded_unique`) and is not claimed as Issue #7-approved. Example C demonstrates why it is needed for admissible-but-inconsistent cases.
 
 ### 7.4 Route reconstruction
 
 ```text
 RECONSTRUCT(start, goal, parent, total_cost, metrics):
-    if start == goal: return SUCCESS([start], [], 0, metrics)
+    if start == goal:
+        return SUCCESS(path=[start], edges=[], total_cost=0, metrics...)
+    if parent[goal] == NONE:
+        return INTERNAL_ERROR(reason="missing_parent_for_goal", metrics...)
     nodes_rev = [goal]
     edges_rev = []
     cur = goal
     seen = empty set
     while cur != start:
-        if cur in seen: return INVALID_INPUT/INTERNAL_ERROR("cycle in parent chain")
+        if cur in seen:
+            return INTERNAL_ERROR(reason="cycle_in_parent_chain", node=cur, metrics...)
         seen.add(cur)
         p = parent[cur]
-        if p == NONE: return INTERNAL_ERROR("missing parent")
+        if p == NONE:
+            return INTERNAL_ERROR(reason="broken_parent_chain", node=cur, metrics...)
         (u,v,k) = p
-        require v == cur
-        require edge (u,v,k) exists and is traversable in G
+        if v != cur:
+            return INTERNAL_ERROR(reason="parent_edge_target_mismatch", edge=(u,v,k), node=cur, metrics...)
+        if edge (u,v,k) does not exist or is not traversable in G:
+            return INTERNAL_ERROR(reason="reconstruction_edge_missing", edge=(u,v,k), metrics...)
         edges_rev.append((u,v,k))
         nodes_rev.append(u)
         cur = u
     reverse nodes_rev, edges_rev
-    verify consecutive edges connect nodes_rev
-    verify sum(cost(edges_rev)) matches total_cost by selected numeric policy
-    return SUCCESS(nodes_rev, edges_rev, total_cost, metrics)
+    if nodes_rev is empty or nodes_rev[0] != start or nodes_rev[last] != goal:
+        return INTERNAL_ERROR(reason="reconstruction_endpoints_mismatch", metrics...)
+    if not consecutive_edges_connect(nodes_rev, edges_rev):
+        return INTERNAL_ERROR(reason="reconstruction_not_connected", metrics...)
+    cost_sum = sum(objective_cost(e) for e in edges_rev)
+    if not costs_match(cost_sum, total_cost, documented_numeric_policy):
+        return INTERNAL_ERROR(reason="reconstruction_cost_mismatch", metrics...)
+    return SUCCESS(path_nodes=nodes_rev, path_edge_keys=edges_rev, total_cost=total_cost, metrics...)
 ```
+
+*Error classification:* reconstruction failures indicate broken internal invariants/data corruption and are returned as `INTERNAL_ERROR` (not `INVALID_INPUT`).
 
 ### 7.5 Numeric/floating-point and overflow policy (no invented tolerance)
 - Queue stale-entry check uses exact equality against the stored `best_g`/queued `g` value that was inserted (same value object/value representation).
 - Independent recomputation/checks (e.g., route-cost sum verification) must use a documented numeric policy selected before implementation (exact rational/decimal where feasible, or explicit epsilon documented in config/tests). This report does not invent epsilon/tolerance values.
-- Cost inputs must be finite numbers; NaN/inf are invalid.
-- **Accumulated-cost overflow:** individually finite edge costs do not guarantee that an accumulated sum remains finite/representable. If `g_u + edge_cost`, `cand + h(v)`, or any accumulated cost/heuristic sum becomes non-finite (overflow/inf/NaN), the search must not silently enqueue or accept that value. The run must return an explicit invalid/numeric-error result (or fail by a documented implementation contract) with the offending node/edge/context. No silent clamp, wrap, or fallback is permitted.
+- Cost inputs must be finite numbers; NaN/inf are invalid (`INVALID_INPUT`).
+- **Accumulated-cost overflow:** individually finite edge costs do not guarantee that an accumulated sum remains finite/representable. If `g_u + edge_cost`, `cand + h(v)`, or any accumulated cost/heuristic sum becomes non-finite (overflow/inf/NaN), the search must not silently enqueue or accept that value. The run must return `NUMERIC_ERROR` with offending context (node/edge). No silent clamp, wrap, or fallback is permitted.
+- Candidate/`f` validation occurs before mutating `best_g`, `parent`, or pushing to the priority queue.
 - Exact stale-entry comparison remains distinct from independent route-cost verification.
 
 ---
@@ -414,15 +529,17 @@ Then `travel_time_s(e) >= length_m(e)/v_max >= d_E(u,v)/v_max`. Summing over any
 
 **[Research recommendation]** Deterministic ordering must be specified before implementation/testing. The queue-key contract below is the single canonical contract for this report; §7 pseudocode uses the same fields.
 
-1. **Stable node ID (`node_id`):** every node has a unique, canonical, mutually comparable stable ID (e.g., integer OSM node id, or a canonical string/tuple normalized before use). The same `node_id` value is used in queue keys, logs, and edge-ordering.
-2. **Stable edge iteration:** outgoing edges from `u` are iterated in ascending lexicographic order of `(node_id(v), edge_key, source_edge_id_or_osmid)` where `edge_key` is the MultiDiGraph key and `source_edge_id_or_osmid` is a stable canonical tie-break only if needed. This total order must be fully specified before implementation.
-3. **Insertion sequence (`seq`):** a monotonically increasing integer assigned once per heap push (`seq = next_seq; next_seq += 1`, starting at 0). `seq` is a deterministic anti-fallthrough guard only; it must not replace semantic ordering (`g`/`f`/`h`/`node_id`). For a single run with fixed push order, `seq` is deterministic. It is not compared as business logic.
-4. **B0 queue key (exact):** `(g, node_id, seq)` — meaning `(accumulated_cost, stable_node_id, insertion_sequence)`. Payload carried separately: `node` (or node lookup by `node_id`). The heap must never compare raw node objects.
-5. **B1 queue key (exact):** `(f, h, node_id, g, seq)` — meaning `(total_estimate, heuristic, stable_node_id, accumulated_cost, insertion_sequence)`. Payload carried separately: `node`. The heap must never compare raw node objects.
-6. **No raw-object fallthrough:** Python heap tuples must never reach an arbitrary node object comparison. Implementations must either (a) push only comparable key fields plus a non-object payload looked up by `node_id`, or (b) push `(key..., seq, node_id)` where all fields are comparable and `seq`/`node_id` prevent any further comparison. No mutable/non-comparable object may occupy a comparison position.
-7. **Strict improvement only:** update predecessor only when `cand < best_g[v]`. Equal-cost alternatives must not overwrite the existing predecessor unless an explicitly documented policy requires it (no such policy is approved).
-8. **Parallel edges:** predecessor stores the actual selected edge identity `(u,v,k)`. Route reconstruction validates that edge `(u,v,k)` exists, is traversable, and connects the reconstructed path.
-9. **Floating-point comparisons:** use documented numeric policy (§7.5); do not invent hidden epsilon.
+1. **Stable node ID (`node_id`):** every node has a unique, canonical, mutually comparable stable ID. Before comparison, node IDs must be normalized into a canonical comparable form (e.g., integer, or canonical string/tuple with explicit type/tag). No raw node object may be used as a comparison key.
+2. **Canonical edge-key normalization:** MultiDiGraph edge keys (`k`) and any optional source-edge identifiers must be normalized into a deterministic comparable representation before ordering (e.g., a tagged tuple such as `("int", 0)` / `("str", "a")`, or another fully specified canonical encoding). The original edge identity `(u,v,k)` is preserved separately for parent/reconstruction; normalized keys are for ordering only.
+3. **Optional source-edge identifier fallback:** if `source_edge_id_or_osmid` is absent, use an explicit deterministic fallback value (e.g., `("missing", "")`) in the same normalized field position. Do not invent OSM IDs or graph values.
+4. **Stable edge iteration:** outgoing edges from `u` are iterated in ascending lexicographic order of `(node_id(v), normalized_edge_key, normalized_source_edge_id_or_fallback)` where `normalized_edge_key` preserves the original key identity. This total order must be fully specified before implementation and must be deterministic across repeated graph construction from identical input data.
+5. **Insertion sequence (`seq`):** a monotonically increasing integer assigned once per heap push (`seq = next_seq; next_seq += 1`, starting at 0). `seq` is a deterministic anti-fallthrough guard only; it must not replace semantic ordering (`g`/`f`/`h`/`node_id`). For a single run with fixed push order, `seq` is deterministic.
+6. **B0 queue key (exact):** `(g, node_id, seq)` — meaning `(accumulated_cost, stable_node_id, insertion_sequence)`. Payload carried separately by node ID lookup. Heap must never compare raw node objects.
+7. **B1 queue key (exact):** `(f, h, node_id, g, seq)` — meaning `(total_estimate, heuristic, stable_node_id, accumulated_cost, insertion_sequence)`. Payload carried separately by node ID lookup. Heap must never compare raw node objects.
+8. **No raw-object fallthrough:** Python heap tuples must never reach an arbitrary node/edge object comparison. All comparison fields must be mutually comparable normalized values; `seq`/`node_id` prevent fallthrough.
+9. **Strict improvement only:** update predecessor only when `cand < best_g[v]`. Equal-cost alternatives must not overwrite the existing predecessor unless an explicitly documented policy requires it (no such policy is approved).
+10. **Parallel edges:** predecessor stores the actual selected edge identity `(u,v,k)`. Route reconstruction validates that edge `(u,v,k)` exists, is traversable, and connects the reconstructed path.
+11. **Floating-point comparisons:** use documented numeric policy (§7.5); do not invent hidden epsilon.
 
 This makes results reproducible for identical graph, costs, heuristic, IDs, and policy.
 
@@ -431,22 +548,28 @@ This makes results reproducible for identical graph, costs, heuristic, IDs, and 
 ## 10. No-path behaviour and edge cases (Issue #31 item 9)
 
 ### 10.1 No path
-If the frontier is exhausted before goal is expanded with current best cost, return:
-`status=NO_PATH`, `path_nodes=null`, `path_edge_keys=null`, `total_cost=null`, reason `destination_unreachable`, plus metrics.
+If the frontier is exhausted before the goal is popped with current best cost, return:
+`status=NO_PATH`, `reason="destination_unreachable"`, `path_nodes=null`, `path_edge_keys=null`, `total_cost=null`, plus metrics.
 
 ### 10.2 Start equals goal
-Return `SUCCESS` with `path_nodes=[start]`, `path_edge_keys=[]`, `total_cost=0`.
+Return `SUCCESS` with `path_nodes=[start]`, `path_edge_keys=[]`, `total_cost=0`, `goal_pops=0`, and zeroed expansion metrics.
 
-### 10.3 Invalid input/cost/numeric overflow
-Return/raise `INVALID_INPUT` or an explicit numeric-error result (per implementation contract) for missing node, NaN/inf/negative cost, missing required speed/length, incompatible units, missing metric provenance required by selected heuristic proof, or non-finite accumulated cost/heuristic sum (overflow). No silent coercion, clamping, wrapping, or fallback.
+### 10.3 Invalid input
+Return `INVALID_INPUT` (with reason) for missing/malformed start/goal, missing node, invalid edge identity, NaN/inf/negative cost, missing required speed/length, incompatible units, invalid heuristic input (`h` missing, `h(start)`/`h(goal)`/`h(v)` non-finite or negative, `h(goal)!=0`), or missing metric provenance/`v_max` when the selected heuristic mode requires it. UCS does not require heuristic metric provenance or `v_max`. No silent coercion.
 
-### 10.4 Unreachable after closures/risk (future P1/P2 context)
+### 10.4 Numeric error
+Return `NUMERIC_ERROR` (with reason/context) when finite inputs produce a non-finite accumulated sum or heuristic sum (`g_u + cost`, `cand + h(v)`, or `f0` overflow/NaN/inf). Do not enqueue/accept/mutate state with the invalid value.
+
+### 10.5 Internal error
+Return `INTERNAL_ERROR` (with reason/context) for broken parent chain, cycle in parent chain, missing reconstruction edge, endpoint/connectivity mismatch, reconstruction cost mismatch, or an impossible invariant violation (e.g., better `g` observed for a closed node in certified-consistent baseline mode). Reconstruction/invariant failures are not user-input errors.
+
+### 10.6 Unreachable after closures/risk (future P1/P2 context)
 For B0/B1 on static traversable graph: unreachable means no traversable directed path. For future P1/P2, blocked/impassable edges must be represented by explicit availability/risk policy; this is outside B0/B1 but must not leak as “infinite cost edge” ambiguity.
 
-### 10.5 Parallel edges
-All outgoing edge instances are considered. Predecessor stores edge key.
+### 10.7 Parallel edges
+All outgoing edge instances are considered. Predecessor stores edge key `(u,v,k)`.
 
-### 10.6 Zero-cost/zero-length
+### 10.8 Zero-cost/zero-length
 **[Verified project evidence]** R-04 requires `length_m > 0` for valid FloodRoute edges (`R-04:76,293-301,521`). Therefore zero-length/zero-travel-time physical road edges are not valid under current R-04 contract. Zero-cost edges may be used only in generic algorithm-correctness fixtures and must be labeled non-R-04-compliant.
 
 ---
@@ -457,20 +580,28 @@ All outgoing edge instances are considered. Predecessor stores edge key.
 
 **[Established algorithm result / derived]** With a consistent heuristic and non-negative edge costs, the first expansion of a node occurs with optimal `g(n)`; therefore reopening is unnecessary [Hart][AIMA][CLRS]. Proof sketch: consistency gives nondecreasing `f` along paths and ensures any later dequeued entry for an expanded node cannot have lower `g`.
 
-**When reopening is necessary:** if heuristic is admissible but inconsistent, a later path may reach an already-expanded node with lower `g`; without reopening, optimality can be lost (see Example C).
+### 11.1 Baseline B1 mode (certified-consistent heuristic; Issue #7-aligned)
 
-**Issue #7 expansion-count interpretation (unresolved; no project decision):**
-- “Expansion” may be interpreted as a **total expansion event** (including a reopen) or as a **unique node expanded**. This report does not present either interpretation as already approved.
-- **[Research recommendation / proposed primary metric for evaluation, subject to confirmation against Issue #7's intended meaning]:** report `nodes_expanded_total` as the primary comparison metric, and also report `nodes_expanded_unique`, `reopenings`, `queue_pops`, and `stale_entries_skipped`.
-- For a certified consistent heuristic with no-reopen policy, `reopenings == 0` and `nodes_expanded_total == nodes_expanded_unique`.
-- **[Derived result]** A* is not universally guaranteed to expand fewer nodes than UCS on every graph or under every tie-breaking rule. Theoretical properties (optimality under admissibility; no-reopen sufficiency under consistency) must be separated from the project’s empirical fixture acceptance criterion. This clarification does not weaken A* correctness requirements.
+- Assumes a certified consistent heuristic (and admissibility, since consistency + `h(goal)=0` implies admissibility under non-negative costs) plus non-negative finite edge costs.
+- Uses a closed-set/no-reopen policy: once a node is expanded (non-goal expansion event), it is closed and must not be reopened.
+- A later stale/duplicate queue entry for a closed node is skipped.
+- If a strictly better `g` for an already-closed node is observed despite the certified-consistency precondition, the run must return `INTERNAL_ERROR` (invariant/diagnostic failure). The baseline must not silently switch to reopen mode.
+- Why this is safe: under consistency, the first expansion gives optimal `g`; no later better path exists.
 
-**Policy proposal (pending DR-05):**
-- **Default for certified consistent heuristic:** no-reopen closed set (`if node in closed: continue`) for B1; equivalent to Issue #7 expectation.
-- **Defensive mode (if inconsistency cannot be certified):** allow reopen when `cand_g < expanded_g[node]` (as in §7.3). This is safe but changes expansion metrics and must be explicitly selected/documented.
-- **Project decision needed:** whether Issue #7 implementation must use strict no-reopen or may use reopen-capable form under certified-consistency assumption; and which expansion metric is the binding acceptance metric.
+### 11.2 Defensive alternative (admissible but possibly inconsistent heuristic; separate approval required)
 
-This report does not claim group approval of either mode or either metric interpretation.
+- **Not the Issue #7 baseline.** This report does not claim Issue #7 has approved this mode.
+- May be used only when the heuristic is admissible but consistency cannot be certified, and only if separately approved.
+- Permits reopening only when a strictly lower `g` is found for a previously expanded node (`cand_g < expanded_g[node]`).
+- Requires explicit metric reporting because it changes expansion counts (`reopenings` may be > 0; `nodes_expanded_total` may exceed `nodes_expanded_unique`).
+- Example C demonstrates why reopening is necessary for an admissible but inconsistent heuristic.
+
+### 11.3 Issue #7 expansion-count interpretation (unresolved; no project decision)
+
+- “Expansion” may be interpreted as a **total non-goal expansion event** (including reopenings) or as a **unique non-goal node expanded**. This report does not present either interpretation as already approved.
+- **[Research recommendation / proposed primary metric for evaluation, subject to confirmation against Issue #7's intended meaning]:** report `nodes_expanded_total` (non-goal expansion events, including reopenings; excludes goal pops) as the primary comparison metric, and also report `nodes_expanded_unique`, `reopenings`, `queue_pops`, `stale_entries_skipped`, and `goal_pops`.
+- For certified-consistent no-reopen baseline, `reopenings == 0` and `nodes_expanded_total == nodes_expanded_unique`.
+- **[Derived result]** A* is not universally guaranteed to expand fewer nodes than UCS on every graph or under every tie-breaking rule. Theoretical properties (optimality under admissibility; consistency/no-reopen sufficiency) must be separated from the project’s empirical fixture acceptance criterion. This clarification does not weaken A* correctness requirements.
 
 ---
 
@@ -480,17 +611,19 @@ This report does not claim group approval of either mode or either metric interp
 Let `|V|` be number of nodes and `|E|` number of directed edge instances (including parallel edges). Let `b` be max out-degree.
 
 ### 12.2 Metrics (separately defined)
-- **Queue pops (`queue_pops`):** number of heap pop operations.
-- **Stale entries skipped (`stale_entries_skipped`):** popped entries discarded because `g_u != best_g[u]` or `g_u >= expanded_g[u]`.
-- **Total expansion events (`nodes_expanded_total`):** count of nodes actually expanded (goal test/relaxation performed), including reopenings.
-- **Unique nodes expanded (`nodes_expanded_unique`):** number of distinct nodes expanded at least once.
-- **Reopenings (`reopenings`):** expansions where node was previously expanded (`expanded_g[u] != +inf`).
 
-**[Verified project evidence]** Issue #7 states “A* expands no more nodes than B0 on the fixture set.” This wording does not itself define whether “expands nodes” means total expansion events (including reopenings) or unique nodes expanded. **[Unresolved decision]** The binding Issue #7 interpretation requires group/project confirmation.
+- **Queue pops (`queue_pops`):** number of heap pop operations, including stale entries and goal pops.
+- **Goal pops (`goal_pops`):** number of times a goal node is popped as the current best-cost entry and accepted for solution return (normally 0 or 1 per query).
+- **Stale entries skipped (`stale_entries_skipped`):** popped entries discarded because `g_u != best_g[u]` or because the node is already closed/not reopen-eligible under the active policy.
+- **Total expansion events (`nodes_expanded_total`):** count of **non-goal** expansion events (a valid non-goal pop followed by outgoing-edge processing), including reopenings. This excludes goal pops.
+- **Unique nodes expanded (`nodes_expanded_unique`):** number of distinct **non-goal** nodes expanded at least once.
+- **Reopenings (`reopenings`):** non-goal expansion events after a node's first expansion.
 
-**[Research recommendation / proposed primary metric for evaluation, subject to confirmation against Issue #7's intended meaning]:** report `nodes_expanded_total` as the primary comparison metric, and also report `nodes_expanded_unique`, `reopenings`, `queue_pops`, and `stale_entries_skipped`. Do not present this as an already approved project decision.
+**[Verified project evidence]** Issue #7 states “A* expands no more nodes than B0 on the fixture set.” This wording does not itself define whether “expands nodes” means total non-goal expansion events (including reopenings) or unique non-goal nodes expanded. **[Unresolved decision]** The binding Issue #7 interpretation requires group/project confirmation.
 
-For a certified consistent heuristic with no-reopen policy, `reopenings == 0` and `nodes_expanded_total == nodes_expanded_unique`. For an inconsistent-heuristic/reopen-capable run, the two expansion metrics may differ and must be reported separately.
+**[Research recommendation / proposed primary metric for evaluation, subject to confirmation against Issue #7's intended meaning]:** report `nodes_expanded_total` (non-goal expansion events, including reopenings; excludes goal pops) as the primary comparison metric, and also report `nodes_expanded_unique`, `reopenings`, `queue_pops`, `stale_entries_skipped`, and `goal_pops`. Do not present this as an already approved project decision.
+
+For certified-consistent no-reopen baseline, `reopenings == 0` and `nodes_expanded_total == nodes_expanded_unique`. For an inconsistent-heuristic/reopen-capable run (only if separately approved), the two expansion metrics may differ and must be reported separately.
 
 **[Derived result]** A* is not universally guaranteed to expand fewer nodes than UCS on every graph or under every tie-breaking rule. Separate theoretical algorithm properties (admissibility/optimality; consistency/no-reopen sufficiency) from the project’s empirical fixture acceptance criterion. This does not weaken A* correctness requirements (same-objective optimal cost under stated assumptions remains required).
 
@@ -502,9 +635,9 @@ For a certified consistent heuristic with no-reopen policy, `reopenings == 0` an
 |---|---|---|---|
 | UCS/B0, indexed binary heap with decrease-key | non-negative finite costs | `O((|V| + |E|) log |V|)` | Indexed decrease-key updates existing heap entry per node; standard Dijkstra/CLRS result. |
 | UCS/B0, lazy duplicate-entry heap | non-negative finite costs | `O(|V| + |E| log(|E| + 1))` | No decrease-key; relaxations may push duplicate entries. Duplicates/stale entries are skipped on pop. |
-| B1/A*, consistent heuristic, no-reopen/indexed heap | admissible+consistent, non-negative | `O((|V| + |E|) log |V|)` worst-case search bound | No reopenings under consistency; practical expansions may be fewer than UCS on the same objective but are not guaranteed. |
-| B1/A*, consistent heuristic, lazy heap | admissible+consistent | `O(|V| + |E| log(|E| + 1))` worst-case search bound | Stale entries possible; no reopenings under consistency. |
-| B1/A*, admissible but inconsistent with reopening | admissible only | can exceed no-reopen bound; node may be expanded multiple times | No simple `O((|V|+|E|) log |V|)` or lazy-heap bound is guaranteed without extra reopening assumptions. |
+| B1/A* baseline, consistent heuristic, no-reopen/indexed heap | admissible+consistent, non-negative, certified-consistency baseline | `O((|V| + |E|) log |V|)` worst-case search bound | No reopenings under consistency; practical expansions may be fewer than UCS on the same objective but are not guaranteed. |
+| B1/A* baseline, consistent heuristic, lazy heap | admissible+consistent, non-negative, certified-consistency baseline | `O(|V| + |E| log(|E| + 1))` worst-case search bound | Stale entries possible; no reopenings under consistency. |
+| B1/A* defensive variant, admissible but inconsistent with reopening | admissible only, separately approved | can exceed no-reopen bound; node may be expanded multiple times | No simple `O((|V|+|E|) log |V|)` or lazy-heap bound is guaranteed without extra reopening assumptions. Not Issue #7 baseline. |
 
 **Indexed decrease-key vs lazy duplicate-entry:** an indexed heap keeps one heap position per node and performs decrease-key when a better `g` is found (heap size <= `|V|`). A lazy heap pushes a new entry on every strict improvement and leaves old entries in the heap until popped as stale (heap size can grow to `O(|E| + 1)` over the run). The lazy bound uses `log(|E| + 1)` for heap operations because at most one entry is pushed per successful relaxation plus initial insert(s).
 
@@ -541,24 +674,26 @@ No tests were run. The following are required/proposed test cases.
 |---|---|---|---|
 | T01 | Known optimal distance (B0-D) | Hand graph with known shortest distance | B0-D returns optimal path/cost. |
 | T02 | Known optimal travel time (B0-T) | Hand graph with known shortest travel time | B0-T returns optimal path/cost. |
-| T03 | B0/B1 parity (D) | Same graph/objective, admissible+consistent `h_D` | B1-D cost == B0-D cost. |
-| T04 | B0/B1 parity (T) | Same graph/objective, admissible+consistent `h_T` | B1-T cost == B0-T cost. |
+| T03 | B0/B1 parity (D) | Same graph/objective, admissible+consistent `h_D` | B1-D baseline returns same optimal cost as B0-D. |
+| T04 | B0/B1 parity (T) | Same graph/objective, admissible+consistent `h_T` | B1-T baseline returns same optimal cost as B0-T. |
 | T05 | Admissibility (D) | Valid projected fixtures; compute exact remaining distance | `0 <= h_D(n) <= C*_D(n,g)`. |
 | T06 | Admissibility (T) | Valid fixtures with enforced `v_max` | `0 <= h_T(n) <= C*_T(n,g)`. |
 | T07 | Consistency (D) | Every traversable edge | `h_D(u) <= w_D(u,v)+h_D(v)`. |
 | T08 | Consistency (T) | Every traversable edge | `h_T(u) <= w_T(u,v)+h_T(v)`. |
 | T09 | Overestimate fails | Scaled/constructed heuristic where `h(n)>C*(n,g)` | Test detects inadmissibility; B1 may return suboptimal route/cost (documented). |
-| T10 | Inconsistent admissible heuristic reopens | Example C fixture | Reopening occurs; optimal path returned only with reopen-capable policy. |
+| T10 | Inconsistent admissible heuristic reopens | Example C fixture | Baseline consistent-mode is not used; defensive reopen-capable variant (separately approved) reopens and returns optimal path. Without reopen, inconsistent case may return suboptimal result (demonstrated). |
 | T11 | Equal-cost tie deterministic | Example A with explicit node IDs/order | Same path/metrics across repeated runs. |
 | T12 | Parallel edge key preserved | Example D multigraph | Returned path includes selected `(u,v,k)`. |
 | T13 | Directed edge only | Edge u->v exists, v->u absent | Reverse path not traversed. |
-| T14 | Unreachable goal | Disconnected graph | `NO_PATH`, null path/cost. |
-| T15 | Start==goal | same node | SUCCESS, `[start]`, `[]`, cost 0. |
+| T14 | Unreachable goal | Disconnected graph | `NO_PATH` with `destination_unreachable`, null path/cost. |
+| T15 | Start==goal | same node | `SUCCESS`, `[start]`, `[]`, cost 0, `goal_pops=0`, zero expansion metrics. |
 | T16 | Zero-cost cycle (generic only) | cycle with zero costs + path to goal | Terminates; no infinite loop; optimal cost. Labeled non-R-04 if zero-length. |
-| T17 | Invalid costs rejected | negative/NaN/inf/missing cost or speed | INVALID_INPUT/quarantine per policy; no silent coercion. |
-| T18 | R-04 length validity | zero/negative length | Rejected under R-04 contract. |
+| T17 | Invalid input rejected | negative/NaN/inf/missing cost/speed/length/node/heuristic input; missing required `v_max`/provenance for selected heuristic mode | `INVALID_INPUT` (or documented policy equivalent) with reason; no silent coercion. |
+| T18 | R-04 length/speed validity | zero/negative length or invalid speed for R-04-compliant edges | Rejected under R-04 contract (`INVALID_INPUT`/quarantine per approved policy). |
+| T18b | Numeric overflow | finite inputs produce non-finite accumulated/heuristic sum | `NUMERIC_ERROR` with context; no state mutation/enqueue of invalid value. |
 | T19 | Reference shortest-path agreement | Same graph/objective/units/edge availability/directed semantics; reference preserves parallel-edge identity or uses an equivalent minimum-edge-per-(u,v) semantics that is explicitly documented as identical to the search semantics | B0 matches reference optimal cost/path policy; B1 matches B0 optimal cost. The test must distinguish a search-algorithm defect from a reference implementation that collapses parallel edges differently, changes edge availability, or uses different numeric comparison policy. |
-| T20 | Deterministic reproducibility | identical inputs | identical path, cost, edge keys, metrics. |
+| T20 | Deterministic reproducibility | identical inputs | identical path, cost, edge keys, and metrics (`goal_pops`, `nodes_expanded_total`, `nodes_expanded_unique`, `reopenings`, `queue_pops`, `stale_entries_skipped`). |
+| T21 | Internal invariant failure | corrupted parent chain / reconstruction mismatch / inconsistent-mode closed-node better-g diagnostic | `INTERNAL_ERROR` (not `INVALID_INPUT`). |
 
 Random-graph tests must generate geometry-consistent costs for admissibility/consistency claims (or label counterexample fixtures explicitly).
 
@@ -594,16 +729,16 @@ Random-graph tests must generate geometry-consistent costs for admissibility/con
 **Graph:** `S->A=3, S->B=1, B->A=1, A->G=1, B->G=100` (optimal `S->B->A->G=3`).
 **Heuristic:** `h(S)=0,h(A)=0,h(B)=2,h(G)=0` (admissible: true remaining 3,1,2,0). Inconsistent on `B->A` because `h(B)=2 <= w(B,A)+h(A)=1+0` is false.
 
-**Trace (A* with reopen-capable policy):**
+**Trace (defensive reopen-capable variant, admissible-but-inconsistent; not Issue #7 baseline):**
 1. Pop S(g0,f0): discover A(g3,f3), B(g1,f3).
 2. Queue A(f3,h0,idA,g3), B(f3,h2,idB,g1). Tie f same, h(A)=0 < h(B)=2 => pop A.
-3. Expand A(g3): discover G(g4,f4). expanded_g[A]=3.
+3. Expand A (non-goal expansion event, g3): discover G(g4,f4). expanded_g[A]=3.
 4. Pop B(g1,f3): relax A => cand g=2 < best_g[A]=3, so update best_g[A]=2,parent=B,push A(f2,h0,g2). Relax G => cand 101 not better.
 5. Queue has A(f2,g2) and G(f4,g4). Pop A(f2,g2). Since g2 < expanded_g[A]=3, **reopen A** (reopenings=1).
-6. Expand A(g2): relax G => cand g=3 < 4, update G(g3,f3).
-7. Pop G(g3). Goal. Return `S,B,A,G`, cost 3.
+6. Expand A (non-goal expansion event, g2): relax G => cand g=3 < 4, update G(g3,f3).
+7. Pop G(g3): goal pop (`goal_pops=1`). Return `S,B,A,G`, cost 3.
 
-**No-reopen variant:** would have skipped step 5 and returned suboptimal `S,A,G` cost 4. This demonstrates why reopening is needed when admissibility holds but consistency does not.
+**Certified-consistent baseline behavior on this inconsistent fixture:** the baseline would detect the strictly better `g` for closed node A at step 5 as an invariant/diagnostic failure (`INTERNAL_ERROR`) because the consistency precondition was violated; it must not silently reopen. A true no-reopen implementation without this diagnostic would incorrectly return suboptimal `S,A,G` cost 4. This demonstrates why reopening is needed for admissible-but-inconsistent cases and why the defensive variant requires separate approval.
 
 ### Example D — parallel directed edges (multigraph)
 **Graph:** `S->A (k1)=7`, `S->A (k2)=2`, `A->G (k3)=3`.
@@ -647,6 +782,38 @@ This is valid for generic non-negative-cost algorithm testing but **not valid R-
 | P2-T | same as P1-T | same | yes | yes |
 
 **Advantages:** isolates heuristic and risk/replanning under same base objective. **Disadvantages:** more runs/tests/scope; requires approved speeds/v_max/formula. **Classification:** requires separate group decision (scope/DR-05/DR-07/DR-10 alignment), not a mandatory approved requirement.
+
+### 16.3 Clearly labelled research recommendation (NOT an approved project decision)
+
+**Status:** **[Research recommendation only — NOT an approved project decision, NOT a DR-05 record, NOT implementation authorization.]** This recommendation is for group review. Only an explicit group decision recorded in `FLOODROUTE_RESEARCH_DECISION_REGISTER.md` (and any required doc/issue harmonization) can approve a project-wide decision.
+
+**Recommended position for group review (R-05):**
+
+1. **Retain distance-based B0/B1 as the recommended primary baseline** because the Issue #31 research framing identifies the baseline progression as distance-based (distance Dijkstra/UCS baseline and distance A*). This is a research recommendation for baseline framing, not a claim that distance is already the approved project objective.
+2. **Recommend projected-Euclidean distance as the B1 distance heuristic** when edge lengths and node coordinates are both computed in the same projected metric CRS and the stated geometric assumptions are satisfied (R-04 primary projected merged-edge geometry in EPSG:32630; no endpoint chord for curved/simplified edges; no incompatible fallback length provenance). Under those assumptions, `h_D(n)=d_E(n,goal)` is admissible and consistent (§8.5–§8.6).
+3. **Treat travel-time B0/B1 as an alternative requiring explicit group approval and reconciliation with live Issues #6 and #7.** Travel-time can be specified rigorously (§4.2, §5.2, §6.2, §8.2, §8.7–§8.8) but requires approved speed semantics/bounds (`speed_mps`, enforced `v_max`), unit-consistent costs/heuristics, and doc/issue reconciliation before it becomes the project baseline.
+4. **Explicitly acknowledge existing issue wording (not changed by this report):** Issue #6 currently specifies travel-time cost for B0; Issue #7 currently specifies the same travel-time cost for B1 and `h(n)=haversine(n,goal)/v_max`. This report does not change either issue and does not claim the proposed recommendation has been approved.
+5. **Keep the P1 additive-versus-multiplicative formula unresolved for R-07.** R-05 does not select `c(e)=t(e)(1+λr(e))` (proposal §14) or `c(e,t)=t(e)+λ r(e,t)T_ref` (Issue #12). Any P1 heuristic admissibility claim depends on the final R-07-approved formula and bounds.
+
+**Why (reasons):**
+- Distance B0/B1 gives a directly comparable geometric baseline aligned with Issue #31 framing and with R-04’s primary projected metric-length representation.
+- Projected-Euclidean distance uses the same metric frame as R-04 primary edge lengths, making the lower-bound proof explicit and auditable.
+- Travel-time remains valuable but introduces additional approved dependencies (speed model, `v_max` enforcement, time-unit heuristic proof, and reconciliation of conflicting issue/doc wording).
+
+**Trade-offs:**
+- Distance baseline is simpler and geometrically auditable, but does not by itself capture operating-speed differences.
+- Travel-time baseline is operationally meaningful for routing, but is currently under-specified/conflicted across docs/issues and needs approved speed/`v_max` policy.
+- Matched T-controls (B0-T/B1-T) are useful if P1/P2 use time-based risk cost, but add scope and require a separate decision.
+
+**Required group decision (unresolved):** confirm primary baseline objective (distance vs travel-time), confirm heuristic form/CRS assumption for that objective, reconcile Issues #6/#7 and ALGORITHMS/proposal wording accordingly, and record the decision in the decision register before implementation claims compliance.
+
+**Consequences for implementation (if recommendation is later approved):** B0/B1 implementations and tests must use the same approved objective/units; B1 heuristic must be validated only for the selected heuristic mode; docs/issues must be harmonized; travel-time mode (if selected later) must enforce `speed_mps`/`v_max` preconditions; P1 remains blocked on R-07.
+
+**Distinction (required):**
+1. **Existing project wording:** proposal/ALGORITHMS/Issues #6/#7/#12 contain conflicting distance/travel-time/heuristic/risk-formula wording (see §16.1).
+2. **Report's research recommendation:** distance-based primary baseline + projected-Euclidean B1 distance heuristic under stated CRS/geometry assumptions; travel-time as explicit alternative; P1 formula unresolved (this section).
+3. **Unresolved group decision:** no objective/heuristic/reopen-metric/issue-harmonization choice is approved.
+4. **Implementation prerequisites:** approved DR-05 decision, harmonized docs/issues, validated graph/cost inputs per selected objective, heuristic precondition checks for selected B1 mode, and R-07 resolution before P1 heuristic claims.
 
 ---
 
@@ -698,6 +865,8 @@ Mathematical proofs in this report are **derivations from stated assumptions** a
 
 ## 19. Research conclusion (not approval)
 
-**[Derived result]** B0/B1 can be specified rigorously for either distance or travel-time objectives, provided costs/heuristics/units are consistent and the heuristic lower-bound assumptions are proven for the selected graph metric. The project must first resolve DR-05 objective/heuristic decisions and reconcile conflicting docs/issues; R-04 remains submitted/not approved; R-07 remains responsible for P1 cost-formula selection.
+**[Derived result]** B0/B1 can be specified rigorously for either distance or travel-time objectives, provided costs/heuristics/units are consistent and the heuristic lower-bound assumptions are proven for the selected graph metric. The report includes a clearly labelled research recommendation in §16.3 (distance-based primary baseline + projected-Euclidean B1 distance heuristic under stated assumptions; travel-time as explicit alternative requiring approval/reconciliation; P1 formula unresolved), but this is **not** an approved project decision.
+
+The project must still resolve DR-05 objective/heuristic/reopening/metric decisions and reconcile conflicting docs/issues; R-04 remains submitted/not approved; R-07 remains responsible for P1 cost-formula selection.
 
 **Research acceptance is not technical approval.** No DR-05 decision is approved by this draft.
