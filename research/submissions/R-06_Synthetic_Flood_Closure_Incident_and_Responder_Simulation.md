@@ -106,7 +106,7 @@ R-06 owns generation of report events and timestamps. R-07 owns interpretation o
 ## 7. Seed and reproducibility strategy
 
 1. Require one explicit master seed per scenario.
-2. Derive named component seeds from a stable digest of master seed, component name and derivation version. Do not use Python's process-randomized hash function for seed derivation.
+2. Derive each named component seed as the first 64 bits, interpreted big-endian, of SHA-256 over the UTF-8 canonical string `FloodRoute|seed-v1|{master_seed}|{component_name}`. Freeze the delimiter, encoding, seed width and derivation version in the generator specification. Do not use Python's process-randomized hash function for seed derivation.
 3. Use separate RNG instances for incident placement, unit placement, closure selection, event timing and report noise.
 4. Record master seed, derived-stream identifiers, generator version, Python version, RNG algorithm, graph digest and canonical configuration digest.
 5. Sort candidate nodes, edges, units and events before sampling or tie-breaking.

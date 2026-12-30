@@ -82,6 +82,18 @@ Options: no decay with explicit supersession; hard staleness cutoff; linear deca
 - Duplicate: idempotent.
 - Contradictory reports: remain inspectable.
 
+### 4.5 Candidate bounded score construction
+
+For a non-conflicted edge, define the set of current, valid, agent-visible closure reports as C_e(t). For report i, let q_i be its configured synthetic source weight in [0,1], and let a_i be its non-negative age in the selected time unit. A candidate score is:
+
+\[
+r_e(t)=\max_{i\in C_e(t)}\left(q_i\exp(-a_i/\tau_i)\right),\quad \tau_i>0.
+\]
+
+If C_e(t) is empty, set the additional report-derived penalty to zero while preserving the evidence state as UNKNOWN or OPEN_REPORTED; this is not a claim of safety. The maximum operator avoids assuming independent reports and avoids noisy-OR accumulation. If event time is unknown, age is unknown; do not invent an age or apply a decay value. A conflict remains CONFLICTED and is not reduced to this scalar score until the group approves a conflict policy.
+
+The q_i and tau_i values are synthetic configuration parameters, not empirically calibrated source probabilities. No values are selected here. If no source-weight/freshness configuration has been approved, use the unweighted binary closure/conflict baseline and do not manufacture a fractional score. This formula is a concrete candidate for review, not an approved implementation rule.
+
 ## 5. Conflict-resolution options and recommendation
 
 | Rule | Behaviour | Main failure mode |
