@@ -10,7 +10,7 @@
 
 ## 1. Executive summary
 
-The official University of Ghana Department of Computer Science undergraduate programme page lists DCIT 313 — Introduction to Artificial Intelligence at Level 300. The official University timetable also contains a DCIT313 course entry. These sources verify the course identity, not the project marking rubric or the requirements for this team's submission.
+The official University of Ghana timetable contains a DCIT313 — Introduction to Artificial Intelligence (Supplementary) entry dated 1 October 2026 and labels the course Level 300. This verifies the code, title and level in that timetable entry; it does not verify the current project marking rubric or the requirements for this team's submission.
 
 The repository contains a detailed team proposal, project specification, architecture, algorithms, data/simulation plan, testing/evaluation plan and submission checklist. Those documents define the team's current project plan; they are not by themselves proof of lecturer-mandated requirements. A 2026/2027 DCIT 313 project handbook was previously referenced in project research, but its source copy is not available in the current repository or accessible project files for line-by-line verification. No current official marking rubric, exact final deadline, required file format, presentation duration or written lecturer confirmation was found in the inspected evidence.
 
@@ -20,8 +20,8 @@ The recommended deliverable is a reproducible academic report plus a demonstrate
 
 | Claim | Evidence | Status |
 |---|---|---|
-| Course code/title is DCIT 313 — Introduction to Artificial Intelligence | University of Ghana Department of Computer Science undergraduate programme listing | **Verified public university listing** |
-| Course is Level 300 | Same official programme listing | **Verified public university listing** |
+| Course code/title is DCIT313 — Introduction to Artificial Intelligence | Official University of Ghana timetable entry | **Verified timetable entry** |
+| Course is Level 300 | Same official University of Ghana timetable entry | **Verified timetable entry** |
 | University timetable contains a DCIT313 course entry | Official UG timetable page for a supplementary exam on 1 October 2026 | **Verified timetable entry only** |
 | Specific 2026/2027 project rubric | No official rubric found in inspected public sources or repository | **Not verified** |
 | Final report format, page/word count and citation style | Repository proposal uses APA 7; no official current lecturer instruction found | **Not verified as a course requirement** |
@@ -223,10 +223,9 @@ Until answered in writing or supported by the official handbook, these remain qu
 
 ## 15. References and source register
 
-1. University of Ghana, Department of Computer Science. *Undergraduate programmes — DCIT 313: Introduction to Artificial Intelligence (Level 300).* https://dcs.ug.edu.gh/programmes/665f404432a78958efb7fa3f
-2. University of Ghana. *Official timetable: DCIT313 — Introduction to Artificial Intelligence (Supplementary), 1 October 2026.* https://sts.ug.edu.gh/timetable/details/DCIT313/2026-10-01
-3. FloodRoute. (2026). *Milestone 2 — Submission and Development Checklist.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/MILESTONE_2_SUBMISSION_CHECKLIST.md
-4. FloodRoute. (2026). *Project Specification.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/PROJECT_SPECIFICATION.md
-5. FloodRoute. (2026). *Testing and Evaluation.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/TESTING_AND_EVALUATION.md
+1. University of Ghana. *Official timetable: DCIT313 — Introduction to Artificial Intelligence (Supplementary), 1 October 2026; course level 300.* https://sts.ug.edu.gh/timetable/details/DCIT313/2026-10-01
+2. FloodRoute. (2026). *Milestone 2 — Submission and Development Checklist.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/MILESTONE_2_SUBMISSION_CHECKLIST.md
+3. FloodRoute. (2026). *Project Specification.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/PROJECT_SPECIFICATION.md
+4. FloodRoute. (2026). *Testing and Evaluation.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/TESTING_AND_EVALUATION.md
 
 **Verification note:** the official UG programme listing and timetable were checked on 30 December 2026. The 2026/2027 project handbook referenced in earlier R-02 work was not available in inspected repository/project files for this review. A third-party-hosted 2024/2025 syllabus was found but is not treated as current official evidence. No rubric, deadline, presentation format or lecturer approval is invented.
