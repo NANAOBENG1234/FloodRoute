@@ -4,13 +4,13 @@
 **Related issue:** [#31 — Research Uniform-Cost Search, A* and Heuristic Correctness for FloodRoute](https://github.com/NANAOBENG1234/FloodRoute/issues/31)\
 **Repository:** `NANAOBENG1234/FloodRoute`\
 **Research branch examined:** `chore/development-foundation`\
-**Report status:** Corrected draft prepared for group-leader review (controlled correction; not submitted)\
-**Research status:** NOT SUBMITTED / NOT ACCEPTED\
+**Report status:** Submitted and accepted by the group leader after final technical correction\
+**Research status:** ACCEPTED — research specification only; no project-wide algorithm decision approved\
 **Decision status:** NO project-wide algorithm decision approved by this report
 
-> **Scope and non-approval notice (required):** This is a research-and-recommendation draft only. It does **not** implement B0/B1/P1/P2, edit source code/tests/config, edit GitHub issues, acquire OSM/DEM/hydrological data, run external routing/geocoding/Overpass/runtime geographic APIs, or read hidden simulation ground truth. It does **not** claim R-04 is approved, does **not** claim DR-05 decisions are made, and does **not** silently resolve project conflicts. Only an explicit group decision recorded in `FLOODROUTE_RESEARCH_DECISION_REGISTER.md` can approve a project-wide decision.
+> **Scope and non-approval notice:** This is a research specification and recommendation report. It does **not** implement B0/B1/P1/P2, modify source code/tests/configuration, modify implementation issues, acquire OSM/DEM/hydrological data, run external routing/geocoding/Overpass/runtime geographic APIs, or read hidden simulation ground truth. Issue #31 is the submission/review record for this report; its submission comment and closure do not approve any project-wide algorithm choice. R-04 research acceptance is acknowledged below, but it does **not** automatically approve every R-04 technical recommendation or DR-04 decision. No DR-05 decision is made or assumed. Only an explicit group decision recorded in `FLOODROUTE_RESEARCH_DECISION_REGISTER.md` can approve a project-wide decision.
 
-**Evidence labels used:** **[Verified project evidence]** = directly stated in inspected FloodRoute files/issues on 2026-12-29. **[Verified external evidence]** = directly supported by an accessed primary/authoritative source cited in this report. **[Established algorithm result]** = standard result supported by cited algorithm literature. **[Derived result]** = mathematical conclusion derived in this report from stated assumptions. **[Illustrative example]** = hand-built example, not Alajo/OSM measurement. **[Research recommendation]** = proposed direction for group review. **[Unresolved decision]** = requires explicit group approval.
+**Evidence labels used:** **[Verified project evidence]** = directly stated in inspected FloodRoute files/issues on 2026-12-30 (unless an earlier source date is stated). **[Verified external evidence]** = directly supported by an accessed primary/authoritative source cited in this report. **[Established algorithm result]** = standard result supported by cited algorithm literature. **[Derived result]** = mathematical conclusion derived in this report from stated assumptions. **[Illustrative example]** = hand-built example, not Alajo/OSM measurement. **[Research recommendation]** = proposed direction for group review. **[Unresolved decision]** = requires explicit group approval.
 
 ---
 
@@ -33,7 +33,7 @@ Issue #31 requires 12 submission items and additional acceptance criteria. This 
 | 11. Correctness-test cases | §14 | Hand fixtures, reference checks, admissibility/consistency, reopening, ties, parallel edges, zero-cost cycle, invalid costs, unreachable, determinism. |
 | 12. References | §18 | Dijkstra, Hart-Nilsson-Raphael, CLRS, AIMA, NetworkX, PROJ, project sources. |
 
-**Issue #31 acceptance-criteria status in this draft (self-check):** criteria 1-9,11 are addressed as research content with explicit pending decisions where required; criterion 10 (submission comment posted) is **NOT satisfied** by this draft creation and must not be claimed satisfied.
+**Issue #31 acceptance-criteria status at final submission:** criteria 1-9 and 11 are addressed as research content with explicit pending decisions where required. Criterion 10 is satisfied by the submission comment linking this report and summarising its findings, recommendation and remaining uncertainties.
 
 ---
 
@@ -53,7 +53,7 @@ This report provides mathematically grounded, testable research specifications f
 
 **[Derived result]** For either objective, B1 is optimal only when its edge costs and heuristic use the same objective/units and the heuristic is admissible (and consistency/reopening policy is handled correctly). A projected-Euclidean heuristic is mathematically compatible with R-04's primary projected merged-edge geometry method; a haversine heuristic is only justified if its lower-bound relationship to the actual edge-cost metric is established. R-04 fallback aggregated segment lengths require metric/provenance compatibility before being used in an admissibility proof.
 
-**[Verified project evidence]** R-04 is submitted, review not started, decision pending, and not accepted/approved (`FLOODROUTE_RESEARCH_DECISION_REGISTER.md:21`; `research/submissions/R-04_Road_Network_Graph_Modelling_Travel_Time_and_Spatial_Data.md:5`). R-04 recommendations are inputs, not approved DR-04 decisions.
+**[Verified project evidence, updated 2026-12-30]** R-04 research was accepted through the group-leader acceptance comment on [Issue #30](https://github.com/NANAOBENG1234/FloodRoute/issues/30#issuecomment-8195904995) (29 December 2026). That acceptance closes the R-04 research review; it does **not** mean every technical recommendation was approved or that DR-04 decisions were all recorded. The decision register and R-04 report header still contain stale submitted/pending wording and require a separate controlled reconciliation. For this report, R-04 recommendations are accepted research inputs, while individual technical choices remain subject to explicit project decisions.
 
 ---
 
@@ -63,7 +63,7 @@ This report provides mathematically grounded, testable research specifications f
 This report covers: B0 UCS definition; B1 A* definition; distance and travel-time cost alternatives; heuristic derivation/admissibility/consistency; reopening; deterministic tie-breaking; route reconstruction; no-path/invalid-input behaviour; complexity; worked examples; correctness tests; R-04 compatibility; and Issue #6/#7/#12 conflict documentation.
 
 ### 2.2 Boundaries (not done)
-No algorithms/tests/code/config were implemented. No GitHub issues/docs/register were edited. No datasets were acquired. No external routing/geocoding/Overpass/runtime geographic API calls were made. No hidden simulation ground truth was used. No DR-05 decision is made or assumed.
+No algorithms/tests/source code/configuration were implemented and no datasets were acquired. Issue #31 is used only for this report's submission/review comment and closure; no implementation issue, other research issue, project document, or decision-register entry is changed by this report. No external routing/geocoding/Overpass/runtime geographic API calls were made. No hidden simulation ground truth was used. No DR-05 decision is made or assumed.
 
 ### 2.3 Evidence categories
 | Category | Meaning |
@@ -76,8 +76,8 @@ No algorithms/tests/code/config were implemented. No GitHub issues/docs/register
 | Research recommendation | Proposed option for review; not approval. |
 | Unresolved decision | Requires group-leader/group decision. |
 
-### 2.4 R-04 status (correction)
-**[Verified project evidence]** R-04 is **SUBMITTED**, **review NOT STARTED**, **DECISION PENDING**, **NOT accepted**, and **NOT approved** (`FLOODROUTE_RESEARCH_DECISION_REGISTER.md:21,97-112`; `R-04 report:5`). This R-05 draft may use R-04 as a submitted technical recommendation/constraint candidate, but must not treat DR-04 as approved.
+### 2.4 R-04 status (verified update)
+**[Verified project evidence, 2026-12-30]** R-04 research was accepted by the group leader in the [acceptance comment on Issue #30](https://github.com/NANAOBENG1234/FloodRoute/issues/30#issuecomment-8195904995) on 29 December 2026. This means the R-04 research package is accepted; it does **not** automatically approve every technical recommendation or resolve every DR-04 choice. The decision register (`FLOODROUTE_RESEARCH_DECISION_REGISTER.md`) and R-04 report header still show stale submitted/pending wording and should be reconciled separately. R-05 relies on R-04's accepted research findings while continuing to label unapproved technical choices as unresolved.
 
 ---
 
@@ -98,7 +98,7 @@ For the selected objective, every traversable edge used by search must satisfy:
 - no NaN / +inf / -inf;
 - units match the selected objective;
 - for distance objective, `length_m > 0` and metric provenance satisfies the heuristic proof condition used;
-- for travel-time objective, `speed_mps > 0`, `length_m > 0`, and `travel_time_s` is computed consistently.
+- for travel-time objective, `speed_mps > 0`, `length_m > 0`, and `travel_time_s` is finite, strictly positive, and consistent with `length_m / speed_mps` under the explicitly documented numeric comparison policy.
 
 Invalid/missing values are not silently coerced. Handling is an explicit validation outcome (reject build/query, or quarantine by approved policy) per R-04 §10.
 
@@ -194,7 +194,7 @@ The pseudocode is conceptual. It uses a lazy duplicate-entry min-heap (no decrea
 **Shared graph/query validation (applies to UCS and A*)** — validates graph/query/objective inputs only; no heuristic-specific conditions.
 
 ```text
-VALIDATE_QUERY(G, start, goal, objective):
+VALIDATE_QUERY(G, start, goal, objective, numeric_policy):
     if start not in G or goal not in G:
         return INVALID_INPUT(reason="start_or_goal_not_in_graph")
     if objective not in {DISTANCE, TRAVEL_TIME}:
@@ -213,16 +213,21 @@ VALIDATE_QUERY(G, start, goal, objective):
                 return INVALID_INPUT(reason="invalid_length_m")
             if speed_mps(e) is missing or not finite or speed_mps(e) <= 0:
                 return INVALID_INPUT(reason="invalid_speed_mps")
-            if travel_time_s(e) is missing or not finite or travel_time_s(e) < 0:
+            if travel_time_s(e) is missing or not finite or travel_time_s(e) <= 0:
                 return INVALID_INPUT(reason="invalid_travel_time_s")
-            # numeric consistency of travel_time_s = length_m/speed_mps is checked by documented numeric policy
+            expected_time = length_m(e) / speed_mps(e)
+            if not is_finite(expected_time) or expected_time <= 0:
+                return INVALID_INPUT(reason="invalid_derived_travel_time_s")
+            if not travel_times_match(travel_time_s(e), expected_time, numeric_policy):
+                return INVALID_INPUT(reason="travel_time_length_speed_mismatch")
+            # travel_times_match must use the documented numeric policy; this report selects no epsilon/tolerance.
     return OK
 ```
 
 **B1-specific heuristic validation (only when running A*)** — validates selected heuristic preconditions; does **not** by itself prove admissibility/consistency.
 
 ```text
-VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective, mode, graph_metadata):
+VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective, mode, graph_metadata, numeric_policy):
     # mode in {CONSISTENT_BASELINE, DEFENSIVE_ADMISSIBLE_INCONSISTENT}
     if h is NONE: return INVALID_INPUT(reason="missing_heuristic")
     hs = h(start); hg = h(goal)
@@ -268,8 +273,8 @@ Result = {
 ### 7.2 UCS / B0 pseudocode
 
 ```text
-UNIFORM_COST_SEARCH(G, start, goal, w):
-    vq = VALIDATE_QUERY(G, start, goal, objective_of(w))
+UNIFORM_COST_SEARCH(G, start, goal, objective, numeric_policy):
+    vq = VALIDATE_QUERY(G, start, goal, objective, numeric_policy)
     if vq is not OK: return vq
 
     if start == goal:
@@ -299,14 +304,14 @@ UNIFORM_COST_SEARCH(G, start, goal, w):
 
         if u == goal:
             goal_pops += 1
-            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
+            return RECONSTRUCT(G, start, goal, parent, best_g[goal], objective, metrics, numeric_policy)
 
         # non-goal expansion event
         if expanded_g[u] != +inf: reopenings += 1   # should not occur for valid non-negative UCS
         expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
 
         for each edge e=(u,v,k) in OUTGOING_EDGES_STABLE(G,u):
-            cost = objective_cost(e, w)          # already validated finite, >=0
+            cost = objective_cost(e, objective)  # already validated finite, >=0
             if cost is missing or not is_finite(cost) or cost < 0:
                 return INVALID_INPUT(reason="invalid_edge_cost")
             cand = g_u + cost
@@ -327,11 +332,11 @@ UNIFORM_COST_SEARCH(G, start, goal, w):
 **A* baseline (B1, certified-consistent heuristic, no-reopen closed set) — aligns with Issue #7 expectation when consistency is certified.**
 
 ```text
-A_STAR_CONSISTENT_BASELINE(G, start, goal, w, h):
-    vq = VALIDATE_QUERY(G, start, goal, objective_of(w))
+A_STAR_CONSISTENT_BASELINE(G, start, goal, objective, h, numeric_policy):
+    vq = VALIDATE_QUERY(G, start, goal, objective, numeric_policy)
     if vq is not OK: return vq
-    vh = VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective_of(w),
-                                  CONSISTENT_BASELINE, graph_metadata(G))
+    vh = VALIDATE_ASTAR_HEURISTIC(h, start, goal, objective,
+                                  CONSISTENT_BASELINE, graph_metadata(G), numeric_policy)
     if vh is not OK: return vh
     # admissibility/consistency are mathematical preconditions established by proof/test evidence,
     # not by runtime validation alone.
@@ -371,28 +376,28 @@ A_STAR_CONSISTENT_BASELINE(G, start, goal, w, h):
 
         if u == goal:
             goal_pops += 1
-            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
+            return RECONSTRUCT(G, start, goal, parent, best_g[goal], objective, metrics, numeric_policy)
 
         # non-goal expansion event
         expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
 
         for each edge e=(u,v,k) in OUTGOING_EDGES_STABLE(G,u):
-            cost = objective_cost(e, w)
+            cost = objective_cost(e, objective)
             if cost is missing or not is_finite(cost) or cost < 0:
                 return INVALID_INPUT(reason="invalid_edge_cost")
             cand = g_u + cost
             if not is_finite(cand):
                 return NUMERIC_ERROR(reason="accumulated_cost_overflow", edge=(u,v,k))
             if cand < best_g[v]:                 # strict improvement only
-                best_g[v] = cand
-                parent[v] = (u,v,k)
                 hv = h(v)
                 if not is_finite(hv) or hv < 0:
                     return INVALID_INPUT(reason="invalid_h_value", node=v)
                 fv = cand + hv
                 if not is_finite(fv):
                     return NUMERIC_ERROR(reason="f_overflow", node=v)
-                # do not mutate best_g/parent/queue before cand and fv are validated
+                # Commit the relaxation only after cand, h(v), and f(v) are valid.
+                best_g[v] = cand
+                parent[v] = (u,v,k)
                 push pq (f=fv, h=hv, node_id=stable_node_id(v), g=cand, seq=next_seq); next_seq += 1
 
     return NO_PATH(reason="destination_unreachable", metrics...)
@@ -401,7 +406,8 @@ A_STAR_CONSISTENT_BASELINE(G, start, goal, w, h):
 **Defensive A* variant (admissible but possibly inconsistent heuristic; requires separate approval) — not the Issue #7 baseline.**
 
 ```text
-A_STAR_DEFENSIVE_REOPEN(G, start, goal, w, h):
+A_STAR_DEFENSIVE_REOPEN(G, start, goal, objective, h, numeric_policy):
+    # Same explicit inputs as baseline: G, start, goal, objective, h, numeric_policy.
     # Same validation/start checks as baseline, except mode=DEFENSIVE_ADMISSIBLE_INCONSISTENT.
     # ... (same initial setup) ...
 
@@ -414,13 +420,13 @@ A_STAR_DEFENSIVE_REOPEN(G, start, goal, w, h):
 
         if u == goal:
             goal_pops += 1
-            return RECONSTRUCT(start, goal, parent, best_g[goal], metrics...)
+            return RECONSTRUCT(G, start, goal, parent, best_g[goal], objective, metrics, numeric_policy)
 
         # non-goal expansion event (may be a reopening)
         if expanded_g[u] != +inf: reopenings += 1
         expanded_g[u] = g_u; expansions_total += 1; expanded_unique.add(u)
 
-        # relax outgoing edges as in baseline (same numeric/input checks)
+        # For each outgoing edge, apply the exact baseline relaxation order: validate cost; compute finite cand; if strictly better, validate finite non-negative h(v) and finite f=cand+h(v); only then update best_g/parent and push. Never mutate state before all candidate values pass validation.
 
     return NO_PATH(reason="destination_unreachable", metrics...)
 ```
@@ -430,7 +436,7 @@ A_STAR_DEFENSIVE_REOPEN(G, start, goal, w, h):
 ### 7.4 Route reconstruction
 
 ```text
-RECONSTRUCT(start, goal, parent, total_cost, metrics):
+RECONSTRUCT(G, start, goal, parent, total_cost, objective, metrics, numeric_policy):
     if start == goal:
         return SUCCESS(path=[start], edges=[], total_cost=0, metrics...)
     if parent[goal] == NONE:
@@ -449,8 +455,8 @@ RECONSTRUCT(start, goal, parent, total_cost, metrics):
         (u,v,k) = p
         if v != cur:
             return INTERNAL_ERROR(reason="parent_edge_target_mismatch", edge=(u,v,k), node=cur, metrics...)
-        if edge (u,v,k) does not exist or is not traversable in G:
-            return INTERNAL_ERROR(reason="reconstruction_edge_missing", edge=(u,v,k), metrics...)
+        if u is not the recorded predecessor of v or edge (u,v,k) does not exist or is not traversable in G:
+            return INTERNAL_ERROR(reason="reconstruction_edge_missing_or_source_mismatch", edge=(u,v,k), metrics...)
         edges_rev.append((u,v,k))
         nodes_rev.append(u)
         cur = u
@@ -459,8 +465,10 @@ RECONSTRUCT(start, goal, parent, total_cost, metrics):
         return INTERNAL_ERROR(reason="reconstruction_endpoints_mismatch", metrics...)
     if not consecutive_edges_connect(nodes_rev, edges_rev):
         return INTERNAL_ERROR(reason="reconstruction_not_connected", metrics...)
-    cost_sum = sum(objective_cost(e) for e in edges_rev)
-    if not costs_match(cost_sum, total_cost, documented_numeric_policy):
+    cost_sum = sum(objective_cost(e, objective) for e in edges_rev)
+    if not is_finite(cost_sum):
+        return INTERNAL_ERROR(reason="reconstruction_cost_non_finite", metrics...)
+    if not costs_match(cost_sum, total_cost, numeric_policy):
         return INTERNAL_ERROR(reason="reconstruction_cost_mismatch", metrics...)
     return SUCCESS(path_nodes=nodes_rev, path_edge_keys=edges_rev, total_cost=total_cost, metrics...)
 ```
@@ -470,7 +478,7 @@ RECONSTRUCT(start, goal, parent, total_cost, metrics):
 ### 7.5 Numeric/floating-point and overflow policy (no invented tolerance)
 - Queue stale-entry check uses exact equality against the stored `best_g`/queued `g` value that was inserted (same value object/value representation).
 - Independent recomputation/checks (e.g., route-cost sum verification) must use a documented numeric policy selected before implementation (exact rational/decimal where feasible, or explicit epsilon documented in config/tests). This report does not invent epsilon/tolerance values.
-- Cost inputs must be finite numbers; NaN/inf are invalid (`INVALID_INPUT`).
+- Cost inputs must be finite numbers; NaN/inf are invalid (`INVALID_INPUT`). The numeric policy must be supplied explicitly to query validation and reconstruction; its comparison rule must be documented and selected before implementation. This report specifies no epsilon/tolerance. `travel_times_match(actual, expected, numeric_policy)` and `costs_match(actual, expected, numeric_policy)` are policy-governed comparisons.
 - **Accumulated-cost overflow:** individually finite edge costs do not guarantee that an accumulated sum remains finite/representable. If `g_u + edge_cost`, `cand + h(v)`, or any accumulated cost/heuristic sum becomes non-finite (overflow/inf/NaN), the search must not silently enqueue or accept that value. The run must return `NUMERIC_ERROR` with offending context (node/edge). No silent clamp, wrap, or fallback is permitted.
 - Candidate/`f` validation occurs before mutating `best_g`, `parent`, or pushing to the priority queue.
 - Exact stale-entry comparison remains distinct from independent route-cost verification.
@@ -655,7 +663,7 @@ For directed multigraphs, `|E|` is the number of directed edge instances; parall
 
 ## 13. R-04 compatibility and metric/provenance constraints
 
-**[Verified project evidence]** R-04 (submitted, not approved) provides the graph/cost representation candidates used here: MultiDiGraph, EPSG:4326 storage/EPSG:32630 metric CRS recommendation, `length_m` primary projected merged geometry, fallback aggregated original unsimplified segment lengths only when merged geometry unavailable with provenance/`length_source`, no endpoint chord for curved/simplified edges, `travel_time_s=length_m/speed_mps`, modelled operating speed separated from legal maxspeed (`R-04:20,76-82,198,259-265,293-301,521-523,694`).
+**[Verified project evidence]** R-04's accepted research report provides the graph/cost representation recommendations used here; research acceptance does not itself approve each recommendation or DR-04 choice: MultiDiGraph, EPSG:4326 storage/EPSG:32630 metric CRS recommendation, `length_m` primary projected merged geometry, fallback aggregated original unsimplified segment lengths only when merged geometry unavailable with provenance/`length_source`, no endpoint chord for curved/simplified edges, `travel_time_s=length_m/speed_mps`, modelled operating speed separated from legal maxspeed (`R-04:20,76-82,198,259-265,293-301,521-523,694`).
 
 Compatibility rules for B0/B1:
 - Use `length_m` for distance objective; `travel_time_s` for travel-time objective. Do not mix unnamed units.
@@ -820,7 +828,7 @@ This is valid for generic non-negative-cost algorithm testing but **not valid R-
 ## 17. Limitations and unresolved decisions
 
 - **Unresolved (DR-05):** project-selected B0/B1 objective (distance vs travel time), heuristic geometry (projected Euclidean vs haversine with proof), reopen policy, stable ID encoding, node-expansion comparison metric, and acceptance of extra T-controls.
-- **Unresolved (R-04/DR-04):** R-04 not accepted/approved; no approved numeric speed defaults/caps, `D_max_m`, component policy, or fallback metric-compatibility certification procedure.
+- **Unresolved (R-04/DR-04):** R-04 research is accepted, but no approved numeric speed defaults/caps, `D_max_m`, component policy, or fallback metric-compatibility certification procedure is established by that acceptance.
 - **Unresolved (R-07/DR-07):** P1 formula (multiplicative vs additive), parameter/risk definitions, and resulting heuristic lower bound.
 - **Unresolved (docs/issues):** Issue #6/#7/ALGORITHMS/proposal harmonization after decision.
 - No implementation/tests run; no empirical Alajo/OSM performance claim; no handbook compliance claim.
@@ -867,6 +875,6 @@ Mathematical proofs in this report are **derivations from stated assumptions** a
 
 **[Derived result]** B0/B1 can be specified rigorously for either distance or travel-time objectives, provided costs/heuristics/units are consistent and the heuristic lower-bound assumptions are proven for the selected graph metric. The report includes a clearly labelled research recommendation in §16.3 (distance-based primary baseline + projected-Euclidean B1 distance heuristic under stated assumptions; travel-time as explicit alternative requiring approval/reconciliation; P1 formula unresolved), but this is **not** an approved project decision.
 
-The project must still resolve DR-05 objective/heuristic/reopening/metric decisions and reconcile conflicting docs/issues; R-04 remains submitted/not approved; R-07 remains responsible for P1 cost-formula selection.
+The project must still resolve DR-05 objective/heuristic/reopening/metric decisions and reconcile conflicting docs/issues; R-04 research is accepted but its individual technical recommendations are not automatically approved; R-07 remains responsible for P1 cost-formula selection.
 
 **Research acceptance is not technical approval.** No DR-05 decision is approved by this draft.
