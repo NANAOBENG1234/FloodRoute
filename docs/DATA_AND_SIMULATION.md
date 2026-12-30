@@ -29,7 +29,11 @@
 
 Limitation: confirms tagged neighbourhood nodes in this extract/scope only; does not prove official electoral-area geometry or rule out untagged/differently tagged localities.
 
-### 2.3 Alajo Central experimental core (project-owner decision + OSM-derived geometry)
+### 2.3 Alajo Central experimental core (team-agreed selection + OSM-derived geometry)
+
+**Team decision (recorded):** The team agreed on Alajo Central as the experimental core study area. Recorded as team agreement confirmed by project owner Agyeman Benedict Nana Obeng (GitHub: `NANAOBENG1234`, Group Leader/Project Owner), 2026-12-30 session record. **No written meeting minutes/attendee list/vote record found in repository; documentary record missing (PENDING).** Not lecturer approval. No test-set performance used to choose/tune boundary.
+**Construction/validation:** clipped nearest-node/Voronoi partition using Alajo Central and Quaye Mensah OSM neighbourhood nodes, clipped to Alajo parent boundary. Geometric containment validation passed (inside parent, contiguous, valid, no holes, proper subset; EV-002/EV-004). Full Alajo parent polygon is containment mask, not experimental core. Quaye Mensah remains alternative partition within Alajo parent (not selected).
+**Technical acceptance caveat:** team agreement on selection does not by itself establish route-readiness, extraction-extent justification, or complete four-candidate comparison.
 
 - **Recorded project-owner decision (individual):** Agyeman Benedict Nana Obeng (GitHub `NANAOBENG1234`, Group Leader and Project Owner) selected **Alajo Central** as the FloodRoute experimental core on **2026-12-30**. This is an individual project-owner decision, **not** a team vote, **not** unanimous team approval, and **not** lecturer approval.
 - **Construction (verified method):** two-site nearest-node Voronoi partition using Alajo Central node `12806209012` and Quaye Mensah node `12806209013`, perpendicular bisector constructed in EPSG:32630, cells clipped to the validated Alajo parent polygon. No radius circle or hand-drawn polygon. No test-set performance or algorithm results used to choose/tune the boundary.

@@ -1,6 +1,6 @@
 # FloodRoute — Alajo study-area boundary validation supplement
 
-**Status:** Technical geometry and local OSM road/facility screening completed. Alajo Central is recorded as the project-owner-approved experimental core (Agyeman Benedict Nana Obeng, GitHub `NANAOBENG1234`, Group Leader and Project Owner; individual project-owner decision dated 2026-12-30; not a team vote, not unanimous team approval, and not lecturer approval). Team sign-off and repository acceptance evidence remain pending. This supplement does not alter the accepted R-01 report or close Issue #1.
+**Status:** Technical geometry and local OSM road/facility screening completed. Alajo Central is recorded as the team-agreed experimental core (Agyeman Benedict Nana Obeng, GitHub `NANAOBENG1234`, Group Leader and Project Owner; team agreement confirmed by project owner (documentary record missing; not lecturer approval; not technical acceptance) dated 2026-12-30; not a team vote, not unanimous team approval, and not lecturer approval). Team sign-off and repository acceptance evidence remain pending. This supplement does not alter the accepted R-01 report or close Issue #1.
 
 ## 1. Source and reproducibility record
 
@@ -78,9 +78,9 @@ These are OSM mapping records, not an authoritative facility register and not pr
 ## 7. Decision rationale and alternatives
 
 1. Alajo is the study-locality direction already recorded in project scope records as the group-leader-reported scope direction. This supplement does not claim lecturer approval or team-wide approval of that selection. The earlier brief-listed areas (Alogboshie, Nima and Akweteman) are not re-ranked here because the current project scope record says they are no longer the undecided selection set. No claim is made that Alajo is objectively superior to those areas on a new comparative study.
-2. Within Alajo, the dated extract verifies exactly two `place=neighbourhood` nodes inside the parent relation. The project-owner-approved experimental core is Alajo Central (Agyeman Benedict Nana Obeng, individual project-owner decision, 2026-12-30; not team/lecturer approval); Quaye Mensah is the alternative.
+2. Within Alajo, the dated extract verifies exactly two `place=neighbourhood` nodes inside the parent relation. The team-agreed experimental core is Alajo Central (team agreement confirmed by project owner Agyeman Benedict Nana Obeng, 2026-12-30 session record; documentary record missing; not lecturer approval; not technical acceptance); Quaye Mensah is the alternative.
 3. The Alajo Central cell is valid, contiguous and a proper subset. Its mapped road graph has a 98.34% largest-component edge share, versus 70.00% for the Quaye Mensah alternative. The Alajo Central cell also contains the OSM-tagged Citadel Hospital; the alternative cell does not contain that hospital.
-4. The selection uses geography, OSM road coverage/connectivity and mapped facility context only. **No test-set performance or algorithm results were used to choose or tune the boundary.** The recorded owner approval is an individual project-owner decision (2026-12-30), not team or lecturer approval.
+4. The selection uses geography, OSM road coverage/connectivity and mapped facility context only. **No test-set performance or algorithm results were used to choose or tune the boundary.** The recorded owner approval is an team agreement confirmed by project owner (documentary record missing; not lecturer approval; not technical acceptance) (2026-12-30), not team or lecturer approval.
 
 The technical evidence supports retaining Alajo Central as the selected candidate core. It does not establish a team vote or sign-off. Record the team decision explicitly before closing Issue #1.
 

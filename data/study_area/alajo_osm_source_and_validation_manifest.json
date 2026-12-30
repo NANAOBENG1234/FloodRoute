@@ -272,13 +272,23 @@
     "role": "Group Leader and Project Owner",
     "date": "2026-12-30",
     "decision": "Selected Alajo Central as the experimental core for FloodRoute.",
-    "decision_type": "Individual project-owner decision. Not a team vote, not unanimous team approval, and not lecturer approval.",
-    "odbl_decision": "Project owner approved applying ODbL 1.0 to the specified OSM-derived database artifacts (alajo_study_area_boundaries.geojson, alajo_osm_source_and_validation_manifest.json, alajo_road_network_summary.json). This is a project-owner decision, not legal advice."
+    "decision_type": "team_agreement_confirmed_by_project_owner",
+    "odbl_decision": "Project owner approved applying ODbL 1.0 to the specified OSM-derived database artifacts (alajo_study_area_boundaries.geojson, alajo_osm_source_and_validation_manifest.json, alajo_road_network_summary.json). This is a project-owner decision, not legal advice.",
+    "selected_experimental_core": "Alajo Central",
+    "parent_study_area": "Alajo",
+    "alternative_not_selected": "Quaye Mensah (alternative partition within Alajo parent; not selected experimental core)",
+    "decision_record": "Team agreed on Alajo Central as the experimental core study area. Recorded as team agreement confirmed by project owner Agyeman Benedict Nana Obeng (NANAOBENG1234, Group Leader/Project Owner) on 2026-12-30 session record. No written meeting minutes/attendee list/vote record found in repository; documentary record is missing and must be supplied if available. This is a team agreement on selection; it does not by itself establish route-readiness, extraction-extent justification, or complete four-candidate technical comparison.",
+    "team_approval_claimed": true,
+    "team_approval_evidence": "Oral/team agreement reported by project owner; no written meeting record located in repo (PENDING documentary evidence).",
+    "lecturer_approval_claimed": false,
+    "test_performance_used_for_selection": false,
+    "notes": "Prior local artifact text recorded individual owner decision; updated to reflect team agreement confirmed by project owner. Geometric validation passed for Alajo Central; Quaye Mensah remains alternative partition within Alajo parent. Full Alajo parent polygon is containment mask, not experimental core."
   },
   "checkpoint": {
     "branch": "research/alajo-study-area-validation",
     "base_sha": "29308d56d350fb8a44a079de5ab88cdb0988399a",
     "checkpoint_commit_full_sha": "8287bbf65579bc7e29f4076676b4d8649b60e11c",
+    "docs_commit_full_sha": "0179a69f36426b4ba458b650555a0d4fff2d9fcd",
     "recorded_utc": "2026-12-30"
   }
 }
