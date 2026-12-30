@@ -274,5 +274,11 @@
     "decision": "Selected Alajo Central as the experimental core for FloodRoute.",
     "decision_type": "Individual project-owner decision. Not a team vote, not unanimous team approval, and not lecturer approval.",
     "odbl_decision": "Project owner approved applying ODbL 1.0 to the specified OSM-derived database artifacts (alajo_study_area_boundaries.geojson, alajo_osm_source_and_validation_manifest.json, alajo_road_network_summary.json). This is a project-owner decision, not legal advice."
+  },
+  "checkpoint": {
+    "branch": "research/alajo-study-area-validation",
+    "base_sha": "29308d56d350fb8a44a079de5ab88cdb0988399a",
+    "checkpoint_commit_full_sha": "8287bbf65579bc7e29f4076676b4d8649b60e11c",
+    "recorded_utc": "2026-12-30"
   }
 }
