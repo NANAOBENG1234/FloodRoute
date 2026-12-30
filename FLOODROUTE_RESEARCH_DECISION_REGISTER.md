@@ -9,29 +9,29 @@
 - **Purpose of this register:** Provide one traceable record of the eleven pre-implementation research packages (R-01 to R-11), their GitHub research issues, the proposed primary researchers, submission/review/approval states, and the approved project decisions (where and when made) that downstream implementation issues depend on.
 - **Workflow:** Research question → **Proposed primary researcher** conducts research and submits a structured report and recommendation → group leader reviews the work (with the group as needed) → the recommendation is discussed and either accepted as research, sent for revision, or left pending → the group records an explicit **approved decision** (or rejection/pending status) with dates, evidence, reasons and limitations in this register → only then may dependent implementation tasks treat that decision as approved project specification. A submitted report or accepted research package does not by itself approve a decision, and creating/accepting an issue never assigns a member on GitHub.
 - **Proposed-researcher caveat:** Every primary researcher in this register is a **proposal only**. GitHub issues are intentionally left unassigned pending group leader approval; no member's acceptance of a proposed assignment is assumed or recorded.
-- **Current GitHub state at template creation:** Research issues #27–#37 are open, unassigned and have no milestone. The repository has no existing research/planning milestone; no milestone or label was created or changed.
+- **Current GitHub state (verified 2026-12-30):** Research issues #27–#37 are closed as completed and remain unassigned. Closure records acceptance of the research packages; it does not approve the corresponding technical decisions. No milestone or label change was made as part of this status reconciliation.
 
 ## B. Research Issue Tracker
 
 | Research ID | GitHub issue number | Title | Proposed primary researcher | Submission status | Review status | Approval status | Related implementation issues |
 |---|---:|---|---|---|---|---|---|
-| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | SUBMITTED (revised sub-area report, 3 SVG figures and new submission comment on 2026-12-27; Alajo Central candidate recommended, provisional boundary rule, geometry unverified) | NOT STARTED — pending group-leader review (no `RESEARCH ACCEPTED` recorded) | NOT STARTED — DR-01 decisions PENDING (no `DECISION APPROVED`) | #1, #3, #5, #8, #10 |
+| R-01 | [#27](https://github.com/NANAOBENG1234/FloodRoute/issues/27) | Research and Recommend the FloodRoute Study Area and Incident Scope | Nana Obeng Agyeman — Group Leader | SUBMITTED (revised strict-sub-area report, 3 SVG figures and final submission comment on 2026-12-27) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-27; Issue #27 closed as completed | PARTIAL DECISIONS RECORDED in DR-01; exact core geometry, buffer distance, technical sufficiency thresholds, medical capability schema and numerical scenario parameters remain pending | #1, #3, #5, #8, #10 |
 | R-02 | [#28](https://github.com/NANAOBENG1234/FloodRoute/issues/28) | Research FloodRoute Ethics, AI-Use, Privacy, Data Governance and Licensing Requirements | Nana Obeng Agyeman — Group Leader | SUBMITTED (report committed and issue comment posted 2026-12-27) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-27 | DECISION PENDING — institutional/owner confirmations remain outstanding | #2, #25 |
 | R-03 | [#29](https://github.com/NANAOBENG1234/FloodRoute/issues/29) | Research Static OpenStreetMap Data Sources, Acquisition and Licensing for FloodRoute | Eugene Eduful — Data/Evaluation Lead | SUBMITTED (finalised report, 3 SVG diagrams and issue comment on 2026-12-27) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-27 (closure of #29 authorised after verification of acceptance criteria; research acceptance only) | DECISION PENDING — Geofabrik source recommendation NOT approved; exact boundary/buffer, OSM role technical parameters, storage provider/LFS enablement, multi-agency rules and Python 3.12+ metadata update remain pending | #1, #3, #4, #24 |
-| R-04 | [#30](https://github.com/NANAOBENG1234/FloodRoute/issues/30) | Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling | Henry Jagoi — Software/Testing Lead | SUBMITTED (report `research/submissions/R-04_Road_Network_Graph_Modelling_Travel_Time_and_Spatial_Data.md` and editable SVG `research/figures/R04_graph_modelling_pipeline_and_examples.svg` on 2026-12-27; research recommendation only) | NOT STARTED — pending group-leader review (no `RESEARCH ACCEPTED` recorded) | DECISION PENDING — no graph structure, road-class filter, speed defaults, B0/B1 objective, snapping threshold, or component policy approved | #4, #5, #6, #7, #8 |
-| R-05 | [#31](https://github.com/NANAOBENG1234/FloodRoute/issues/31) | Research Uniform-Cost Search, A* and Heuristic Correctness for FloodRoute | Akuffo Samuel — Agent/System Lead | NOT STARTED | NOT STARTED | NOT STARTED | #6, #7, #8, #9, #12 |
-| R-06 | [#32](https://github.com/NANAOBENG1234/FloodRoute/issues/32) | Research Synthetic Flood, Road-Closure, Incident and Responder Simulation | Eugene Eduful — Data/Evaluation Lead | NOT STARTED | NOT STARTED | NOT STARTED | #8, #10, #17, #18, #19 |
-| R-07 | [#33](https://github.com/NANAOBENG1234/FloodRoute/issues/33) | Research Road-Risk Estimation, Report Reliability and Conflicting Information | Francis Akuamoah — Research/Reporting Lead | NOT STARTED | NOT STARTED | NOT STARTED | #9, #12, #13, #14, #15, #16 |
-| R-08 | [#34](https://github.com/NANAOBENG1234/FloodRoute/issues/34) | Research FloodRoute Replanning, Responder-Unit Selection, Abstention and Human Confirmation | Akuffo Samuel — Agent/System Lead | NOT STARTED | NOT STARTED | NOT STARTED | #13, #14, #15, #16 |
-| R-09 | [#35](https://github.com/NANAOBENG1234/FloodRoute/issues/35) | Research FloodRoute Software Architecture, Module Interfaces and Offline Testing Strategy | Henry Jagoi — Software/Testing Lead | NOT STARTED | NOT STARTED | NOT STARTED | #4, #11, #17, #23, #24 |
-| R-10 | [#36](https://github.com/NANAOBENG1234/FloodRoute/issues/36) | Research FloodRoute Evaluation Metrics, Experimental Design and Statistical Analysis | Francis Akuamoah — Research/Reporting Lead | NOT STARTED | NOT STARTED | NOT STARTED | #18, #19, #20, #21, #22 |
-| R-11 | [#37](https://github.com/NANAOBENG1234/FloodRoute/issues/37) | Research FloodRoute Demonstration, Final Report and Academic Submission Requirements | Nana Obeng Agyeman — Group Leader | NOT STARTED | NOT STARTED | NOT STARTED | #11, #17, #18, #19, #20, #21, #22, #23 |
+| R-04 | [#30](https://github.com/NANAOBENG1234/FloodRoute/issues/30) | Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling | Henry Jagoi — Software/Testing Lead | SUBMITTED (report and editable SVG committed 2026-12-27) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-29; Issue #30 closed as completed | DECISION PENDING — acceptance does not approve graph structure, road-class filter, speed defaults, B0/B1 objective, snapping threshold, component policy or fallback metric compatibility | #4, #5, #6, #7, #8 |
+| R-05 | [#31](https://github.com/NANAOBENG1234/FloodRoute/issues/31) | Research Uniform-Cost Search, A* and Heuristic Correctness for FloodRoute | Akuffo Samuel — Agent/System Lead | SUBMITTED (corrected report committed 2026-12-30; submission/acceptance comment posted) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #31 closed as completed | DECISION PENDING — distance/time objective, heuristic geometry, reopening policy, numeric comparison policy, expansion metric and P1 cost integration remain unapproved | #6, #7, #8, #9, #12 |
+| R-06 | [#32](https://github.com/NANAOBENG1234/FloodRoute/issues/32) | Research Synthetic Flood, Road-Closure, Incident and Responder Simulation | Eugene Eduful — Data/Evaluation Lead | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #32 closed as completed | DECISION PENDING — graph/area eligibility, event distributions, closure/report parameters, source channels, unit count and susceptibility inputs remain unapproved | #8, #10, #17, #18, #19 |
+| R-07 | [#33](https://github.com/NANAOBENG1234/FloodRoute/issues/33) | Research Road-Risk Estimation, Report Reliability and Conflicting Information | Francis Akuamoah — Research/Reporting Lead | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #33 closed as completed | DECISION PENDING — risk score parameters, source weights, freshness/conflict policy, lambda/reference time, B0/B1 objective and P1 formula remain unapproved | #9, #12, #13, #14, #15, #16 |
+| R-08 | [#34](https://github.com/NANAOBENG1234/FloodRoute/issues/34) | Research FloodRoute Replanning, Responder-Unit Selection, Abstention and Human Confirmation | Akuffo Samuel — Agent/System Lead | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #34 closed as completed | DECISION PENDING — mid-edge position policy, capability schema, route objective, cost threshold, report conflict and expiry rules remain unapproved | #13, #14, #15, #16 |
+| R-09 | [#35](https://github.com/NANAOBENG1234/FloodRoute/issues/35) | Research FloodRoute Software Architecture, Module Interfaces and Offline Testing Strategy | Henry Jagoi — Software/Testing Lead | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #35 closed as completed | DECISION PENDING — exact module/schema contracts, graph format, config/log schema, CI/offline enforcement and dependency choices remain unapproved | #4, #11, #17, #23, #24 |
+| R-10 | [#36](https://github.com/NANAOBENG1234/FloodRoute/issues/36) | Research FloodRoute Evaluation Metrics, Experimental Design and Statistical Analysis | Francis Akuamoah — Research/Reporting Lead | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #36 closed as completed | DECISION PENDING — sample size/power, alpha, confidence level, case unit, metric counting rules, objective and actual test protocol remain unapproved | #18, #19, #20, #21, #22 |
+| R-11 | [#37](https://github.com/NANAOBENG1234/FloodRoute/issues/37) | Research FloodRoute Demonstration, Final Report and Academic Submission Requirements | Nana Obeng Agyeman — Group Leader | SUBMITTED (report committed 2026-12-30) | ACCEPTED FOR RESEARCH COMPLETION by group leader 2026-12-30; Issue #37 closed as completed | DECISION PENDING — current official handbook/rubric, deadline, submission format, presentation/viva, ethics and AI-use confirmations remain outstanding | #11, #17, #18, #19, #20, #21, #22, #23 |
 
 **Proposed primary researcher totals:** Nana Obeng Agyeman — 3 (R-01, R-02, R-11); Eugene Eduful — 2 (R-03, R-06); Akuffo Samuel — 2 (R-05, R-08); Henry Jagoi — 2 (R-04, R-09); Francis Akuamoah — 2 (R-07, R-10). Every package has exactly one proposed primary researcher.
 
 ## C. Decision Register
 
-The following entries are blank templates: one for each research package. Do not record an approved decision until the research has been reviewed and the group has explicitly decided. `NOT STARTED` / `PENDING` values in this section are not approvals.
+The following entries track the research evidence and the separate project decisions. R-01 through R-11 research packages have been accepted for research completion as recorded below; that acceptance is not technical approval. `PENDING` final-decision fields remain unapproved until the group explicitly decides and records the decision.
 
 ### DR-01 — Study Area, Boundary and Simulation Scope (R-01 / #27)
 
@@ -99,13 +99,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-04
 - **Related research issue:** R-04 — [#30 Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling](https://github.com/NANAOBENG1234/FloodRoute/issues/30)
 - **Decision question:** Which directed graph representation, road-class/access rules, length/travel-time formula and assumptions, missing/invalid-speed policy, CRS, snapping rules and graph-validation checks should FloodRoute implement?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-29; Issue #31 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-04 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-04_Road_Network_Graph_Modelling_Travel_Time_and_Spatial_Data.md); directed multigraph representation, projected metric geometry, edge-length/travel-time construction, CRS, snapping, validation and provenance. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-04 §§5–14.
+- **Group discussion:** Research package accepted on 2026-12-29; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** graph/access policy, operating-speed values, B0/B1 objective, snap threshold, component policy and fallback metric compatibility remain unresolved; R-04 report header also needs status reconciliation.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#4](https://github.com/NANAOBENG1234/FloodRoute/issues/4), [#5](https://github.com/NANAOBENG1234/FloodRoute/issues/5), [#6](https://github.com/NANAOBENG1234/FloodRoute/issues/6), [#7](https://github.com/NANAOBENG1234/FloodRoute/issues/7), [#8](https://github.com/NANAOBENG1234/FloodRoute/issues/8).
@@ -115,13 +116,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-05
 - **Related research issue:** R-05 — [#31 Research Uniform-Cost Search, A* and Heuristic Correctness for FloodRoute](https://github.com/NANAOBENG1234/FloodRoute/issues/31)
 - **Decision question:** Which exact B0/B1 definitions, cost objectives and units, admissible/consistent heuristic rules, deterministic tie-breaking, no-path behaviour and correctness tests should FloodRoute adopt, and how will the distance-versus-travel-time objective conflict be resolved?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #32 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-05 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-05_Uniform_Cost_Search_AStar_and_Heuristic_Correctness.md); UCS/A* correctness, objective alternatives, heuristic admissibility/consistency, deterministic tie-breaking, reopening and reconstruction. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-05 §§5–16.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** distance/time objective, heuristic geometry, reopening, numeric comparison policy, expansion metric and P1 interaction remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#6](https://github.com/NANAOBENG1234/FloodRoute/issues/6), [#7](https://github.com/NANAOBENG1234/FloodRoute/issues/7), [#8](https://github.com/NANAOBENG1234/FloodRoute/issues/8), [#9](https://github.com/NANAOBENG1234/FloodRoute/issues/9), [#12](https://github.com/NANAOBENG1234/FloodRoute/issues/12).
@@ -131,13 +133,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-06
 - **Related research issue:** R-06 — [#32 Research Synthetic Flood, Road-Closure, Incident and Responder Simulation](https://github.com/NANAOBENG1234/FloodRoute/issues/32)
 - **Decision question:** Which synthetic incident/responder/flood/closure generation rules, event-timing model, difficulty categories, seed/reproducibility strategy, hidden-truth separation, observation schema, validation rules and example scenarios should FloodRoute use?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #33 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-06 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-06_Synthetic_Flood_Closure_Incident_and_Responder_Simulation.md); event-driven synthetic generator, deterministic seeds, event/report timing, truth/observation separation, validation and scenario strata. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-06 §§4–8.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** area/graph eligibility, event distributions, closure/report parameters, unit count, susceptibility and channel configuration remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#8](https://github.com/NANAOBENG1234/FloodRoute/issues/8), [#10](https://github.com/NANAOBENG1234/FloodRoute/issues/10), [#17](https://github.com/NANAOBENG1234/FloodRoute/issues/17), [#18](https://github.com/NANAOBENG1234/FloodRoute/issues/18), [#19](https://github.com/NANAOBENG1234/FloodRoute/issues/19).
@@ -147,13 +150,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-07
 - **Related research issue:** R-07 — [#33 Research Road-Risk Estimation, Report Reliability and Conflicting Information](https://github.com/NANAOBENG1234/FloodRoute/issues/33)
 - **Decision question:** Which operational road-risk definition and bounded scale, report reliability/freshness model, conflict-resolution rule and P1 edge-cost integration should FloodRoute adopt, and how will the multiplicative-versus-additive formula conflict be resolved?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #34 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-07 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-07_Road_Risk_Report_Reliability_and_Conflicting_Information.md); bounded report-derived risk score candidate, evidence ledger, reliability/freshness, conflicts and additive/multiplicative P1 dimensional analysis. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-07 §§3–7.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** source weights, freshness/expiry, conflict policy, risk score parameters, lambda, reference time, B0/B1 objective and P1 formula remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#9](https://github.com/NANAOBENG1234/FloodRoute/issues/9), [#12](https://github.com/NANAOBENG1234/FloodRoute/issues/12), [#13](https://github.com/NANAOBENG1234/FloodRoute/issues/13), [#14](https://github.com/NANAOBENG1234/FloodRoute/issues/14), [#15](https://github.com/NANAOBENG1234/FloodRoute/issues/15), [#16](https://github.com/NANAOBENG1234/FloodRoute/issues/16).
@@ -163,13 +167,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-08
 - **Related research issue:** R-08 — [#34 Research FloodRoute Replanning, Responder-Unit Selection, Abstention and Human Confirmation](https://github.com/NANAOBENG1234/FloodRoute/issues/34)
 - **Decision question:** Which replanning triggers and report-relevance criteria, current-position representation, unit eligibility/ranking/tie-breaking rules, abstention conditions, human-review information, confirm/reject/override workflow, simulated-alert gating and logging requirements should FloodRoute adopt?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #35 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-08 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-08_Replanning_Unit_Selection_Abstention_and_Human_Confirmation.md); event-triggered replanning, current-position state, unit eligibility/ranking, abstention, dispatcher review and confirmation/override workflow. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-08 §§3–8.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** mid-edge movement, capability schema, route relevance, cost objective/units, thresholds and report expiry/conflict rules remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#13](https://github.com/NANAOBENG1234/FloodRoute/issues/13), [#14](https://github.com/NANAOBENG1234/FloodRoute/issues/14), [#15](https://github.com/NANAOBENG1234/FloodRoute/issues/15), [#16](https://github.com/NANAOBENG1234/FloodRoute/issues/16).
@@ -179,13 +184,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-09
 - **Related research issue:** R-09 — [#35 Research FloodRoute Software Architecture, Module Interfaces and Offline Testing Strategy](https://github.com/NANAOBENG1234/FloodRoute/issues/35)
 - **Decision question:** Which module tree, module responsibilities, shared data models/interfaces, configuration/error/logging approach, offline-enforcement strategy, unit/integration/end-to-end test plan and integration/branch controls should FloodRoute adopt?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #36 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-09 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-09_Architecture_Module_Interfaces_and_Offline_Testing.md); local modular-monolith architecture, module tree, typed interfaces, configuration, JSONL, truth isolation and layered offline tests. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-09 §§4–12.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** exact module/schema contracts, graph file format, config/log schema, dependency decisions, CI and offline sandbox remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#4](https://github.com/NANAOBENG1234/FloodRoute/issues/4), [#11](https://github.com/NANAOBENG1234/FloodRoute/issues/11), [#17](https://github.com/NANAOBENG1234/FloodRoute/issues/17), [#23](https://github.com/NANAOBENG1234/FloodRoute/issues/23), [#24](https://github.com/NANAOBENG1234/FloodRoute/issues/24).
@@ -195,13 +201,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-10
 - **Related research issue:** R-10 — [#36 Research FloodRoute Evaluation Metrics, Experimental Design and Statistical Analysis](https://github.com/NANAOBENG1234/FloodRoute/issues/36)
 - **Decision question:** Which primary/secondary questions and hypotheses, metric definitions/units, B0-versus-P2 and ablation designs, scenario/seed and frozen-test procedures, statistical analysis methods, sensitivity/failure frameworks and reproducibility evidence should FloodRoute adopt?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #37 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-10 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-10_Evaluation_Metrics_Experimental_Design_and_Statistical_Analysis.md); paired B0/P2 evaluation, safe-arrival metrics, McNemar, paired continuous analysis, bootstrap, Holm, frozen test set and sensitivity. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-10 §§3–9.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** sample size/power, minimum detectable effect, alpha, confidence level, case unit, exclusions, objective and final test protocol remain unresolved.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#18](https://github.com/NANAOBENG1234/FloodRoute/issues/18), [#19](https://github.com/NANAOBENG1234/FloodRoute/issues/19), [#20](https://github.com/NANAOBENG1234/FloodRoute/issues/20), [#21](https://github.com/NANAOBENG1234/FloodRoute/issues/21), [#22](https://github.com/NANAOBENG1234/FloodRoute/issues/22).
@@ -211,13 +218,14 @@ The following entries are blank templates: one for each research package. Do not
 - **Decision ID:** DR-11
 - **Related research issue:** R-11 — [#37 Research FloodRoute Demonstration, Final Report and Academic Submission Requirements](https://github.com/NANAOBENG1234/FloodRoute/issues/37)
 - **Decision question:** Which verified course/lecturer requirements, recommended report structure, minimum baseline and full P2 demonstrations, required diagrams/tables/evidence, presentation outline, limitations/ethics documentation and submission/reproducibility checklist should FloodRoute follow?
-- **Researcher recommendation:** _Pending research submission._
-- **Supporting evidence:** _Pending._
-- **Alternatives considered:** _Pending._
-- **Group discussion:** _Pending._
-- **Final approved decision:** _Pending — no decision recorded._
+- **Research completion status:** **ACCEPTED FOR RESEARCH COMPLETION** by group leader on 2026-12-30; Issue #38 closed as completed. Acceptance covers the research deliverable only and does not approve a project-wide technical decision.
+- **Researcher recommendation:** See [R-11 report](https://github.com/NANAOBENG1234/FloodRoute/blob/94337be206f2ef5ebff9243bcf79dc4140091cb4/research/submissions/R-11_Demonstration_Final_Report_and_Academic_Submission_Requirements.md); verified public course identity, evidence hierarchy, final-report structure, baseline/P2 demo, reproducibility and lecturer-confirmation checklist. Recommendation only, not approval.
+- **Supporting evidence:** See the report's cited primary/official sources, repository evidence and source register.
+- **Alternatives considered:** see R-11 §§2–10.
+- **Group discussion:** Research package accepted on 2026-12-30; no separate group technical decision is recorded here.
+- **Final approved decision:** **PENDING — no project-wide technical decision is approved by research acceptance.**
 - **Reason for approval:** _Pending._
-- **Outstanding limitations:** _Pending._
+- **Outstanding limitations:** current handbook/rubric, deadline, format, presentation/viva, ethics and AI-use requirements remain unverified and require lecturer confirmation.
 - **Decision owner:** Group leader — _decision not yet recorded_.
 - **Approval date:** _Pending._
 - **Related implementation issues:** [#11](https://github.com/NANAOBENG1234/FloodRoute/issues/11), [#17](https://github.com/NANAOBENG1234/FloodRoute/issues/17), [#18](https://github.com/NANAOBENG1234/FloodRoute/issues/18), [#19](https://github.com/NANAOBENG1234/FloodRoute/issues/19), [#20](https://github.com/NANAOBENG1234/FloodRoute/issues/20), [#21](https://github.com/NANAOBENG1234/FloodRoute/issues/21), [#22](https://github.com/NANAOBENG1234/FloodRoute/issues/22), [#23](https://github.com/NANAOBENG1234/FloodRoute/issues/23).
@@ -238,7 +246,7 @@ Use these distinct states consistently for research submission/review/approval t
 | **DECISION APPROVED** | Group has explicitly approved a project decision, with reason, date, decision owner and supporting evidence recorded in this register. |
 | **DECISION REJECTED** | Group has explicitly rejected the recommended decision, with reason/date recorded; dependent work must not proceed on the rejected recommendation. |
 
-**Initial states for all R-01 to R-11:** Submission status = `NOT STARTED`; Review status = `NOT STARTED`; Approval status = `NOT STARTED`. No research has been accepted and no decision has been approved.
+**Research status as at 2026-12-30:** R-01 through R-11 have been submitted and accepted for research completion; GitHub issues #27–#37 are closed. **Decision status remains separate:** DR-01 contains partial recorded decisions; DR-02 through DR-11 retain their pending/approved states as individually recorded, and no acceptance of R-04 through R-11 constitutes technical approval. The approval column in Section B summarises the remaining open decisions.
 
 ## E. Implementation Gate
 
