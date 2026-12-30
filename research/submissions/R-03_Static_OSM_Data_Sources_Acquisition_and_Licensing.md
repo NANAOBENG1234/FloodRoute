@@ -2,7 +2,7 @@
 
 **Project:** FloodRoute — DCIT 313, University of Ghana  
 **Related issue:** [#29 — R-03 Research Assignment](https://github.com/NANAOBENG1234/FloodRoute/issues/29)  
-**Research status:** Finalised research package for group-leader review (27 December 2026)  
+**Research status:** ACCEPTED FOR RESEARCH COMPLETION by the group leader on 30 December 2026; Issue #29 closed as completed. Technical data-source, boundary, acquisition, storage and licensing decisions remain pending.  
 **Research date:** 25–27 December 2026  
 **Scope:** Research and recommendations only. No OSM extract, elevation raster, hydrological dataset or other geographic data has been downloaded or acquired under this task; no graph loader, 3D environment, routing or dispatch component has been implemented.
 
@@ -287,7 +287,7 @@ The running prototype must remain independent of internet connectivity.
 
 ## 7. Boundary and Buffer Requirements
 
-The final extraction polygon must come from the reviewed and approved R-01 study-area decision. As of this research update, Issue #27 remains open and the R-01 report explicitly says that no final boundary polygon or buffer has been approved. Therefore, R-03 can recommend the extraction method but cannot name a polygon, buffer distance or final clipped dataset. Issue #3 must wait for the group to approve and version the core polygon and buffered extraction polygon.
+The final extraction polygon must come from the reviewed and approved R-01 study-area decision. R-01 was accepted for research completion on 27 December 2026 and Issue #27 is closed. The R-01 report and DR-01 still record that no final boundary polygon or buffer distance has been technically approved. Therefore, R-03 can recommend the extraction method but cannot name a polygon, buffer distance or final clipped dataset. Issue #3 must wait for the group to approve and version the core polygon and buffered extraction polygon.
 
 The repository's current data document lists four candidates:
 
@@ -533,7 +533,7 @@ I recommend that FloodRoute adopt the following approach:
 8. Apply ODbL attribution and document derived-database obligations.
 9. Keep all data access outside the running prototype; no online downloads or API calls at runtime.
 
-**Decision status:** Research recommendation only. It is not yet an approved project-wide decision. The lecturer-approved Alajo direction is recorded, but the exact boundary and buffer remain pending R-01/#27. R-02 has been submitted and Issue #28 closed; its governance recommendations inform this package but do not themselves approve the acquisition.
+**Decision status:** Research recommendation only. It is not yet an approved project-wide decision. The lecturer-approved Alajo direction is recorded, but the exact boundary and buffer remain pending R-01/#27. R-02 was accepted for research completion on 30 December 2026 and Issue #28 is closed; its governance research informs this package but does not itself approve the acquisition or institutional/owner determinations.
 
 The recommendation should be reviewed alongside R-01 and R-02 before Issue #3 performs the actual acquisition.
 
@@ -767,7 +767,7 @@ This research was checked against:
 - `FLOODROUTE_RESEARCH_DECISION_REGISTER.md`
 - GitHub Issue #27 (R-01), Issue #28 (R-02), Issue #29 (R-03)
 
-The R-01 report is available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 remains open. R-03's source and format recommendations can be reviewed now, but final extraction parameters and Issue #3 acquisition remain blocked on the boundary decision. The DCIT313 handbook (`DCIT313_Semester_Project_Handbook_2026_2027.docx`) was **not accessible locally**; no handbook requirement is asserted ([§12.9](#129-handbook-accessibility-and-evidence-limits)).
+The R-01 report is available in the repository and was reviewed for this update. It supports Alajo as the lecturer-approved study-area direction reported by the group leader, but it does not establish a verified final polygon, exact OSM object ID, core boundary or buffer. Issue #27 is closed following R-01 research acceptance. The exact boundary and buffer remain technically pending; R-03's source and format recommendations are accepted as research, but final extraction parameters and Issue #3 acquisition remain gated on explicit boundary/source decisions. The DCIT313 handbook (`DCIT313_Semester_Project_Handbook_2026_2027.docx`) was **not accessible locally**; no handbook requirement is asserted ([§12.9](#129-handbook-accessibility-and-evidence-limits)).
 
 **Supporting editable diagrams (illustrative design concepts, not verified maps or screenshots):**
 
@@ -777,8 +777,8 @@ The R-01 report is available in the repository and was reviewed for this update.
 
 **Related research and implementation tasks:**
 
-- Issue #27 / R-01 — Study-area rationale and boundary evidence (report submitted; issue remains open pending review and boundary approval).
-- Issue #28 / R-02 — Ethics, AI-use, privacy, data governance and licensing (report submitted; issue closed at group leader's direction; institutional/owner determinations remain pending).
+- Issue #27 / R-01 — Study-area rationale and boundary evidence (research accepted; issue closed; exact boundary geometry and buffer approval remain pending).
+- Issue #28 / R-02 — Ethics, AI-use, privacy, data governance and licensing (research accepted; issue closed; institutional/owner determinations remain pending).
 - Issue #1 — Select and document the final Accra study area.
 - Issue #3 — Acquire a static local OSM extract and record data-access evidence.
 - Issue #4 — Implement the OSM graph loader and validation.
@@ -789,22 +789,12 @@ R-03 does not complete or replace these implementation tasks.
 
 ---
 
-## 15. R-03 Research Completion Status (27 December 2026)
+## 15. R-03 Research Completion Status and Group-Leader Acceptance
 
-The finalised research deliverable is prepared for group-leader review. It provides the required source comparison, recommended source and format, local-only acquisition procedure, boundary/buffer interface, provenance template, integrity checks, ODbL/attribution analysis, three editable illustrative SVG diagrams, extended geographic/terrain/hazard/workflow/multi-agency/storage/runtime analysis, limitations and references.
+**Research completion:** The group leader accepted R-03 for research completion on **30 December 2026** following review of the finalised report, its three editable illustrative SVG diagrams, source comparison, offline-only acquisition procedure, provenance template, integrity checks, ODbL/attribution analysis, limitations and references. Issue #29 is closed as completed. This acceptance is for the research deliverable only.
 
-**Group-leader-confirmed direction recorded (26–27 December 2026):** scoped 3D Alajo modeled environment; Phase 1 simulated dispatch and Phase 2 simulated evacuation; developer-operated simulated scenarios; no real public participants; Alajo locality with core simulation boundary plus larger extraction boundary/buffer (exact geometry pending); OSM's three combined roles and confirmed 3D map layers; Workflows A/B and emergency-response dispatch with three distinct route objectives; multi-agency NADMO/Fire/medical resources; B0/B1/P1/P2 preserved; Python 3.12+ and no initial Spark; hybrid Git / conditional LFS / separate approved raw storage. These are recorded as group-leader confirmations, not approved technical specifications or lecturer technical sign-off.
+**What this acceptance does not approve:** the Geofabrik Ghana PBF source recommendation; the exact Alajo polygon/core/extraction boundary or buffer distance; final OSM processing and 3D pipeline; acquisition of OSM/DEM/hydrological data; the OSMnx/Osmium implementation details; raw-data storage provider or Git LFS enablement; Python metadata changes; or any legal interpretation of ODbL for derived databases/3D assets. These require explicit project/owner decisions and evidence.
 
-The following are deliberately **not** claimed as completed or approved:
+**Verified non-acquisition / non-implementation boundary:** no OSM extract, Copernicus DEM/SRTM raster, HYDRO dataset or other geographic dataset was acquired under R-03. No graph loader, 3D environment, routing, dispatch or offline-enforcement implementation was performed by this research package. The actual download and provenance capture remain Issue #3; graph-loader implementation remains Issue #4; offline enforcement remains Issue #24.
 
-- No OSM extract, Copernicus DEM/SRTM raster, HYDRO dataset or other geographic data has been downloaded or acquired.
-- No Alajo boundary polygon, OSM relation ID, core extent or buffer distance has been approved.
-- The Geofabrik Ghana PBF source recommendation, Osmium extraction and OSMnx 2.2.0 local loading approach are **researcher recommendations, not a group-approved acquisition decision**.
-- No final network filter, hazard/risk formula, numeric weight, radius, threshold, speed or Python runtime metadata change has been adopted (`pyproject.toml` still declares `>=3.11` / `py311`).
-- No raw extract or derived graph storage/distribution decision has been finalised; no Git LFS enabled; no external storage provider selected.
-- No graph loader, 3D environment, routing, dispatch or offline-guard implementation has been performed; Issues #1, #3, #4 and #24 have not been edited.
-- The DCIT313 handbook was not locally accessible; its requirements are unverified.
-
-**Recommended next decisions:** review and approve the R-01 boundary and buffer; confirm the OSM-derived 3D geometry pipeline and attribution/derived-database controls; decide whether to approve the dated Geofabrik PBF + Osmium + OSMnx 2.2.0 approach and the hybrid storage tiers; resolve the `docs/ALGORITHMS.md` §7 homogeneous-units conflict and `pyproject.toml`/`uv.lock` Python 3.12+ mismatch; freeze hazard/risk and multi-agency rules before implementation. The actual download and evidence capture belong to Issue #3, not R-03.
-
-Submission of this research package means the research recommendation and extended analysis are ready for review. It does not authorise acquisition, approve a project-wide data decision, or close the dependent implementation issues.
+**Research status:** RESEARCH ACCEPTED — 30 December 2026; Issue #29 closed. **DR-03 technical decision:** DECISION PENDING except for any separately recorded group-leader direction; the report's recommendations are not treated as approved project specifications. The DCIT313 Semester Project Handbook was not accessible in the inspected project context, and no unverified handbook clause is asserted.

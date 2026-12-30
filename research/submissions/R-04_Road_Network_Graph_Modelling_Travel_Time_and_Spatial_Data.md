@@ -2,12 +2,12 @@
 
 **Project:** FloodRoute — DCIT 313, University of Ghana  
 **Related issue:** [#30 — Research Road-Network Graph Modelling, Travel-Time Estimation and Spatial Data Handling](https://github.com/NANAOBENG1234/FloodRoute/issues/30)  
-**Research status:** Submitted for group-leader review — **NOT accepted and NOT approved** (2026-12-27)  
+**Research status:** **ACCEPTED FOR RESEARCH COMPLETION** by the group leader on 29 December 2026; Issue #30 closed as completed. Technical decisions remain pending.  
 **Research date:** 2026-12-27  
 **Prepared by:** Henry Jagoi — Software/Testing Lead (proposed primary researcher; Issue #30 remains unassigned and assignment is not assumed)  
 **Editable figure:** [R04_graph_modelling_pipeline_and_examples.svg](../figures/R04_graph_modelling_pipeline_and_examples.svg) — illustrative design concept only (not an Alajo map, not measured geometry, not an approval record).
 
-> **Scope and non-acquisition notice (required):** This is a research-and-recommendation submission only. It does **not** download or acquire OSM extracts, DEMs, hydrological datasets or any other geographic data; it does **not** call Overpass, geocoding, routing, weather or any external geographic/runtime API; it does **not** implement the graph loader, search algorithms, tests, simulation, UI, or any source code; it does **not** edit `pyproject.toml`, `uv.lock`, `src/`, `tests/`, or existing Issues #1–#29/#31–#38. No unapproved graph policy, speed table, snapping threshold, CRS choice, or documentation change is treated as approved. Submission does **not** mean `RESEARCH ACCEPTED` or `DECISION APPROVED`.
+> **Scope and non-acquisition notice (required):** This is a research-and-recommendation submission only. It does **not** download or acquire OSM extracts, DEMs, hydrological datasets or any other geographic data; it does **not** call Overpass, geocoding, routing, weather or any external geographic/runtime API; it does **not** implement the graph loader, search algorithms, tests, simulation, UI, or any source code; it does **not** edit `pyproject.toml`, `uv.lock`, `src/`, `tests/`, or existing Issues #1–#29/#31–#38. No unapproved graph policy, speed table, snapping threshold, CRS choice, or documentation change is treated as approved. Research acceptance records completion of this report only; it does **not** mean `DECISION APPROVED` for any project-wide technical choice.
 
 **Evidence labels used:** **[Verified evidence]** = checked against a cited primary/official source or a repository file on 2026-12-27. **[Group-leader-confirmed direction]** = recorded direction from group-leader confirmations captured in project docs/register (not technical approval). **[Research recommendation]** = proposed for review; not approved. **[Assumption]** = provisional input that must be validated/approved. **[Unresolved issue]** = requires explicit group decision.
 
@@ -664,7 +664,7 @@ FloodRoute needs a reproducible, offline, directed road graph with explicit unit
 
 **Recommendation:** Adopt the MultiDiGraph + SI-unit + projected-CRS + deterministic-validation rules as the R-04 specification candidate; keep numeric operating-speed assumptions, any maxspeed-cap rule, `D_max_m`, and B0/B1 distance-vs-time objective as explicit group decisions.
 
-**Status:** Submitted for review — not accepted; decision pending.
+**Research status:** Accepted by the group leader for research completion on 29 December 2026; Issue #30 closed. **DR-04 technical decisions remain pending** unless separately recorded as approved in the decision register.
 
 ## Research methodology
 
