@@ -3,8 +3,8 @@
 **GitHub issue:** [#32](https://github.com/NANAOBENG1234/FloodRoute/issues/32)  
 **Proposed primary researcher:** Eugene Eduful — Data/Evaluation Lead  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendation only  
-**Research status:** Research specification; no DR-06 project decision is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — research specification only; no DR-06 project decision is approved
 
 > **Scope boundary:** This is a synthetic scenario design, not a hydrological model. It does not estimate real Accra flood probabilities, use live feeds, authorize OSM/DEM acquisition, or select unapproved numerical parameters.
 

@@ -3,8 +3,8 @@
 **GitHub issue:** [#35](https://github.com/NANAOBENG1234/FloodRoute/issues/35)  
 **Proposed primary researcher:** Henry Jagoi — Software/Testing Lead  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendation only  
-**Research status:** Research specification; no DR-09 architecture decision is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — research specification only; no DR-09 architecture decision is approved
 
 > **Scope boundary:** This report proposes architecture and test controls only. It creates no source code, branch, pull request, API, backend, database, cloud service or frontend. Existing files were inspected at the current branch head; no tests were run for this report.
 

@@ -3,8 +3,8 @@
 **GitHub issue:** [#33](https://github.com/NANAOBENG1234/FloodRoute/issues/33)  
 **Proposed primary researcher:** Francis Akuamoah — Research/Reporting Lead  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendation only  
-**Research status:** Research specification; no DR-07 or P1 formula is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — research specification only; no DR-07 or P1 formula is approved
 
 > **Scope boundary:** This report does not calibrate flood probabilities, assign real-world source reliability, select final risk weights or resolve the B0/B1 objective. The P1 additive-versus-multiplicative cost conflict remains a group decision.
 

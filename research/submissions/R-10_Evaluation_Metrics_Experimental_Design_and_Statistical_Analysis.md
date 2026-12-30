@@ -3,8 +3,8 @@
 **GitHub issue:** [#36](https://github.com/NANAOBENG1234/FloodRoute/issues/36)  
 **Proposed primary researcher:** Francis Akuamoah — Research/Reporting Lead  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendation only  
-**Research status:** Evaluation protocol recommendation; no DR-10 or numerical sample-size decision is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — evaluation protocol only; no DR-10 or numerical sample-size decision is approved
 
 > **Scope boundary:** No experiments, results, effect sizes, p-values, power calculations or test-set generation were performed for this report. Existing case counts in project documents are proposals, not verified power-based sample sizes.
 

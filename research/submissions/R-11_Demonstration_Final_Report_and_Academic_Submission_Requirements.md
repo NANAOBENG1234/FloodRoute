@@ -3,8 +3,8 @@
 **GitHub issue:** [#37](https://github.com/NANAOBENG1234/FloodRoute/issues/37)  
 **Proposed primary researcher:** Nana Obeng Agyeman — Group Leader  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendations and verification record  
-**Research status:** Research specification; no DR-11 submission-format decision is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — research/verification specification only; no DR-11 submission-format decision is approved
 
 > **Critical evidence boundary:** This report distinguishes public University of Ghana facts, project-repository plans and items requiring lecturer confirmation. It does not present an unverified rubric, deadline, presentation length or handbook requirement as fact.
 

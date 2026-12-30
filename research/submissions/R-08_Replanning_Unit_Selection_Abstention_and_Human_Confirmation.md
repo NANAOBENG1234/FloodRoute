@@ -3,8 +3,8 @@
 **GitHub issue:** [#34](https://github.com/NANAOBENG1234/FloodRoute/issues/34)  
 **Proposed primary researcher:** Akuffo Samuel — Agent/System Lead  
 **Research date:** 30 December 2026  
-**Report status:** Submitted for group-leader review; recommendation only  
-**Research status:** Research specification; no DR-08 project decision is approved
+**Report status:** Accepted by group leader as completed research deliverable (30 December 2026)  
+**Research status:** ACCEPTED — research specification only; no DR-08 project decision is approved
 
 > **Scope boundary:** This is a local simulated decision workflow. It does not authorize live tracking, real dispatch, external contact, production authentication or automatic alert delivery. Threshold values and final risk/cost semantics remain pending.
 
