@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FloodRoute Dispatcher (Synthetic)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; background:#f6f8fa; color:#222; }
+    h1,h2 { margin: 0 0 8px 0; }
+    .banner { background:#fff3cd; border:1px solid #e0c36a; padding:10px; margin-bottom:12px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+    .card { background:#fff; border:1px solid #ddd; border-radius:8px; padding:12px; }
+    button { margin:4px 4px 4px 0; padding:8px 10px; cursor:pointer; }
+    input, select, textarea { width:100%; padding:6px; margin:4px 0 8px 0; box-sizing:border-box; }
+    pre { background:#f3f3f3; padding:8px; overflow:auto; max-height:220px; }
+    .ok { color:#0a6; } .err { color:#b00; } .muted { color:#666; font-size: 13px; }
+    table { width:100%; border-collapse: collapse; font-size: 13px; }
+    td,th { border-bottom:1px solid #eee; padding:4px; text-align:left; vertical-align:top; }
+    .pill { display:inline-block; padding:2px 6px; border-radius:10px; background:#eee; font-size:12px; }
+  </style>
+</head>
+<body>
+  <h1>FloodRoute — Dispatcher Console</h1>
+  <div class="banner"><strong>Synthetic simulation only.</strong> Not a real emergency dispatch system. No real Accra coordinates/services/live flood data.</div>
+  <div id="msg" class="muted"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>1. Scenario Overview</h2>
+      <div id="scenario" class="muted">Loading...</div>
+      <button onclick="refreshAll()">Refresh</button>
+      <button onclick="resetScenario()">Reset scenario</button>
+      <h3>Graph (synthetic)</h3>
+      <div id="graph" class="muted"></div>
+      <h3>Responder Units</h3>
+      <div id="units"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Flood Incident</h2>
+      <label>Affected segment ID (from graph edges)</label>
+      <input id="segmentId" placeholder="e.g. E4--E5" />
+      <label>Severity</label>
+      <select id="severity"><option>low</option><option>medium</option><option selected>high</option></select>
+      <label>Description</label>
+      <textarea id="desc" rows="2">Simulated flood closure (synthetic).</textarea>
+      <button onclick="createIncident()">Create & apply incident</button>
+      <div id="incidentResult" class="muted"></div>
+      <h3>Closed segments</h3>
+      <div id="closed"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Recommendation</h2>
+      <label>Method</label>
+      <select id="method"><option>B0</option><option>B1</option><option selected>P1</option><option>P2</option></select>
+      <button onclick="getRecommendation()">Get recommendation</button>
+      <div id="recommendation"></div>
+      <h3>Explanation</h3>
+      <pre id="explanation">No recommendation yet.</pre>
+    </div>
+
+    <div class="card">
+      <h2>4. Dispatcher Decision</h2>
+      <p class="muted">Confirm/reject/override the latest recommendation. Reject/override require a reason.</p>
+      <label>Reason (required for reject/override)</label>
+      <input id="reason" placeholder="Reason" />
+      <label>Override unit ID (for override)</label>
+      <input id="overrideUnit" placeholder="e.g. U1" />
+      <button onclick="dispatchAction('confirm')">Confirm</button>
+      <button onclick="dispatchAction('reject')">Reject</button>
+      <button onclick="dispatchAction('override')">Override</button>
+      <div id="dispatchResult"></div>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>5. Decision History</h2>
+      <div id="history"></div>
+    </div>
+  </div>
+
+<script>
+async function api(path, opts={}) {
+  const res = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = {raw:text}; }
+  if (!res.ok) throw {status:res.status, data};
+  return data;
+}
+function showMsg(text, cls='muted'){ const el=document.getElementById('msg'); el.className=cls; el.textContent=text; }
+function esc(s){ return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+async function refreshAll(){
+  try {
+    const [scenario, graph, units, history] = await Promise.all([
+      api('/api/v1/scenario'), api('/api/v1/graph'), api('/api/v1/units'), api('/api/v1/dispatch/history')
+    ]);
+    document.getElementById('scenario').innerHTML = `<div><span class="pill">synthetic</span> case <strong>${esc(scenario.case_id)}</strong> | history: ${esc(scenario.history_count)}</div>
+      <div>Incident: ${esc(scenario.incident ? scenario.incident.incident_id+' ('+scenario.incident.status+')' : 'none')}</div>`;
+    document.getElementById('graph').innerHTML = `Graph: <strong>${esc(graph.graph_id)}</strong> v${esc(graph.version)} | nodes: ${graph.nodes.length} | edges: ${graph.edges.length} | closed segments: ${graph.closed_segment_ids.length}`;
+    document.getElementById('closed').innerHTML = graph.closed_segment_ids.length ? `<pre>${esc(graph.closed_segment_ids.join(', '))}</pre>` : '<div class="muted">No closed segments.</div>';
+    if (!document.getElementById('segmentId').value && graph.edges.length) document.getElementById('segmentId').value = graph.edges[0].segment_id;
+    const rows = units.units.map(u => `<tr><td>${esc(u.unit_id)}</td><td>${esc(u.type)}</td><td>${esc(u.current_location)}</td><td>${u.available ? '<span class="ok">available</span>' : '<span class="err">unavailable</span>'}</td></tr>`).join('');
+    document.getElementById('units').innerHTML = `<table><tr><th>Unit</th><th>Type</th><th>Location</th><th>Status</th></tr>${rows}</table>`;
+    renderHistory(history);
+    showMsg('Loaded scenario state.', 'ok');
+  } catch(e) { showMsg('Error loading state: '+JSON.stringify(e.data||e), 'err'); }
+}
+
+async function resetScenario(){
+  try { await api('/api/v1/scenario/reset',{method:'POST',body:'{}'}); document.getElementById('recommendation').innerHTML=''; document.getElementById('explanation').textContent='Reset.'; document.getElementById('dispatchResult').innerHTML=''; await refreshAll(); showMsg('Scenario reset.','ok'); }
+  catch(e){ showMsg('Reset failed: '+JSON.stringify(e.data||e),'err'); }
+}
+
+async function createIncident(){
+  try {
+    const payload = {segment_id: document.getElementById('segmentId').value.trim(), severity: document.getElementById('severity').value, description: document.getElementById('desc').value};
+    const r = await api('/api/v1/incidents',{method:'POST',body:JSON.stringify(payload)});
+    document.getElementById('incidentResult').innerHTML = `<span class="ok">Applied:</span> ${esc(r.incident.incident_id)} segments=${esc((r.incident.affected_segment_ids||[]).join(','))}`;
+    await refreshAll();
+  } catch(e){ document.getElementById('incidentResult').innerHTML = `<span class="err">Error:</span> <pre>${esc(JSON.stringify(e.data||e))}</pre>`; }
+}
+
+async function getRecommendation(){
+  try {
+    const method = document.getElementById('method').value;
+    const r = await api('/api/v1/recommendations',{method:'POST',body:JSON.stringify({method})});
+    const d = r.decision;
+    let html = `<div>Status: <strong>${esc(d.status)}</strong> (method ${esc(method)})</div>`;
+    if (d.recommendation) {
+      const rec = d.recommendation;
+      html += `<div>Recommended unit: <strong>${esc(rec.unit_id)}</strong></div>`;
+      html += `<div>Route nodes: ${esc((rec.route?.node_path||[]).join(' -> '))}</div>`;
+      html += `<div>Travel time (s): ${esc(rec.route?.travel_time_s)} | Cost: ${esc(rec.route?.cost)}</div>`;
+      html += `<div>Route segments: ${esc((rec.route?.segment_path||[]).join(', '))}</div>`;
+      document.getElementById('explanation').textContent = rec.rationale || '(no rationale)';
+    } else {
+      html += `<div class="err">No recommendation (abstain/referral).</div>`;
+      document.getElementById('explanation').textContent = r.explanation || JSON.stringify(d.referral||d, null, 2);
+    }
+    document.getElementById('recommendation').innerHTML = html;
+    await refreshAll();
+  } catch(e){ document.getElementById('recommendation').innerHTML = `<span class="err">Error:</span> <pre>${esc(JSON.stringify(e.data||e))}</pre>`; }
+}
+
+async function dispatchAction(action){
+  try {
+    const payload = {reason: document.getElementById('reason').value, override_unit_id: document.getElementById('overrideUnit').value || null};
+    const r = await api(`/api/v1/dispatch/${action}`,{method:'POST',body:JSON.stringify(payload)});
+    const t = r.trip_result || {};
+    document.getElementById('dispatchResult').innerHTML = `<div class="ok">Action recorded: ${esc(r.action)}</div>
+      <div>Status: ${esc(r.status)} | executed_unit: ${esc(t.executed_unit_id)} | arrived: ${esc(t.arrived)} | human_rejected: ${esc(t.human_rejected)}</div>`;
+    await refreshAll();
+  } catch(e){ document.getElementById('dispatchResult').innerHTML = `<span class="err">Error:</span> <pre>${esc(JSON.stringify(e.data||e))}</pre>`; }
+}
+
+function renderHistory(h){
+  if(!h.history.length){ document.getElementById('history').innerHTML='<div class="muted">No decisions yet.</div>'; return; }
+  const rows = h.history.map((r,i)=>{
+    const t=r.trip_result||{}; const rec=(r.recommendation||{}).recommendation||{};
+    return `<tr><td>${i+1}</td><td>${esc(r.action)}</td><td>${esc(r.status)}</td><td>${esc(rec.unit_id)}</td><td>${esc(t.executed_unit_id)}</td><td>${esc(t.arrived)}</td><td>${esc(r.reason||'')}</td></tr>`;
+  }).join('');
+  document.getElementById('history').innerHTML = `<table><tr><th>#</th><th>Action</th><th>Status</th><th>Recommended</th><th>Executed</th><th>Arrived</th><th>Reason</th></tr>${rows}</table>`;
+}
+
+refreshAll();
+</script>
+</body>
+</html>
