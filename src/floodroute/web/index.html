@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FloodRoute Dispatcher Dashboard</title>
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --line:#d9e2ec; --ink:#1f2937; --muted:#6b7280; --accent:#0b5fff; --ok:#157347; --bad:#b42318; --warn:#b54708; }
+    *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;background:#102a43;color:#fff}
+    .top h1{margin:0;font-size:22px} .sub{color:#d9e2ec;font-size:13px}
+    .banner{background:#fff8db;color:#7a4b00;padding:8px 18px;border-bottom:1px solid #f2df9a;font-size:13px}
+    .wrap{padding:14px 18px;display:grid;grid-template-columns:2fr 1fr;gap:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .card h2{margin:0 0 10px 0;font-size:16px} .card h3{margin:10px 0 6px 0;font-size:14px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .stack{display:grid;gap:10px}
+    .muted{color:var(--muted);font-size:13px} .ok{color:var(--ok)} .err{color:var(--bad)} .warn{color:var(--warn)}
+    button{padding:8px 10px;border:1px solid #b9c6d3;background:#fff;border-radius:6px;cursor:pointer}
+    button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    button.danger{background:#fff5f5;color:var(--bad);border-color:#f0caca}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    input,select,textarea{width:100%;padding:7px 8px;border:1px solid #cfd8e3;border-radius:6px;font:inherit}
+    label{font-size:13px;color:#374151;display:block;margin-top:6px}
+    pre{background:#f7f9fc;border:1px solid #e5eaf0;padding:8px;border-radius:6px;overflow:auto;max-height:180px;white-space:pre-wrap}
+    table{width:100%;border-collapse:collapse;font-size:12px} th,td{padding:6px;border-bottom:1px solid #e9eef3;text-align:left;vertical-align:top}
+    #graphWrap{border:1px solid #d8e1ea;border-radius:8px;background:#fcfdff;overflow:hidden;position:relative}
+    #graphSvg{width:100%;height:560px;display:block;cursor:grab}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:8px}
+    .sw{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:4px;border-radius:2px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2f7;font-size:12px}
+    .status{min-height:20px;font-size:13px;margin:8px 0}
+    .full{grid-column:1/-1}
+    @media (max-width:980px){.wrap{grid-template-columns:1fr} #graphSvg{height:420px}}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>FloodRoute Dispatcher Dashboard</h1>
+      <div class="sub">Synthetic vertical-slice demo • human-in-the-loop dispatch decision support</div>
+    </div>
+    <div id="topStatus" class="sub">Loading…</div>
+  </div>
+  <div class="banner"><strong>Synthetic simulation only.</strong> Not a real emergency dispatch system. No real Accra basemap, no live flood feeds, no real emergency-service data.</div>
+  <div class="wrap">
+    <div class="card">
+      <h2>Synthetic Road Network</h2>
+      <div class="row muted" style="margin-bottom:8px">
+        <span id="graphMeta">Loading graph…</span>
+        <span style="margin-left:auto"></span>
+        <button id="zoomInBtn" data-testid="zoom-in">Zoom +</button>
+        <button id="zoomOutBtn" data-testid="zoom-out">Zoom -</button>
+        <button id="resetViewBtn" data-testid="reset-view">Reset view</button>
+      </div>
+      <div id="graphWrap">
+        <svg id="graphSvg" data-testid="graph-svg" viewBox="0 0 900 560" role="img" aria-label="Synthetic road network graph"></svg>
+      </div>
+      <div class="legend" aria-label="Legend">
+        <span><span class="sw" style="background:#8aa0b6"></span>Normal road</span>
+        <span><span class="sw" style="background:#d92d20"></span>Closed/flooded road</span>
+        <span><span class="sw" style="background:#0b5fff"></span>Recommended/active route</span>
+        <span><span class="sw" style="background:#7a5af8"></span>Origin (unit)</span>
+        <span><span class="sw" style="background:#12b76a"></span>Destination (incident)</span>
+        <span><span class="sw" style="background:#98a2b3"></span>Arrow = direction</span>
+      </div>
+      <div id="routeSummary" class="muted" style="margin-top:8px">No route selected.</div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Scenario & Incident</h2>
+        <div id="scenarioBox" class="muted">Loading…</div>
+        <label for="segmentSelect">Affected road segment</label>
+        <select id="segmentSelect" data-testid="segment-select"></select>
+        <label for="severity">Severity</label>
+        <select id="severity" data-testid="severity-select"><option>low</option><option>medium</option><option selected>high</option></select>
+        <label for="description">Description</label>
+        <textarea id="description" data-testid="incident-description" rows="2">Simulated flood closure on selected segment.</textarea>
+        <div class="row">
+          <button id="createIncidentBtn" class="primary" data-testid="create-incident">Create incident</button>
+          <button id="resetBtn" class="danger" data-testid="reset-scenario">Reset scenario</button>
+        </div>
+        <div id="incidentMsg" class="status muted"></div>
+        <h3>Active incident</h3>
+        <div id="incidentBox" class="muted">No incident.</div>
+      </div>
+
+      <div class="card">
+        <h2>Responder Units</h2>
+        <div id="unitsBox" class="muted">Loading…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recommendation</h2>
+      <div class="row">
+        <label style="margin:0;min-width:160px">Method
+          <select id="method" data-testid="method-select"><option>B0</option><option>B1</option><option selected>P1</option><option>P2</option></select>
+        </label>
+        <button id="recommendBtn" class="primary" data-testid="get-recommendation">Get recommendation</button>
+      </div>
+      <div id="recommendMsg" class="status muted"></div>
+      <div id="recommendBox" class="muted">No recommendation yet.</div>
+      <h3>Explanation</h3>
+      <pre id="explanationBox" data-testid="explanation">No recommendation yet.</pre>
+    </div>
+
+    <div class="card">
+      <h2>Dispatcher Decision</h2>
+      <div class="muted">Confirm, reject, or override the current recommendation. Backend validates all actions.</div>
+      <label for="reason">Reason (required for reject/override)</label>
+      <input id="reason" data-testid="reason-input" placeholder="Enter reason" />
+      <label for="overrideUnit">Override unit (valid available unit)</label>
+      <select id="overrideUnit" data-testid="override-unit-select"></select>
+      <div class="row" style="margin-top:10px">
+        <button id="confirmBtn" class="primary" data-testid="confirm-btn">Confirm</button>
+        <button id="rejectBtn" class="danger" data-testid="reject-btn">Reject</button>
+        <button id="overrideBtn" data-testid="override-btn">Override</button>
+      </div>
+      <div id="decisionMsg" class="status muted"></div>
+      <div id="decisionBox" class="muted">No decision submitted.</div>
+    </div>
+
+    <div class="card full">
+      <h2>Decision History</h2>
+      <div id="historyBox" class="muted">No decisions yet.</div>
+    </div>
+  </div>
+
+<script>
+const state = { graph:null, units:[], scenario:null, recommendation:null, busy:false, zoom:1, panX:0, panY:0, dragging:false, dragStart:null };
+const $ = (id)=>document.getElementById(id);
+function esc(s){ return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+function setMsg(el, text, cls='muted'){ el.className='status '+cls; el.textContent=text; }
+async function api(path, opts={}){
+  const res = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = {raw:text}; }
+  if (!res.ok) throw {status:res.status, data};
+  return data;
+}
+function currentRec(){ return state.recommendation?.decision?.recommendation || null; }
+function routeNodePath(){ return currentRec()?.route?.node_path || []; }
+function routeEdgeIds(){ return new Set(currentRec()?.route?.edge_path || []); }
+function routeSegmentIds(){ return new Set(currentRec()?.route?.segment_path || []); }
+
+function fitTransform(nodes, width, height, pad=40){
+  const lats = nodes.map(n=>n.lat), lons = nodes.map(n=>n.lon);
+  const minLat=Math.min(...lats), maxLat=Math.max(...lats), minLon=Math.min(...lons), maxLon=Math.max(...lons);
+  const spanLon = Math.max(maxLon-minLon, 0.0001), spanLat = Math.max(maxLat-minLat, 0.0001);
+  const sx = (width-pad*2)/spanLon, sy = (height-pad*2)/spanLat, s = Math.min(sx,sy);
+  return (n)=>({
+    x: pad + (n.lon-minLon)*s + (width-pad*2 - spanLon*s)/2,
+    y: pad + (maxLat-n.lat)*s + (height-pad*2 - spanLat*s)/2
+  });
+}
+
+function renderGraph(){
+  const svg = $('graphSvg');
+  if (!state.graph) { svg.innerHTML=''; return; }
+  const nodes = state.graph.nodes;
+  const edges = state.graph.edges;
+  const closed = new Set(state.graph.closed_segment_ids || []);
+  const proj = fitTransform(nodes, 900, 560);
+  const pos = Object.fromEntries(nodes.map(n=>[n.id,{...proj(n), id:n.id}]));
+  const routeEdges = routeEdgeIds();
+  const routeSegs = routeSegmentIds();
+  const routeNodes = routeNodePath();
+  const origin = routeNodes[0];
+  const dest = routeNodes[routeNodes.length-1];
+  const unitByNode = Object.fromEntries((state.units||[]).map(u=>[u.current_location,u]));
+
+  let out = '';
+  out += `<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#8aa0b6"/></marker>
+  <marker id="arrClosed" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#d92d20"/></marker>
+  <marker id="arrRoute" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#0b5fff"/></marker></defs>`;
+  out += `<g id="viewport" transform="translate(${state.panX},${state.panY}) scale(${state.zoom})">`;
+
+  for (const e of edges) {
+    const a=pos[e.u], b=pos[e.v]; if(!a||!b) continue;
+    const isClosed = closed.has(e.segment_id);
+    const isRoute = routeEdges.has(e.id) || routeSegs.has(e.segment_id);
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+    const ox=-dy/len*4, oy=dx/len*4; // offset to reduce overlap
+    const x1=a.x+ox, y1=a.y+oy, x2=b.x+ox, y2=b.y+oy;
+    const stroke = isRoute ? '#0b5fff' : (isClosed ? '#d92d20' : '#8aa0b6');
+    const width = isRoute ? 4 : (isClosed ? 3 : 1.6);
+    const dash = isClosed && !isRoute ? '6 4' : '';
+    const marker = isRoute ? 'url(#arrRoute)' : (isClosed ? 'url(#arrClosed)' : 'url(#arr)');
+    out += `<line data-testid="edge-${esc(e.id)}" data-segment="${esc(e.segment_id)}" data-edge-state="${isRoute?'route':(isClosed?'closed':'normal')}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dash}" marker-end="${marker}" opacity="${isClosed && !isRoute ? 0.9 : 0.85}"><title>${esc(e.id)} (${esc(e.segment_id)}) ${esc(e.u)}→${esc(e.v)} ${isClosed?'[CLOSED]':''}${isRoute?' [ROUTE]':''}</title></line>`;
+  }
+
+  // route order labels
+  routeNodePath().forEach((nid, idx) => {
+    const p=pos[nid]; if(!p) return;
+    out += `<circle cx="${p.x}" cy="${p.y}" r="10" fill="none" stroke="#0b5fff" stroke-width="2"/>`;
+    out += `<text x="${p.x+10}" y="${p.y-10}" font-size="10" fill="#0b5fff">${idx}</text>`;
+  });
+
+  for (const n of nodes) {
+    const p=pos[n.id];
+    const isOrigin = n.id===origin;
+    const isDest = n.id===dest;
+    const hasUnit = !!unitByNode[n.id];
+    const fill = isDest ? '#12b76a' : (isOrigin ? '#7a5af8' : (hasUnit ? '#f79009' : '#ffffff'));
+    const stroke = (isDest||isOrigin||hasUnit) ? '#344054' : '#667085';
+    out += `<g data-testid="node-${esc(n.id)}">`;
+    out += `<circle cx="${p.x}" cy="${p.y}" r="${isOrigin||isDest?8:5}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    out += `<text x="${p.x+7}" y="${p.y+3}" font-size="10" fill="#344054">${esc(n.id)}</text>`;
+    if (hasUnit) out += `<text x="${p.x-10}" y="${p.y+16}" font-size="9" fill="#b54708">${esc(unitByNode[n.id].unit_id)}</text>`;
+    out += `</g>`;
+  }
+  out += `</g>`;
+  svg.innerHTML = out;
+}
+
+function renderScenario(){
+  const s = state.scenario; if(!s) return;
+  $('topStatus').textContent = `Scenario: ${s.case_id} • ${s.synthetic ? 'SYNTHETIC' : ''} • History: ${s.history_count}`;
+  $('scenarioBox').innerHTML = `
+    <div><span class="pill">synthetic</span> <strong>${esc(s.scenario_name)}</strong></div>
+    <div>Case: <strong>${esc(s.case_id)}</strong></div>
+    <div>Applied closures: <strong>${esc((s.applied_reports||[]).length)}</strong></div>
+    <div>Recommendation: <strong>${s.has_recommendation ? 'available' : 'none / stale'}</strong></div>`;
+  const inc = s.incident;
+  $('incidentBox').innerHTML = inc ? `
+    <table>
+      <tr><th>Incident ID</th><td data-testid="incident-id">${esc(inc.incident_id)}</td></tr>
+      <tr><th>Affected segments</th><td data-testid="incident-segments">${esc((inc.affected_segment_ids||[]).join(', '))}</td></tr>
+      <tr><th>Severity</th><td>${esc(inc.severity)}</td></tr>
+      <tr><th>Status</th><td><span class="pill">${esc(inc.status)}</span></td></tr>
+      <tr><th>Description</th><td>${esc(inc.description)}</td></tr>
+    </table>` : '<div class="muted">No active incident.</div>';
+}
+
+function renderUnits(){
+  const rec = currentRec();
+  const recommended = rec?.unit_id;
+  const rows = (state.units||[]).map(u=>{
+    const badges = [];
+    if (u.available) badges.push('<span class="ok">available</span>'); else badges.push('<span class="err">unavailable</span>');
+    if (u.unit_id===recommended) badges.push('<span class="pill" style="background:#e7f0ff;color:#0b5fff">recommended</span>');
+    return `<tr data-testid="unit-row-${esc(u.unit_id)}"><td>${esc(u.unit_id)}</td><td>${esc(u.type)}</td><td>${esc(u.current_location)}</td><td>${badges.join(' ')}</td></tr>`;
+  }).join('');
+  $('unitsBox').innerHTML = `<table><thead><tr><th>Unit</th><th>Type</th><th>Location</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const sel = $('overrideUnit');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Select unit…</option>' + (state.units||[]).filter(u=>u.available).map(u=>`<option value="${esc(u.unit_id)}">${esc(u.unit_id)} (${esc(u.current_location)})</option>`).join('');
+  if ([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+
+function renderRecommendation(){
+  const rec = currentRec();
+  const explanation = state.recommendation?.explanation || 'No recommendation yet.';
+  $('explanationBox').textContent = explanation;
+  if (!state.recommendation) {
+    $('recommendBox').innerHTML = '<div class="muted">No recommendation yet.</div>';
+    $('routeSummary').textContent = 'No route selected.';
+    return;
+  }
+  const d = state.recommendation.decision;
+  if (d.status !== 'recommend' || !rec) {
+    $('recommendBox').innerHTML = `<div class="warn">No valid recommendation. Status: <strong>${esc(d.status)}</strong></div>`;
+    $('routeSummary').textContent = 'No valid route.';
+    return;
+  }
+  const route = rec.route || {};
+  $('recommendBox').innerHTML = `
+    <table>
+      <tr><th>Recommended unit</th><td data-testid="recommended-unit">${esc(rec.unit_id)}</td></tr>
+      <tr><th>Method</th><td>${esc(state.recommendation.method)}</td></tr>
+      <tr><th>Route nodes</th><td data-testid="route-nodes">${esc((route.node_path||[]).join(' → '))}</td></tr>
+      <tr><th>Route segments</th><td>${esc((route.segment_path||[]).join(', '))}</td></tr>
+      <tr><th>Travel time (s)</th><td data-testid="route-time">${esc(route.travel_time_s)}</td></tr>
+      <tr><th>Total cost</th><td data-testid="route-cost">${esc(route.cost)}</td></tr>
+      <tr><th>Closed-road avoidance</th><td>${route.segment_path && state.graph ? (state.graph.closed_segment_ids.some(s=>route.segment_path.includes(s)) ? '<span class="err">INVALID: closed segment present</span>' : '<span class="ok">Route excludes closed segments</span>') : 'n/a'}</td></tr>
+    </table>`;
+  $('routeSummary').innerHTML = `<strong>Active route:</strong> ${esc((route.node_path||[]).join(' → '))} <span class="muted">(${esc(route.travel_time_s)}s, cost ${esc(route.cost)})</span>`;
+}
+
+function renderHistory(payload){
+  const h = payload?.history || [];
+  if (!h.length) { $('historyBox').innerHTML = '<div class="muted">No decisions yet.</div>'; return; }
+  const rows = h.map(r=>{
+    const t = r.trip_result || {};
+    const rec = (r.recommendation||{}).recommendation || {};
+    return `<tr data-testid="history-row-${esc(r.id||r.sequence||'x')}">
+      <td>${esc(r.id||'')}</td><td>${esc(r.incident_id||'')}</td><td>${esc(rec.unit_id||'')}</td><td>${esc(t.executed_unit_id||'')}</td>
+      <td>${esc(r.action)}</td><td>${esc(r.status)}</td><td>${esc((t.executed_route?.node_path||[]).join(' → '))}</td>
+      <td>${esc(r.reason||'')}</td></tr>`;
+  }).join('');
+  $('historyBox').innerHTML = `<table><thead><tr><th>ID</th><th>Incident</th><th>Recommended</th><th>Final unit</th><th>Action</th><th>Outcome</th><th>Route</th><th>Reason</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function loadAll(){
+  const [scenario, graph, units, history] = await Promise.all([
+    api('/api/v1/scenario'), api('/api/v1/graph'), api('/api/v1/units'), api('/api/v1/dispatch/history')
+  ]);
+  state.scenario = scenario; state.graph = graph; state.units = units.units || [];
+  if (!scenario.has_recommendation) state.recommendation = null;
+  renderScenario(); renderUnits(); renderRecommendation(); renderGraph(); renderHistory(history);
+  populateSegments();
+}
+function populateSegments(){
+  const sel = $('segmentSelect');
+  if (!state.graph) return;
+  const prev = sel.value;
+  const segments = [...new Set(state.graph.edges.map(e=>e.segment_id))].sort();
+  sel.innerHTML = segments.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if ([...sel.options].some(o=>o.value===prev)) sel.value = prev;
+}
+function setBusy(b){
+  state.busy=b;
+  ['createIncidentBtn','resetBtn','recommendBtn','confirmBtn','rejectBtn','overrideBtn'].forEach(id=>$(id).disabled=b);
+}
+
+async function createIncident(){
+  setBusy(true); setMsg($('incidentMsg'),'Applying incident…');
+  try {
+    await api('/api/v1/incidents',{method:'POST',body:JSON.stringify({segment_id:$('segmentSelect').value, severity:$('severity').value, description:$('description').value})});
+    state.recommendation = null;
+    await loadAll();
+    setMsg($('incidentMsg'),'Incident applied. Previous recommendation cleared; request a fresh recommendation.', 'warn');
+    setMsg($('recommendMsg'),'Recommendation is stale/cleared. Get a new recommendation.', 'warn');
+  } catch(e) { setMsg($('incidentMsg'), 'Error: '+JSON.stringify(e.data||e), 'err'); }
+  finally { setBusy(false); }
+}
+async function resetScenario(){
+  if (!confirm('Reset scenario? This clears incident and current scenario state.')) return;
+  setBusy(true);
+  try {
+    await api('/api/v1/scenario/reset',{method:'POST',body:'{}'});
+    state.recommendation = null;
+    await loadAll();
+    setMsg($('incidentMsg'),'Scenario reset.', 'ok');
+    setMsg($('recommendMsg'),'Scenario reset. Get a recommendation.', 'muted');
+    setMsg($('decisionMsg'),'');
+    $('decisionBox').textContent='No decision submitted.';
+  } catch(e) { setMsg($('incidentMsg'),'Error: '+JSON.stringify(e.data||e),'err'); }
+  finally { setBusy(false); }
+}
+async function getRecommendation(){
+  setBusy(true); setMsg($('recommendMsg'),'Calculating recommendation…');
+  try {
+    state.recommendation = await api('/api/v1/recommendations',{method:'POST',body:JSON.stringify({method:$('method').value})});
+    await loadAll();
+    const d = state.recommendation.decision;
+    if (d.status==='recommend') setMsg($('recommendMsg'),'Recommendation ready.', 'ok');
+    else setMsg($('recommendMsg'),'No valid recommendation available ('+d.status+').', 'warn');
+  } catch(e) { setMsg($('recommendMsg'),'Error: '+JSON.stringify(e.data||e),'err'); }
+  finally { setBusy(false); }
+}
+async function dispatch(action){
+  setBusy(true); setMsg($('decisionMsg'),'Submitting decision…');
+  try {
+    const payload = {reason:$('reason').value, override_unit_id:$('overrideUnit').value || null};
+    const r = await api(`/api/v1/dispatch/${action}`,{method:'POST',body:JSON.stringify(payload)});
+    const t = r.trip_result || {};
+    $('decisionBox').innerHTML = `<div class="${r.status==='rejected'?'warn':'ok'}">Action recorded: <strong data-testid="last-action">${esc(r.action)}</strong></div>
+      <div>Status: <span data-testid="last-status">${esc(r.status)}</span></div>
+      <div>Executed unit: <strong data-testid="last-executed-unit">${esc(t.executed_unit_id || 'none')}</strong></div>
+      <div>Arrived: ${esc(t.arrived)}</div>`;
+    setMsg($('decisionMsg'), r.status==='rejected' ? 'Rejection recorded (no dispatch executed).' : 'Dispatch decision recorded.', r.status==='rejected'?'warn':'ok');
+    await loadAll();
+  } catch(e) { setMsg($('decisionMsg'),'Error: '+JSON.stringify(e.data||e),'err'); }
+  finally { setBusy(false); }
+}
+
+// zoom/pan
+$('zoomInBtn').onclick=()=>{state.zoom=Math.min(3,state.zoom*1.2); renderGraph();};
+$('zoomOutBtn').onclick=()=>{state.zoom=Math.max(0.4,state.zoom/1.2); renderGraph();};
+$('resetViewBtn').onclick=()=>{state.zoom=1;state.panX=0;state.panY=0;renderGraph();};
+const svg=$('graphSvg');
+svg.addEventListener('wheel',(e)=>{e.preventDefault(); state.zoom=Math.min(3,Math.max(0.4,state.zoom*(e.deltaY<0?1.1:0.9))); renderGraph();},{passive:false});
+svg.addEventListener('mousedown',(e)=>{state.dragging=true; state.dragStart={x:e.clientX,y:e.clientY,panX:state.panX,panY:state.panY};});
+window.addEventListener('mousemove',(e)=>{if(!state.dragging) return; state.panX=state.dragStart.panX+(e.clientX-state.dragStart.x); state.panY=state.dragStart.panY+(e.clientY-state.dragStart.y); renderGraph();});
+window.addEventListener('mouseup',()=>{state.dragging=false;});
+
+$('createIncidentBtn').onclick=createIncident;
+$('resetBtn').onclick=resetScenario;
+$('recommendBtn').onclick=getRecommendation;
+$('confirmBtn').onclick=()=>dispatch('confirm');
+$('rejectBtn').onclick=()=>dispatch('reject');
+$('overrideBtn').onclick=()=>dispatch('override');
+
+loadAll().catch(e=>{ setMsg($('recommendMsg'),'Failed to load: '+JSON.stringify(e.data||e),'err'); console.error(e); });
+</script>
+</body>
+</html>

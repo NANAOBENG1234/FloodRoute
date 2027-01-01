@@ -8,6 +8,16 @@ FloodRoute is a DCIT 313 — Artificial Intelligence group project. It investiga
 
 The project is deliberately a **decision-support prototype**. The agent recommends a unit and route; a simulated dispatch officer confirms, rejects, or overrides. The project does not contact real emergency services, send real alerts, or claim to replace responder judgement.
 
+
+## Docker (local app)
+
+For the synthetic dispatcher demo (API + static UI), see `docs/DOCKER_AND_API.md`.
+
+```powershell
+docker compose up --build
+# UI: http://127.0.0.1:8000/
+# tests: docker compose run --rm test
+```
 ## Start here
 
 | Document | What it contains |

@@ -1,0 +1,10 @@
+{
+  "name": "floodroute-e2e",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.52.0"
+  },
+  "scripts": {
+    "test": "playwright test"
+  }
+}
