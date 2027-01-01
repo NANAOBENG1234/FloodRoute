@@ -107,7 +107,13 @@ class ScenarioState:
         reliability: float = 1.0,
     ) -> FloodIncident:
         reports = incident.to_closure_reports(report_time_s=report_time_s, reliability=reliability)
-        self.applied_reports = reports
+        existing = {r.edge_id for r in self.applied_reports}
+        merged = list(self.applied_reports)
+        for r in reports:
+            if r.edge_id not in existing:
+                merged.append(r)
+                existing.add(r.edge_id)
+        self.applied_reports = tuple(merged)
         self.incident = incident.with_status("applied")
         self.status = "incident_applied"
         return self.incident
