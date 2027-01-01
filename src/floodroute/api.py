@@ -49,6 +49,8 @@ class ScenarioService:
             "incident": self.state.incident.to_dict() if self.state.incident else None,
             "applied_reports": [r.to_dict() for r in self.state.applied_reports],
             "history_count": len(self.history),
+            "has_recommendation": self.last_recommendation is not None,
+            "recommendation_method": (self.last_recommendation or {}).get("method"),
         }
 
     def graph_payload(self) -> dict[str, Any]:
@@ -85,6 +87,7 @@ class ScenarioService:
             )
             applied = self.state.apply_incident(incident, report_time_s=self.scenario.decision_time_s, reliability=1.0)
             self.last_incident = applied.to_dict()
+            self.last_recommendation = None  # stale after topology/closure change
             return {"incident": applied.to_dict(), "applied_reports": [r.to_dict() for r in self.state.applied_reports]}
 
     def recommend(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -178,6 +181,11 @@ class ScenarioService:
                 dispatcher=dispatcher,
             )
             record = {
+                "id": f"DEC-{len(self.history)+1:03d}",
+                "sequence": len(self.history)+1,
+                "timestamp": self.scenario.decision_time_s,
+                "case_id": self.scenario.case_id,
+                "incident_id": self.state.incident.incident_id if self.state.incident else None,
                 "action": action,
                 "reason": reason,
                 "override_unit_id": override_unit_id,
