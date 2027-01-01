@@ -52,3 +52,13 @@ docker compose down --remove-orphans
 - Synthetic simulation only; not real dispatch.
 - Invalid dispatch attempts return 400 and do not append history.
 - Graph fixture is immutable; reset clears scenario state.
+
+## Browser E2E (Playwright, Docker)
+Runs Playwright against the running `api` service (Dockerized).
+
+```powershell
+docker compose up -d --build
+docker compose --profile e2e run --rm e2e
+```
+
+Playwright config (in `e2e/playwright.config.js`) writes an HTML report to `e2e/playwright-report/` and retains failure screenshots/traces in `e2e/test-results/` (screenshots/traces: on-failure/retain-on-failure). These generated outputs are ignored by Git.
