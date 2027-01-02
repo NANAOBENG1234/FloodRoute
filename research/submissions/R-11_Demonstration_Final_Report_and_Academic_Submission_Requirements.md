@@ -224,8 +224,9 @@ Until answered in writing or supported by the official handbook, these remain qu
 ## 15. References and source register
 
 1. University of Ghana. *Official timetable: DCIT313 — Introduction to Artificial Intelligence (Supplementary), 1 October 2026; course level 300.* https://sts.ug.edu.gh/timetable/details/DCIT313/2026-10-01
-2. FloodRoute. (2026). *Milestone 2 — Submission and Development Checklist.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/MILESTONE_2_SUBMISSION_CHECKLIST.md
-3. FloodRoute. (2026). *Project Specification.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/PROJECT_SPECIFICATION.md
-4. FloodRoute. (2026). *Testing and Evaluation.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/TESTING_AND_EVALUATION.md
+2. University of Ghana, Department of Computer Science. *Undergraduate Programmes* (BSc Information Technology, Level 300; DCIT313 — Introduction to Artificial Intelligence). https://dcs.ug.edu.gh/programmes/665f404432a78958efb7fa3f
+3. FloodRoute. (2026). *Milestone 2 — Submission and Development Checklist.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/MILESTONE_2_SUBMISSION_CHECKLIST.md
+4. FloodRoute. (2026). *Project Specification.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/PROJECT_SPECIFICATION.md
+5. FloodRoute. (2026). *Testing and Evaluation.* https://github.com/NANAOBENG1234/FloodRoute/blob/chore/development-foundation/docs/TESTING_AND_EVALUATION.md
 
-**Verification note:** the official UG programme listing and timetable were checked on 30 December 2026. The 2026/2027 project handbook referenced in earlier R-02 work was not available in inspected repository/project files for this review. A third-party-hosted 2024/2025 syllabus was found but is not treated as current official evidence. No rubric, deadline, presentation format or lecturer approval is invented.
+**Verification note:** the official UG timetable was checked on 30 December 2026 and the official Department of Computer Science programme listing was independently rechecked on 2 January 2027. Together, these sources support the course code/title and its Level 300 listing; the supplementary timetable entry does not establish current project-assessment requirements. The 2026/2027 project handbook referenced in earlier R-02 work was not available in inspected repository/project files for this review. A third-party-hosted 2024/2025 syllabus was found but is not treated as current official evidence. No rubric, deadline, presentation format or lecturer approval is invented.
